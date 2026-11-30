@@ -1602,13 +1602,17 @@
           <input id="mSearchIn" type="text" value="${esc(state.meetQuery)}" placeholder="회의 제목·키워드 검색…" style="flex:1;">
         </div>
         <div class="pill-row" style="margin-top:0;margin-bottom:10px;">
-          <button type="button" class="btn primary sm" id="mActionTableRecent">📊 액션 아이템 표 (최근 6건)</button>
-          <button type="button" class="btn tonal sm" id="mMultiRecent">✨ 통합 브리핑</button>
+          <button type="button" class="btn primary sm" id="mActionTableRecent">📊 액션표 (최근 6건)</button>
+          <button type="button" class="btn tonal sm" id="mTodayBrief">📅 오늘 회의</button>
+          <button type="button" class="btn sm" id="mMultiRecent">✨ 통합 브리핑</button>
           <button type="button" class="btn sm ${state.meetPickMode ? "primary" : ""}" id="mPickToggle">
             ${state.meetPickMode ? `골라 묶기 취소 (${state.meetPicked.size})` : "골라 묶기 (최대 12건)"}
           </button>
           ${state.meetPickMode && state.meetPicked.size >= 1
-            ? `<button type="button" class="btn primary sm" id="mRunPicked">선택 ${state.meetPicked.size}건 액션표 · 브리핑</button>`
+            ? `<button type="button" class="btn primary sm" id="mRunPicked">선택 ${state.meetPicked.size}건 액션표</button>`
+            : ""}
+          ${state.meetPickMode && state.meetPicked.size >= 2
+            ? `<button type="button" class="btn tonal sm" id="mMergePicked">🔗 1부+2부 이어 붙이기</button>`
             : ""}
         </div>
         <div class="list">
@@ -1634,6 +1638,7 @@
     if (ml) ml.addEventListener("click", () => Native && Native.openLiveMeeting && Native.openLiveMeeting());
     $("mSearchIn").addEventListener("input", (e) => { state.meetQuery = e.target.value; renderMeetings(); });
     $("mActionTableRecent").addEventListener("click", () => runMultiBrief(null, "table"));
+    $("mTodayBrief").addEventListener("click", () => runMultiBrief(null, "table", { todayOnly: true }));
     $("mMultiRecent").addEventListener("click", () => runMultiBrief(null, "brief"));
     $("mPickToggle").addEventListener("click", () => {
       state.meetPickMode = !state.meetPickMode;
@@ -1642,6 +1647,26 @@
     });
     const rp = $("mRunPicked");
     if (rp) rp.addEventListener("click", () => runMultiBrief([...state.meetPicked].slice(0, 12), "table"));
+    const mp = $("mMergePicked");
+    if (mp) mp.addEventListener("click", async () => {
+      const ids = [...state.meetPicked].slice(0, 6);
+      if (ids.length < 2) return;
+      mp.disabled = true;
+      mp.textContent = "이어 붙이는 중…";
+      try {
+        const r = await directFetchJson("/meeting/merge", { method: "POST", body: { ids }, timeout: 60000 });
+        if (!r.ok) throw new Error(r.error || "이어 붙이기 실패");
+        state.meetPickMode = false;
+        state.meetPicked.clear();
+        toast(`합본(${Math.round((r.duration || 0) / 60)}분) 정리를 시작했어요 — 완료되면 목록 상단에 표시됩니다`, 3800);
+        await refresh();
+        renderMeetings();
+      } catch (e) {
+        toast("이어 붙이기 오류: " + e.message, 3500);
+        mp.disabled = false;
+        mp.textContent = "🔗 1부+2부 이어 붙이기";
+      }
+    });
 
     host.querySelectorAll("[data-mid]").forEach((row) => {
       row.addEventListener("click", (e) => {
@@ -1768,17 +1793,53 @@
     copyText(tsv, `${label || "엑셀 표"}(${rows.length}행 TSV)`);
   }
 
-  async function runMultiBrief(ids, initialTab = "table") {
+  async function downloadActionXlsx(rows, title, meetings) {
+    if (!rows || !rows.length) return;
+    if (!state.pcBase) {
+      toast("직통 연결에서만 .xlsx 다운로드를 지원해요");
+      return;
+    }
+    try {
+      const res = await fetch(state.pcBase + "/meeting/action_xlsx", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rows, title: title || "", meetings: meetings || [] }),
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const blob = await res.blob();
+      const cd = res.headers.get("Content-Disposition") || "";
+      const m = cd.match(/filename="([^"]+)"/);
+      const fname = (m && m[1]) || `action_items_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast(`엑셀 파일(${rows.length}행)을 내려받았어요 ✓`, 2600);
+    } catch (e) {
+      toast("엑셀 다운로드 실패: " + e.message, 3200);
+    }
+  }
+
+  async function runMultiBrief(ids, initialTab = "table", opts = {}) {
+    const todayOnly = Boolean(opts && opts.todayOnly);
+    const force = Boolean(opts && opts.force);
     openModal(
-      "📊 액션 아이템 · 통합 브리핑",
-      `<p class="meta"><span class="spinner"></span> 회의록을 중복 제거하고 엑셀 표·브리핑으로 정리하는 중…</p>`,
+      todayOnly ? "📅 오늘 회의 액션표 · 브리핑" : "📊 액션 아이템 · 통합 브리핑",
+      `<p class="meta"><span class="spinner"></span> ${force ? "최신 기준으로 새로 정리하는 중…" : "회의록을 중복 제거하고 엑셀 표·브리핑으로 정리하는 중…"}</p>`,
       null,
       { wide: true }
     );
     try {
+      const body = ids
+        ? { ids, limit: Math.min(ids.length, 12), force }
+        : { today_only: todayOnly, limit: 6, force };
       const res = await directFetchJson("/meeting/multi_brief", {
         method: "POST",
-        body: ids ? { ids, limit: Math.min(ids.length, 12) } : { today_only: false, limit: 6 },
+        body,
         timeout: 95000,
       });
       if (!res.ok) throw new Error(res.error || "브리핑 생성 실패");
@@ -1789,16 +1850,13 @@
       let catFilter = "all";
       let stFilter = "all";
       let mineOnly = false;
+      let hideDone = false;
+      const STATUS_OPTS = ["WIP", "Open", "Waiting", "Blocked", "Done", "Drop"];
       const isMineOwner = (o) => /^(나|본인|베니|benny|me)(?:[\s(\/·]|$)/i.test(String(o || "").trim());
 
       const priBadge = (p) => {
         const v = String(p || "Med");
         const cls = v === "High" ? "urgent" : (v === "Low" ? "" : "warn");
-        return `<span class="tag ${cls}">${esc(v)}</span>`;
-      };
-      const stBadge = (st) => {
-        const v = String(st || "Open");
-        const cls = v === "Blocked" ? "urgent" : (v === "WIP" ? "primary" : (v === "Done" ? "ok" : (v === "Waiting" ? "warn" : "")));
         return `<span class="tag ${cls}">${esc(v)}</span>`;
       };
       const catBadge = (c) => {
@@ -1808,29 +1866,36 @@
       };
 
       const renderModalBody = () => {
-        const filtered = allRows.filter((r) => {
-          if (catFilter !== "all" && r.category !== catFilter) return false;
-          if (stFilter === "active" && !["WIP", "Open"].includes(r.status)) return false;
-          if (stFilter === "wait" && !["Waiting", "Blocked"].includes(r.status)) return false;
-          if (mineOnly && !isMineOwner(r.owner)) return false;
-          return true;
-        });
+        const filtered = allRows
+          .map((r, idx) => ({ r, idx }))
+          .filter(({ r }) => {
+            if (hideDone && (r.status === "Done" || r.status === "Drop")) return false;
+            if (catFilter !== "all" && r.category !== catFilter) return false;
+            if (stFilter === "active" && !["WIP", "Open"].includes(r.status)) return false;
+            if (stFilter === "wait" && !["Waiting", "Blocked"].includes(r.status)) return false;
+            if (mineOnly && !isMineOwner(r.owner)) return false;
+            return true;
+          });
+        const filteredRows = filtered.map((x) => x.r);
 
         const tablePanel = `
           <div class="pill-row" style="margin-top:0;">
-            <button type="button" class="btn primary sm" id="mbCopyExcel">📋 엑셀 복사 (${filtered.length}행)</button>
-            <button type="button" class="btn tonal sm" id="mbCopyTsv">📄 TSV만 복사</button>
-            <button type="button" class="btn sm" id="mbMail">✉ 회신 메일 초안</button>
+            <button type="button" class="btn primary sm" id="mbCopyExcel">📋 엑셀 복사 (${filteredRows.length}행)</button>
+            <button type="button" class="btn tonal sm" id="mbDownloadXlsx">📥 .xlsx 다운로드</button>
+            <button type="button" class="btn sm" id="mbCopyTsv">📄 TSV</button>
+            <button type="button" class="btn sm" id="mbMail">✉ 회신 메일</button>
+            <button type="button" class="btn sm" id="mbForceRefresh" title="캐시를 무시하고 AI로 다시 정리">↻ 새로 정리</button>
           </div>
           <div class="pill-row" style="margin-top:8px;">
             ${[["all", `전체 ${allRows.length}`], ["내부", "내부"], ["고객", "고객"], ["벤더", "벤더"]].map(([k, lbl]) =>
               `<button type="button" class="btn sm ${catFilter === k ? "primary" : ""}" data-catf="${k}">${esc(lbl)}</button>`
             ).join("")}
             <span class="small" style="align-self:center;margin-left:4px;">|</span>
-            ${[["all", "모든 상태"], ["active", "진행(WIP·Open)"], ["wait", "대기·막힘"]].map(([k, lbl]) =>
+            ${[["all", "모든 상태"], ["active", "진행"], ["wait", "대기·막힘"]].map(([k, lbl]) =>
               `<button type="button" class="btn sm ${stFilter === k ? "tonal" : ""}" data-stf="${k}">${esc(lbl)}</button>`
             ).join("")}
             <button type="button" class="btn sm ${mineOnly ? "primary" : ""}" id="mbMineOnly">👤 내 담당</button>
+            <button type="button" class="btn sm ${hideDone ? "primary" : ""}" id="mbHideDone">완료 숨기기</button>
           </div>
           ${filtered.length ? `
             <div tabindex="0" role="region" aria-labelledby="aiTblCap" class="table-wrapper">
@@ -1840,32 +1905,40 @@
                   <tr>${ACTION_COLS.map((c) => `<th scope="col">${esc(c[1])}</th>`).join("")}</tr>
                 </thead>
                 <tbody>
-                  ${filtered.map((r) => `
-                    <tr>
+                  ${filtered.map(({ r, idx }) => {
+                    const doneCls = (r.status === "Done" || r.status === "Drop") ? "row-done" : "";
+                    return `
+                    <tr class="${doneCls}">
                       <th scope="row">${catBadge(r.category)}</th>
                       <td class="col-nowrap">${esc(r.block || "All")}</td>
-                      <td class="col-nowrap">${stBadge(r.status)}</td>
+                      <td class="col-nowrap">
+                        <select class="status-select" data-st-idx="${idx}" data-st="${esc(r.status || "Open")}" aria-label="${esc(r.item || "항목")} 상태">
+                          ${STATUS_OPTS.map((opt) => `<option value="${opt}" ${r.status === opt ? "selected" : ""}>${opt}</option>`).join("")}
+                        </select>
+                      </td>
                       <td class="col-nowrap">${priBadge(r.priority)}</td>
                       <td class="col-nowrap">${esc(r.open_date || "")}</td>
                       <td class="col-nowrap">${esc(r.eta || "미정")}</td>
                       <td class="col-nowrap">${esc(r.owner || "")}</td>
                       <td class="col-item">${esc(r.item || "")}</td>
                       <td class="col-cmt">${esc(r.comments || "")}</td>
-                    </tr>`).join("")}
+                    </tr>`;
+                  }).join("")}
                 </tbody>
               </table>
             </div>
-            <p class="small" style="margin:6px 0 0;">💡 <b>엑셀 복사</b>를 누르거나 표를 직접 드래그 복사한 뒤 엑셀에 <code>Ctrl+V</code> 하면 9개 열이 그대로 나눠져 붙습니다.</p>
+            <p class="small" style="margin:6px 0 0;">💡 상태를 바꾸면 PC에 영구 저장되어 다음 정리 때도 유지됩니다. <b>.xlsx 다운로드</b>는 드롭다운·지연 ETA 강조가 포함된 엑셀 파일을 바로 내려받습니다.</p>
           ` : `<p class="meta" style="margin-top:12px;">선택한 필터에 맞는 항목이 없어요.</p>`}
         `;
 
         const decs = res.decisions || [];
         const issues = res.tech_issues || [];
         const ambig = res.ambiguous_terms || [];
+        const cacheTag = res.cached ? `<span class="tag ok" style="margin-left:6px;">⚡ 캐시 ${esc(res.sec || 0)}초</span>` : `<span class="small" style="margin-left:6px;">${esc(res.sec || 0)}초</span>`;
         const briefPanel = `
           <div class="card hero" style="margin-top:6px;">
             <div style="font-size:15px;font-weight:800;">${esc(res.headline || "통합 브리핑")}</div>
-            <div class="small" style="margin-top:4px;">${esc(res.engine || "")} · ${esc(res.sec || 0)}초 · 회의 ${used.length}건</div>
+            <div class="small" style="margin-top:4px;">${esc(res.engine || "")} · ${esc(res.sec || 0)}초 · 회의 ${used.length}건${res.cached ? " · 캐시 즉시 표시" : ""}</div>
           </div>
           ${decs.length ? `<div class="card"><div style="font-weight:800;margin-bottom:4px;">✅ 결정 사항 · 운영 기준 (${decs.length})</div>${decs.map((d) => `<div style="margin-top:4px;">• ${esc(d)}</div>`).join("")}</div>` : ""}
           ${issues.length ? `<div class="card"><div style="font-weight:800;margin-bottom:6px;">⚠ 기술 이슈 · 리스크 (${issues.length})</div><div class="list">${issues.map((iss) => `
@@ -1882,11 +1955,12 @@
           <div class="pill-row">
             <button type="button" class="btn primary sm" id="mbCopyMd">마크다운 전체 복사</button>
             <button type="button" class="btn tonal sm" id="mbMail2">✉ 회신 메일 초안</button>
+            <button type="button" class="btn sm" id="mbForceRefresh2">↻ 새로 정리</button>
           </div>
         `;
 
-        openModal(`📊 회의 통합 정리 (${used.length}건)`, `
-          <div class="small" style="margin-bottom:8px;">참고 회의: ${esc(used.map((m) => `[${String(m.date || "").slice(5, 10)}] ${m.title || m.id}`).join(" · "))}</div>
+        openModal(`${todayOnly ? "📅 오늘 회의" : "📊 회의 통합 정리"} (${used.length}건)`, `
+          <div class="small" style="margin-bottom:8px;">참고 회의: ${esc(used.map((m) => `[${String(m.date || "").slice(5, 10)}] ${m.title || m.id}`).join(" · "))}${cacheTag}</div>
           <div class="sub-tablist" role="tablist" aria-label="통합 정리 보기">
             <button type="button" role="tab" aria-selected="${activeTab === "table" ? "true" : "false"}" data-mbtab="table">📊 액션 아이템 표 (${allRows.length})</button>
             <button type="button" role="tab" aria-selected="${activeTab === "brief" ? "true" : "false"}" data-mbtab="brief">📝 요약 · 결정 · 이슈</button>
@@ -1904,14 +1978,45 @@
           });
           const bMine = $("mbMineOnly");
           if (bMine) bMine.addEventListener("click", () => { mineOnly = !mineOnly; renderModalBody(); });
+          const bHide = $("mbHideDone");
+          if (bHide) bHide.addEventListener("click", () => { hideDone = !hideDone; renderModalBody(); });
           const bEx = $("mbCopyExcel");
-          if (bEx) bEx.addEventListener("click", () => copyExcelTable(filtered, "엑셀 표"));
+          if (bEx) bEx.addEventListener("click", () => copyExcelTable(filteredRows, "엑셀 표"));
+          const bXlsx = $("mbDownloadXlsx");
+          if (bXlsx) bXlsx.addEventListener("click", () => downloadActionXlsx(filteredRows, res.headline, used));
           const bTsv = $("mbCopyTsv");
-          if (bTsv) bTsv.addEventListener("click", () => copyText(buildActionTsv(filtered), `TSV(${filtered.length}행)`));
+          if (bTsv) bTsv.addEventListener("click", () => copyText(buildActionTsv(filteredRows), `TSV(${filteredRows.length}행)`));
           const bMd = $("mbCopyMd");
           if (bMd) bMd.addEventListener("click", () => copyText(mdTxt, "통합 브리핑"));
           const bMail = $("mbMail") || $("mbMail2");
           if (bMail) bMail.addEventListener("click", () => openMailDraftModal("", used.map((m) => m.id), "en"));
+          const bRef = $("mbForceRefresh") || $("mbForceRefresh2");
+          if (bRef) bRef.addEventListener("click", () => runMultiBrief(ids, activeTab, { todayOnly, force: true }));
+          root.querySelectorAll("[data-st-idx]").forEach((sel) => {
+            sel.addEventListener("change", async () => {
+              const idx = Number(sel.dataset.stIdx);
+              const row = allRows[idx];
+              if (!row) return;
+              const prev = row.status;
+              const next = sel.value;
+              row.status = next;
+              sel.dataset.st = next;
+              try {
+                const r = await directFetchJson("/meeting/action_state", {
+                  method: "POST",
+                  body: { row_key: row.row_key || "", item: row.item || "", block: row.block || "", status: next },
+                });
+                if (!r.ok) throw new Error(r.error || "저장 실패");
+                if (r.row_key) row.row_key = r.row_key;
+                toast(`상태를 '${next}'로 저장했어요 ✓`, 1800);
+                renderModalBody();
+              } catch (err) {
+                row.status = prev;
+                toast("상태 저장 실패: " + err.message, 2800);
+                renderModalBody();
+              }
+            });
+          });
           root.querySelectorAll("[data-reg-term]").forEach((b) => {
             b.addEventListener("click", async () => {
               const t = ambig[Number(b.dataset.regTerm)];
