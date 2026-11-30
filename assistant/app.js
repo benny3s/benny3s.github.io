@@ -579,7 +579,10 @@
       workCard = `<section class="card">
         <div class="card-head">
           <h2 class="card-title">💼 회사 · 회의 <span class="tag">${wkTodos.length + topMeet.length}</span></h2>
-          <button type="button" class="btn sm" id="goMeetingsBtn">회의록 →</button>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn primary sm" id="goActionTableBtn">📊 액션표</button>
+            <button type="button" class="btn sm" id="goMeetingsBtn">회의록 →</button>
+          </div>
         </div>
         ${topWork.length ? `<div class="list">${topWork.map((it) => `
           <div class="row-item">
@@ -675,6 +678,7 @@
           if (card) card.scrollIntoView({ block: "start" });   // 부드러운 스크롤은 WebView 가 가끔 멈춰 바로 옮김
           else { toast("승인 목록을 다시 받는 중…"); loadSnapshot(true); }
         }
+        else if (a.kind === "action_table" && state.mode === "direct") runMultiBrief(null, "table");
         else if (a.kind === "alert_cat") openAlertsModal();
       });
     });
@@ -725,6 +729,8 @@
     if (bTodo) bTodo.addEventListener("click", () => switchPage("todo"));
     const bExTodo = $("sumExtraTodo");
     if (bExTodo) bExTodo.addEventListener("click", () => switchPage("todo"));
+    const bAct = $("goActionTableBtn");
+    if (bAct) bAct.addEventListener("click", () => runMultiBrief(null, "table"));
     const bMeet = $("goMeetingsBtn");
     if (bMeet) bMeet.addEventListener("click", () => switchPage("meetings"));
     const bKakao = $("sumKakaoBtn");
