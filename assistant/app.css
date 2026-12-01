@@ -686,3 +686,64 @@ dialog::backdrop {
   animation: spin 0.7s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* 보조 상태(카톡·WOS·PC) 접이식 패널 (12-02: 긴급 경보 없을 때 기본 접힘) */
+details.sec-drawer {
+  padding: 10px 14px;
+}
+details.sec-drawer > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6ch;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  user-select: none;
+}
+details.sec-drawer > summary::-webkit-details-marker { display: none; }
+details.sec-drawer > summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 1em;
+  text-align: center;
+  flex-shrink: 0;
+  color: var(--ink-3);
+  rotate: 0deg;
+}
+details.sec-drawer[open] > summary::before {
+  rotate: 90deg;
+}
+details.sec-drawer > summary .sec-drawer-meta {
+  font-weight: 500;
+  font-size: 12.5px;
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+details.sec-drawer .sec-drawer-body {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+details.sec-drawer::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+details.sec-drawer:not([open])::details-content {
+  block-size: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  details.sec-drawer > summary::before {
+    transition: rotate 0.2s ease;
+  }
+  details.sec-drawer::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.25s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}

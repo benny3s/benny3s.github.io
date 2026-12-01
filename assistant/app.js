@@ -470,7 +470,23 @@
     const br = s.briefing || {};
     const cats = br.categories || {};
     const today = todayIso();
-    const todayEvents = (s.calendar || []).filter((e) => e.date === today);
+    const nowDt = new Date();
+    const nowMin = nowDt.getHours() * 60 + nowDt.getMinutes();
+    const parseHm = (hm) => {
+      const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || "").trim());
+      return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+    };
+    const allTodayEvents = (s.calendar || []).filter((e) => e.date === today);
+    const todayEvents = allTodayEvents.filter((e) => {
+      const sm = parseHm(e.start);
+      if (sm === null) return true;
+      const em = parseHm(e.end);
+      return (em !== null && em > sm ? em : sm + 60) > nowMin;
+    });
+    const tmrwEvents = Array.isArray(br.tomorrow_events) ? br.tomorrow_events : [];
+    const showTmrwCal = todayEvents.length === 0 && br.mode === "evening" && tmrwEvents.length > 0;
+    const calTitle = showTmrwCal ? "📅 내일 일정" : "📅 오늘 일정";
+    const calRows = showTmrwCal ? tmrwEvents : todayEvents;
     const meTodos = s.todos_me || [];
     const wkTodos = s.todos_work || [];
     const meetings = s.meetings || [];
@@ -531,8 +547,8 @@
          </div>`
       : "";
 
-    const todayCalHtml = todayEvents.length
-      ? todayEvents.map((ev) => `
+    const todayCalHtml = calRows.length
+      ? calRows.map((ev) => `
           <div class="row-item">
             <span class="tag primary">${esc(ev.start || "종일")}</span>
             <div class="row-main">
@@ -540,7 +556,7 @@
               ${ev.calendar ? `<div class="row-sub">${esc(ev.calendar)}</div>` : ""}
             </div>
           </div>`).join("")
-      : `<p class="meta" style="margin:4px 0;">오늘 등록된 일정이 없어요.</p>`;
+      : `<p class="meta" style="margin:4px 0;">${allTodayEvents.length ? "오늘 남은 일정이 없어요." : "오늘 등록된 일정이 없어요."}</p>`;
 
     // 개인 할 일: 오늘 할 일 최우선 → 밀린 일 → 예정된 일 (기한 없는 '나중에'는 아래 개수 요약으로만 표시)
     const meToday = meTodos.filter((it) => it.at && it.at.slice(0, 10) === today);
@@ -607,11 +623,15 @@
     const msgCat = cats.messages || {};
     const sysCat = cats.system || {};
     const wosCat = cats.wos || {};
+    const drawerUrgent = Number(sysCat.faults || 0) > 0;
+    const drawerMeta = drawerUrgent
+      ? `PC 확인 ${sysCat.faults}건 · ${sysCat.note || ""}`
+      : `카톡 ${msgCat.count || 0} · WOS · PC 정상`;
 
     host.innerHTML = `
       <section class="card hero">
         <div class="card-head">
-          <h2 class="card-title">✨ 베니 비서 브리핑</h2>
+          <h2 class="card-title">✨ 베니 비서 브리핑 ${br.from_ai ? `<span class="tag primary">AI 요약</span>` : ""}</h2>
           <span class="small">${esc((br.updated_at || s.updated || "").slice(5, 16))}</span>
         </div>
         <div style="font-size:16px;font-weight:800;letter-spacing:-0.01em;">${esc(br.headline || "현황을 확인했어요.")}</div>
@@ -625,7 +645,7 @@
       <div class="grid-2">
         <section class="card">
           <div class="card-head">
-            <h2 class="card-title">📅 오늘 일정 <span class="tag">${todayEvents.length}</span></h2>
+            <h2 class="card-title">${calTitle} <span class="tag">${calRows.length}</span></h2>
             <button type="button" class="btn sm" id="sumAddCal">+ 일정</button>
           </div>
           ${conflictHtml}
@@ -643,26 +663,32 @@
 
       ${workCard}
 
-      <section class="card">
-        <div class="card-head">
-          <h2 class="card-title">📡 메시지 · PC 상태</h2>
-          <button type="button" class="btn sm" id="sumKakaoBtn">카톡 스캔</button>
+      <details class="card sec-drawer" ${drawerUrgent ? "open" : ""}>
+        <summary>
+          <span>기타 현황</span>
+          ${drawerUrgent ? `<span class="tag urgent">확인 ${sysCat.faults}</span>` : ""}
+          <span class="sec-drawer-meta">${esc(drawerMeta)}</span>
+        </summary>
+        <div class="sec-drawer-body">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:6px;">
+            <button type="button" class="btn sm" id="sumKakaoBtn">카톡 스캔</button>
+          </div>
+          <div class="list">
+            <div class="row-item">
+              <span class="tag">카톡</span>
+              <div class="row-main"><div class="row-title">${esc(msgCat.note || "확인 전")}</div></div>
+            </div>
+            <div class="row-item">
+              <span class="tag">WOS</span>
+              <div class="row-main"><div class="row-title">${esc(wosCat.note || "특이사항 없음")}</div></div>
+            </div>
+            <div class="row-item">
+              <span class="tag ${sysCat.faults ? "urgent" : "ok"}">PC</span>
+              <div class="row-main"><div class="row-title">${esc(sysCat.note || "정상")}</div></div>
+            </div>
+          </div>
         </div>
-        <div class="list">
-          <div class="row-item">
-            <span class="tag">카톡</span>
-            <div class="row-main"><div class="row-title">${esc(msgCat.note || "확인 전")}</div></div>
-          </div>
-          <div class="row-item">
-            <span class="tag">WOS</span>
-            <div class="row-main"><div class="row-title">${esc(wosCat.note || "특이사항 없음")}</div></div>
-          </div>
-          <div class="row-item">
-            <span class="tag ${sysCat.faults ? "urgent" : "ok"}">PC</span>
-            <div class="row-main"><div class="row-title">${esc(sysCat.note || "정상")}</div></div>
-          </div>
-        </div>
-      </section>
+      </details>
     `;
 
     // 이벤트 바인딩
