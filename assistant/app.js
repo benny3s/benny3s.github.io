@@ -317,13 +317,24 @@
       let snap = null;
       if (state.mode === "direct") {
         snap = await directFetchJson("/web/snapshot", { timeout: 15000 });
+        state.relayStale = false;
+        state.relayAgeMin = 0;
         setConn("direct", "직통", "집 PC·폰 직통 연결 (전체 기능)");
       } else {
         const doc = await fsReq(`${RELAY_COL}/${SNAP_DOC}`);
         const raw = doc && doc.fields && doc.fields.json && doc.fields.json.stringValue;
         if (!raw) throw new Error("집 PC 스냅샷이 아직 도착하지 않았어요. 집 PC 가 켜져 있는지 확인해 주세요.");
         snap = JSON.parse(raw);
-        setConn("relay", "🔒 보안 모드 적용중", "회사 PC 보안 중계 · 회의록·회사 할 일 원문 제외");
+        const updMs = doc && doc.updateTime ? Date.parse(doc.updateTime) : 0;
+        const ageMin = updMs > 0 ? Math.max(0, Math.round((Date.now() - updMs) / 60000)) : 0;
+        state.relayAgeMin = ageMin;
+        state.relayStale = ageMin >= 5;
+        if (state.relayStale) {
+          const ago = ageMin >= 60 ? `${Math.floor(ageMin / 60)}시간 ${ageMin % 60}분 전` : `${ageMin}분 전`;
+          setConn("off", `집 PC 오프라인 · ${ago}`, "집 PC 가 꺼져 있어 마지막 스냅샷을 읽기 전용으로 보고 있어요");
+        } else {
+          setConn("relay", "🔒 보안 모드 적용중", "회사 PC 보안 중계 · 회의록·회사 할 일 원문 제외");
+        }
       }
       if (gen !== sessionGen) return null;   // 그사이 로그아웃함 — 늦게 온 답을 화면에 되살리지 않는다
       state.snap = snap;
@@ -376,13 +387,16 @@
         },
       },
     });
-    const deadline = Date.now() + timeoutMs;
+    const effTimeout = state.relayStale ? Math.min(timeoutMs, 15000) : timeoutMs;
+    const pollMs = state.relayStale ? 2500 : 1200;
+    const deadline = Date.now() + effTimeout;
     while (Date.now() < deadline) {
-      await new Promise((r) => setTimeout(r, 1200));
+      await new Promise((r) => setTimeout(r, pollMs));
       const d = await fsReq(`${RELAY_COL}/${reqId}`);
       const f = (d && d.fields) || {};
       const st = (f.status && f.status.stringValue) || "";
       if (st === "done" || st === "error") {
+        state.relayStale = false;
         const raw = (f.res && f.res.stringValue) || "{}";
         const parsed = JSON.parse(raw);
         if (MUTATING_OPS.has(op) && parsed.ok !== false) {
@@ -394,7 +408,11 @@
         throw new Error("집 PC 응답 시간이 만료되었어요");
       }
     }
-    throw new Error("집 PC가 응답하지 않았어요. 잠시 후 다시 시도해 주세요.");
+    throw new Error(
+      state.relayStale
+        ? `집 PC 가 꺼져 있어 명령을 실행하지 못했어요 (마지막 동기화 ${state.relayAgeMin}분 전)`
+        : "집 PC가 응답하지 않았어요. 잠시 후 다시 시도해 주세요."
+    );
   }
 
   /* ── 화면 전환 */
@@ -1335,7 +1353,9 @@
     if (h) {
       const gb = $("cGoalBtn");
       if (gb) gb.addEventListener("click", async () => {
-        const nextG = ((Number(h.goal || 5) - 3 + 1) % 5) + 3; // 3→4→5→6→7→3
+        const opts = [2, 3, 4, 5, 7];
+        const curG = Number(h.goal || 5);
+        const nextG = opts[(opts.indexOf(curG) + 1) % opts.length]; // 2→3→4→5→7→2 (폰 앱과 통일)
         gb.disabled = true;
         try {
           const res = await sendCmd("campus_habit", { goal: nextG });
@@ -1691,7 +1711,7 @@
         state.meetPickMode = false;
         state.meetPicked.clear();
         toast(`합본(${Math.round((r.duration || 0) / 60)}분) 정리를 시작했어요 — 완료되면 목록 상단에 표시됩니다`, 3800);
-        await refresh();
+        await loadSnapshot(true);
         renderMeetings();
       } catch (e) {
         toast("이어 붙이기 오류: " + e.message, 3500);
@@ -1827,12 +1847,12 @@
 
   async function downloadActionXlsx(rows, title, meetings) {
     if (!rows || !rows.length) return;
-    if (!state.pcBase) {
+    if (!state.directBase) {
       toast("직통 연결에서만 .xlsx 다운로드를 지원해요");
       return;
     }
     try {
-      const res = await fetch(state.pcBase + "/meeting/action_xlsx", {
+      const res = await fetch(state.directBase + "/meeting/action_xlsx", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ rows, title: title || "", meetings: meetings || [] }),
@@ -2245,7 +2265,7 @@
           <input id="caDate" type="date" value="${todayIso()}" required style="flex:1;">
           <select id="caCal" style="flex:1;">
             <option value="명재지민">명재지민 (가족)</option>
-            <option value="내 일정">내 일정</option>
+            <option value="Benny">Benny (내 일정)</option>
           </select>
         </div>
         <div class="input-row">
