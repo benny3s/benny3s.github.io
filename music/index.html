@@ -90,7 +90,9 @@ h2{font-size:15px;margin:0 0 10px;color:var(--mute);font-weight:600}
 .keyctl b{color:var(--text)} .keyctl .sh{color:var(--warn)}
 
 .grid2{display:grid;grid-template-columns:330px minmax(0,1fr);gap:12px;align-items:start}
-@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}} /* minmax(0,…): 폰에서 코드 탭(지금 코드 카드 4장 = 570px)이 화면을 옆으로 밀던 것 (10-29) */
+.grid2.nomix{grid-template-columns:minmax(0,1fr)}
+.grid2.nomix>.mixer{display:none}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)} .mixtog{display:none!important}} /* minmax(0,…): 폰에서 코드 탭(지금 코드 카드 4장 = 570px)이 화면을 옆으로 밀던 것 (10-29) */
 .mixer .row{display:grid;grid-template-columns:12px 84px 34px 34px 1fr;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line)}
 .mixer .sw{width:10px;height:28px;border-radius:3px}
 .mixer .nm{font-weight:600;font-size:14px}
@@ -106,9 +108,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .presets{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .linkbtn{background:none;border:0;color:var(--mute);font-size:12px;text-decoration:underline;padding:6px 0}
 
-.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
 .tabs button{min-height:38px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);font-weight:600;color:var(--mute)}
 .tabs button.on{background:var(--text);color:#0b0d0f;border-color:var(--text)}
+.tabs .mixtog{margin-left:auto;font-size:12.5px;padding:0 11px;min-height:34px;background:var(--panel)}
+.tabs .mixtog.on{background:#10302b;border-color:var(--accent);color:var(--accent)}
 
 /* sections: quiet text list */
 .secs{display:flex;gap:2px 4px;flex-wrap:wrap;margin-bottom:12px;align-items:center;font-size:13px}
@@ -120,20 +124,97 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .secs .edit{margin-left:auto;font-size:12px;color:var(--mute);background:none;border:0;text-decoration:underline}
 
 /* chord view */
-.now{display:flex;gap:14px;align-items:stretch;overflow:hidden}
+.now{display:flex;gap:12px;align-items:stretch;overflow-x:auto;padding-bottom:2px}
 .cc{flex:0 0 auto;width:132px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;position:relative;opacity:.55}
 .cc.cur{opacity:1;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
-.cc .nm{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.cc .nm{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
 .cc .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);border-radius:0 0 0 12px}
 .cc svg{display:block;margin:4px auto 0}
-.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:14px;max-height:360px;overflow:auto;padding-right:2px}
+.bass-hint{font-size:10.5px;color:var(--warn);margin-top:2px;font-weight:600}
+/* 지금·다음 코드 컴팩트 스트립 (박자 그리드 상단) */
+.chnowstrip{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:6px 0 8px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);min-height:58px}
+.chnowstrip .curbox{display:flex;align-items:center;gap:10px;min-width:0;position:relative;padding-bottom:4px}
+.chnowstrip .curbox .lbl{font-size:10.5px;color:var(--accent);font-weight:700;letter-spacing:.02em}
+.chnowstrip .curbox .nm{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.chnowstrip .curbox .pbar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);border-radius:2px;transition:width .06s linear}
+.chnowstrip .nxt{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow:hidden}
+.chnowstrip .nxt .arr{color:#4b535b;font-size:13px;flex:none}
+.chnowstrip .nxt .nc{padding:4px 9px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-size:14.5px;font-weight:700;color:var(--mute);white-space:nowrap}
+.chnowstrip .nxt .nc:first-of-type{color:var(--text);border-color:#2e3842}
+.chnowstrip .minidg{flex:none;display:flex;align-items:center;gap:6px;padding-left:10px;border-left:1px solid var(--line)}
+.chnowstrip .minidg svg{display:block}
+@media(max-width:560px){.chnowstrip .curbox .nm{font-size:22px} .chnowstrip .minidg{display:none}}
+/* 주요 코드 접이식 패널 */
+#shapesWrap{margin:4px 0 8px}
+#shapes{display:flex;flex-wrap:wrap;gap:10px;padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
+/* 코드 그리드 공통 & 스크롤바 (modern-web-guidance: customize-scrollbar-color-and-thickness) */
+.cgrid,.lyr{--scrollbar-thumb:#64707e;--scrollbar-track:var(--panel);scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track);scrollbar-width:thin}
+@supports not (scrollbar-color: auto){
+  .cgrid,.lyr{scrollbar-width:auto}
+  .cgrid::-webkit-scrollbar,.lyr::-webkit-scrollbar{width:8px;height:8px}
+  .cgrid::-webkit-scrollbar-thumb,.lyr::-webkit-scrollbar-thumb{background:var(--scrollbar-thumb);border-radius:4px}
+  .cgrid::-webkit-scrollbar-track,.lyr::-webkit-scrollbar-track{background:var(--scrollbar-track)}
+}
+/* 4마디 요약 모드(기존) */
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;max-height:min(60vh,520px);overflow:auto;padding-right:4px;position:relative}
 .cgrid .bar{background:var(--panel2);border:1px solid var(--line);border-radius:7px;min-height:44px;padding:4px 6px;cursor:pointer;display:flex;flex-wrap:wrap;gap:2px 8px;align-content:center;position:relative;user-select:none}
 .cgrid .bar small{position:absolute;top:2px;right:5px;font-size:10px;color:#555d66}
 .cgrid .bar span{font-weight:700;font-size:15px}
 .cgrid .bar.cur{border-color:var(--accent);background:#10302b}
 .cgrid .bar.loop{box-shadow:0 0 0 2px var(--warn) inset}
-.cgrid .shd{grid-column:1/-1;font-size:12px;font-weight:700;padding:8px 2px 2px;display:flex;align-items:center;gap:6px}
-.cgrid .shd{color:var(--mute)}
+.cgrid .shd{grid-column:1/-1;font-size:12px;font-weight:700;padding:10px 4px 4px;display:flex;align-items:center;gap:8px;color:var(--mute);letter-spacing:.02em;text-transform:uppercase}
+.cgrid .shd::after{content:"";flex:1;height:1px;background:var(--line)}
+/* Moises식 박자 그리드 (1줄 2마디 × N박 셀 + 마디 아래 동기화 가사) */
+.cgrid.beatmode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;max-height:min(66vh,620px);padding:4px 6px 14px 2px}
+@media(max-width:720px){.cgrid.beatmode{grid-template-columns:minmax(0,1fr);gap:8px}}
+.cgrid.beatmode .brow{display:flex;flex-direction:column;gap:4px;padding:6px 7px 7px;border-radius:11px;background:rgba(24,29,36,.65);border:1px solid var(--line);transition:border-color .12s,background-color .12s;content-visibility:auto;contain-intrinsic-size:auto 84px}
+@supports not (content-visibility: auto){.cgrid.beatmode .brow{contain:layout style paint}}
+.cgrid.beatmode .brow.cur{border-color:rgba(25,211,181,.55);background:rgba(16,48,43,.45)}
+.cgrid.beatmode .brow.loop{box-shadow:0 0 0 2px var(--warn) inset}
+.cgrid.beatmode .bcells{display:grid;grid-template-columns:repeat(var(--nb,4),minmax(0,1fr));gap:4px;position:relative}
+.cgrid.beatmode .bnum{position:absolute;top:-5px;left:2px;font-size:10px;font-weight:600;color:#5d6874;pointer-events:none;z-index:2;line-height:1}
+.cgrid.beatmode .brow.cur .bnum{color:var(--accent)}
+.cgrid.beatmode .beat{min-height:52px;padding:10px 4px 6px;border-radius:8px;background:#161b22;border:1px solid #222933;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;user-select:none;position:relative;overflow:hidden;transition:background-color .08s,border-color .08s,transform .08s}
+.cgrid.beatmode .beat:hover{border-color:#3a4654;background:#1c232c}
+.cgrid.beatmode .beat.has{background:#1b222c;border-color:#2a3441}
+.cgrid.beatmode .beat.sus{background:#141920}
+.cgrid.beatmode .beat.rest{background:#101419;opacity:.65}
+.cgrid.beatmode .beat.cur{background:var(--accent);border-color:var(--accent);color:#04241f;box-shadow:0 0 0 1px var(--accent),0 4px 14px rgba(25,211,181,.28)}
+.cgrid.beatmode .beat.cur .bch,.cgrid.beatmode .beat.cur .bch .q,.cgrid.beatmode .beat.cur .bch .bs,.cgrid.beatmode .beat.cur .dg,.cgrid.beatmode .beat.cur .dot{color:#04241f!important;opacity:1}
+.cgrid.beatmode .beat .bch{font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.1;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cgrid.beatmode .beat.cont .bch{opacity:.42;font-weight:700;font-size:14.5px}
+.cgrid.beatmode .beat .bch.weak{opacity:.55;font-style:italic}
+.cgrid.beatmode .beat .dot{font-size:14px;color:#3c4652;line-height:1}
+.bch .q{font-size:.76em;font-weight:700;opacity:.92}
+.bch .bs{font-size:.74em;font-weight:700;color:var(--warn);margin-left:1px}
+.cgrid.beatmode .blyr{font-size:13px;line-height:1.35;color:var(--mute);padding:2px 4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.cgrid.beatmode .brow.cur .blyr{color:var(--text);font-weight:600}
+.cgrid.beatmode.nolyr .blyr{display:none}
+/* 집중 연습 전체 화면 모드 (Moises Play 스타일) */
+.chhead,#chMini{display:none}
+body.chfull{overflow:hidden}
+body.chfull #pChords{position:fixed;inset:0;z-index:62;background:var(--bg);display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+body.chfull .chhead{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:6px;flex:none}
+body.chfull .chhead b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body.chfull .chhead .chmeta{font-size:12.5px;color:var(--mute);white-space:nowrap}
+body.chfull #cgrid{max-height:none;flex:1;min-height:0;margin-top:4px;padding-bottom:24px}
+body.chfull .cgrid.beatmode .beat{min-height:64px}
+body.chfull .cgrid.beatmode .beat .bch{font-size:20px}
+body.chfull .cgrid.beatmode .blyr{font-size:14.5px}
+body.chfull #gridHint{display:none}
+body.chfull [data-chv="chfull"]{display:none}
+body.chfull #chMini{display:flex;flex-direction:column;margin:0 calc(max(16px,env(safe-area-inset-right)) * -1) 0 calc(max(16px,env(safe-area-inset-left)) * -1);padding:0 16px max(10px,env(safe-area-inset-bottom));background:rgba(15,19,24,.98);border-top:1px solid var(--line);flex:none}
+#chSeek{position:relative;height:14px;cursor:pointer;display:flex;align-items:center;margin:0 -16px 4px;padding:0 16px}
+#chSeek .tr{width:100%;height:4px;background:var(--line);border-radius:2px;position:relative;overflow:hidden}
+#chSeek .fl{height:100%;background:var(--accent);width:0}
+#chSeek .lp{position:absolute;top:0;bottom:0;background:rgba(240,180,41,.35)}
+#chMini .bar2{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;min-height:46px}
+#chMini .left{display:flex;align-items:center;gap:10px;min-width:0;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+#chMini .left b{color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chMini .mid{display:flex;align-items:center;gap:8px}
+#chMini .right{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+#chMini .btn.live{border-color:var(--accent);color:var(--accent);background:#10302b}
+@media(max-width:640px){#chMini .bar2{grid-template-columns:auto 1fr} #chMini .left{display:none}}
 #tabbox{background:#f6f4ef;border-radius:10px;min-height:200px;overflow:auto;max-height:62vh;color:#111;position:relative}
 .hl{position:absolute;background:rgba(25,211,181,.22);border:1px solid rgba(25,211,181,.6);pointer-events:none;border-radius:3px;z-index:3}
 .note{font-size:13px;color:var(--mute);margin-top:8px}
@@ -213,6 +294,10 @@ body.no-add [data-perm=add],body.no-edit [data-perm=edit],body.no-study [data-pe
 .chvw .lbl{font-size:12px;color:var(--mute)}
 .chvw .btn.on{background:#10302b;border-color:var(--accent);color:var(--accent)}
 .chvw .stepper button,.chvp .stepper button{width:auto;min-width:42px;height:38px;padding:0 8px;white-space:nowrap;font-size:13px}
+.chvw .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.chvw .seg button{min-height:30px;padding:0 10px;border:0;background:var(--panel2);font-size:12.5px;font-weight:600;color:var(--mute);cursor:pointer}
+.chvw .seg button+button{border-left:1px solid var(--line)}
+.chvw .seg button.on{background:var(--accent);color:#04241f}
 .chvp{flex-basis:100%;display:grid;gap:8px;padding:10px 12px;margin:2px 0 4px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
 .chvp .r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .chvp .r>span:first-child{min-width:52px;font-size:13px;color:var(--mute)}
@@ -584,7 +669,7 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
       </div>
     </div>
 
-    <div class="grid2">
+    <div class="grid2" id="songGrid">
       <div class="card mixer">
         <h2 style="display:flex;align-items:center">트랙<span class="wnote">준비 중 · 지금은 전체 소리로 재생돼요</span><span style="flex:1"></span><button class="btn xs" id="mixReset" hidden>↺ 초기화</button></h2>
         <div id="mixer"></div>
@@ -597,16 +682,42 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
           <button data-v="tab">악보</button>
           <button data-v="info">해설</button>
           <button data-v="arr">편곡</button>
+          <button class="mixtog" id="mixTog" title="트랙 믹서 접기/펼치기">🎚 믹서 숨기기</button>
         </div>
         <div id="pArr" hidden></div>
         <div id="pInfo" hidden><div id="lessonBox"></div><div id="infoBox" class="teach"></div></div>
         <div id="pChords" hidden>
+          <div class="chhead">
+            <b id="chTitle"></b>
+            <span class="chmeta" id="chMeta"></span>
+            <span style="flex:1"></span>
+            <button class="btn sm" id="chClose" title="집중 연습 닫기 (Esc)">닫기 ✕</button>
+          </div>
           <div class="tabbar chvw" id="chvBar"></div>
-          <div id="shapes" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px"></div>
+          <div id="shapesWrap" hidden><div id="shapes"></div></div>
           <div class="tabbar" id="chSrc" hidden></div>
-          <div class="now" id="now"></div>
+          <div class="chnowstrip" id="chNowStrip"></div>
+          <div class="now" id="now" hidden></div>
           <div class="cgrid" id="cgrid"></div>
-          <div class="note" id="gridHint">마디를 누르면 그 위치로 이동해요.</div>
+          <div class="note" id="gridHint">박자 칸을 누르면 그 박으로 이동해요 · Space 재생 · ←/→ 마디 이동 · [ / ] 섹션 · C 구간반복 · K 메트로놈 · F 집중연습</div>
+          <div id="chMini">
+            <div id="chSeek" title="클릭해 위치 이동"><div class="tr"><div class="fl" id="chFill"></div><div class="lp" id="chLpz" hidden></div></div></div>
+            <div class="bar2">
+              <div class="left"><span id="chTime">0:00 / 0:00</span><b id="chSecNow"></b></div>
+              <div class="mid">
+                <button class="btn sm" id="chPrevBar" title="이전 마디 (←)">⏮</button>
+                <button class="play" id="chPlay" title="재생/일시정지 (Space)">▶</button>
+                <button class="btn sm" id="chNextBar" title="다음 마디 (→)">⏭</button>
+              </div>
+              <div class="right">
+                <button class="btn xs" id="chSpdDn" title="속도 -5% (-)">−</button>
+                <span class="small" id="chSpdV" style="min-width:38px;text-align:center;font-weight:700">100%</span>
+                <button class="btn xs" id="chSpdUp" title="속도 +5% (=)">+</button>
+                <button class="btn xs" id="chLoopBtn" title="구간 반복 켜기/끄기 (C)">🔁 구간</button>
+                <button class="btn xs" id="chMetBtn" title="메트로놈 켜기/끄기 (K)">🥁 박자</button>
+              </div>
+            </div>
+          </div>
         </div>
         <div id="pTab" hidden>
           <div class="tabbar" id="tabbar"></div>
@@ -689,7 +800,7 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
 
 <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.5.0/dist/alphaTab.min.js" defer></script>
 <script>
-const BUILD = "2026-11-16a";
+const BUILD = "2026-12-06a";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -1108,8 +1219,64 @@ document.addEventListener("click", e => {
   else if (k === "c-" || k === "c+") { CHV.capo = Math.max(0, Math.min(9, CHV.capo + (k === "c+" ? 1 : -1))); LS.set("capo:" + P.song.id, CHV.capo); }
   else if (k === "f-" || k === "f+") { CHV.fs = Math.max(13, Math.min(34, CHV.fs + (k === "f+" ? 2 : -2))); LS.set("lyFs", CHV.fs); $("#lyrBox").style.setProperty("--lyfs", CHV.fs + "px"); return; }
   else if (k === "full") return lyFull(!document.body.classList.contains("lyfull"));
+  else if (k === "chfull") return chFull(!document.body.classList.contains("chfull"));
+  else if (k === "cmode") { CH_OPT.mode = b.dataset.v; LS.set("chMode", CH_OPT.mode); }
+  else if (k === "clyr") { CH_OPT.lyr = CH_OPT.lyr ? 0 : 1; LS.set("chLyr", CH_OPT.lyr); }
+  else if (k === "cshp") { CH_OPT.shapes = !CH_OPT.shapes; $("#shapesWrap").hidden = !CH_OPT.shapes; b.classList.toggle("on", CH_OPT.shapes); return; }
   buildChords(); buildInfo(); render(true);
 });
+const CH_OPT = { mode: LS.get("chMode", "beat"), lyr: LS.get("chLyr", 1), shapes: false, nomix: LS.get("noMix", 0) };
+function syncMixTog() {
+  const g = $("#songGrid"), b = $("#mixTog"); if (!g || !b) return;
+  g.classList.toggle("nomix", !!CH_OPT.nomix);
+  b.classList.toggle("on", !!CH_OPT.nomix);
+  b.textContent = CH_OPT.nomix ? "🎚 믹서 펼치기" : "🎚 믹서 숨기기";
+}
+if ($("#mixTog")) $("#mixTog").onclick = () => { CH_OPT.nomix = CH_OPT.nomix ? 0 : 1; LS.set("noMix", CH_OPT.nomix); syncMixTog(); };
+function chFull(on, quiet) {
+  const was = document.body.classList.contains("chfull"); if (was === on) return;
+  document.body.classList.toggle("chfull", on);
+  if (on) {
+    if (VIEW !== "chords") { VIEW = "chords"; applyViews(); }
+    $("#chTitle").textContent = P.song?.title || "";
+    closePops(); lastBar = -2; lastBeat = -2; lastIdx = -2; render(true); wakeOn();
+    try { history.pushState({ chfull: 1 }, ""); } catch {}
+    setTimeout(() => { const el = $("#cgrid .brow.cur, #cgrid .bar.cur"), g = $("#cgrid"); if (el && g) g.scrollTop = Math.max(0, el.offsetTop - g.offsetTop - g.clientHeight * 0.3); }, 30);
+  } else {
+    if (!P.playing && !document.body.classList.contains("lyfull")) { try { WAKE?.release(); } catch {} WAKE = null; }
+    if (!quiet && history.state?.chfull) { try { history.back(); } catch {} }
+  }
+}
+$("#chClose").onclick = () => chFull(false);
+$("#chPlay").onclick = () => $("#play").click();
+$("#chPrevBar").onclick = () => stepBar(-1);
+$("#chNextBar").onclick = () => stepBar(1);
+$("#chSpdDn").onclick = () => setRate(Math.max(0.5, Math.round((P.rate - 0.05) * 100) / 100));
+$("#chSpdUp").onclick = () => setRate(Math.min(1.25, Math.round((P.rate + 0.05) * 100) / 100));
+$("#chLoopBtn").onclick = () => $("#lOn").click();
+$("#chMetBtn").onclick = () => $("#mOn").click();
+$("#chSeek").onclick = e => { if (!P.song) return; const r = $("#chSeek .tr").getBoundingClientRect(); const p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); goTo(p * P.song.duration); };
+function stepBar(delta) {
+  if (!P.bars?.length) return;
+  const k = barAt(cur()), t = cur();
+  // 뒤로 갈 때 현재 마디 안쪽(>0.6초)이면 현재 마디 처음으로, 아니면 이전 마디로
+  const target = delta < 0 && t - P.bars[k].start > 0.6 ? k : Math.max(0, Math.min(P.bars.length - 1, k + delta));
+  goTo(P.bars[target].start);
+}
+function stepSec(delta) {
+  const S = secs(); if (!S.length) return;
+  const t = cur(), si = Math.max(0, secAt(t));
+  const target = delta < 0 && t - S[si].start > 1.0 ? si : Math.max(0, Math.min(S.length - 1, si + delta));
+  goTo(S[target].start + 0.01);
+  toast(S[target].name, 1200);
+}
+function fmtChordHtml(ch, t) {
+  if (CHV.dg || ch === "N") return chHtml(ch, t);
+  const nm = tChord(ch, t);
+  const m = nm.match(/^([A-G][#b]?)([^/]*)(?:(\/[A-G][#b]?))?$/);
+  if (!m) return esc(nm);
+  return `${esc(m[1])}${m[2] ? `<span class="q">${esc(m[2])}</span>` : ""}${m[3] ? `<span class="bs">${esc(m[3])}</span>` : ""}`;
+}
 // 크게 보기: 가사 + 코드만 화면 가득 (악보대 위 폰처럼), 아래 작은 재생 줄, 보는 동안 화면 안 꺼짐
 let WAKE = null;
 async function wakeOn() { if (WAKE || !navigator.wakeLock) return; try { WAKE = await navigator.wakeLock.request("screen"); WAKE.addEventListener("release", () => { WAKE = null; }); } catch { WAKE = null; } }
@@ -1122,7 +1289,7 @@ function lyFull(on, quiet) { // quiet = 뒤로가기로 닫힘 · 곡을 바꿔 
   else { if (!P.playing) { try { WAKE?.release(); } catch {} WAKE = null; }
     if (!quiet && history.state?.lyfull) { try { history.back(); } catch {} } }
 }
-window.addEventListener("popstate", () => { if (document.body.classList.contains("lyfull")) lyFull(false, true); });
+window.addEventListener("popstate", () => { if (document.body.classList.contains("lyfull")) lyFull(false, true); if (document.body.classList.contains("chfull")) chFull(false, true); });
 // 폰 뒤로가기: 곡 화면 → 목록, 목록 주소로 돌아오면 곡 닫기 (전엔 화면은 그대로이고 몇 번 누르면 앱 밖으로 나갔음, 10-29 점검)
 window.addEventListener("hashchange", () => {
   const m = location.hash.match(/^#song=([a-z0-9]+)/);
@@ -1131,7 +1298,7 @@ window.addEventListener("hashchange", () => {
   const bk = MAIN === "book" && location.hash.match(BK_RE); // 이론 책 안에서 폰 뒤로가기 = 앞 쪽 · 목차로 (11-06)
   if (bk && (bk[1] || "") !== BK_AT) bk[1] ? bookOpen(bk[1]) : bookToc();
 });
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && document.body.classList.contains("lyfull")) wakeOn(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && (document.body.classList.contains("lyfull") || document.body.classList.contains("chfull"))) wakeOn(); });
 $("#lyClose").onclick = () => lyFull(false);
 $("#lyRew").onclick = () => $("#rew").click(); $("#lyFwd").onclick = () => $("#fwd").click(); $("#lyPlay").onclick = () => $("#play").click();
 // 글 속 코드 이름을 지금 키로 (해설 — 2026-10-25 Benny "키를 바꿨는데 해설은 그대로"). 로마 숫자는 키와 상관없어 그대로.
@@ -1150,27 +1317,71 @@ function tText(str) {
 }
 
 /* ---------------- chord diagrams ---------------- */
+const SLASH_OPEN = {
+  "Amaj7/G#": [4,-1,2,1,2,0], "A/G#": [4,-1,2,2,2,0], "A/C#": [-1,4,2,2,2,0], "A/E": [0,0,2,2,2,0],
+  "F#m7/E": [0,-1,2,2,2,2], "D/F#": [2,0,0,2,3,2], "D/A": [-1,0,0,2,3,2], "G/B": [-1,2,0,0,3,3],
+  "C/G": [3,3,2,0,1,0], "C/B": [-1,2,2,0,1,0], "C/E": [0,3,2,0,1,0], "Am/G": [3,0,2,2,1,0],
+  "Am7/G": [3,0,2,0,1,0], "Dm/C": [-1,3,0,2,3,1], "E/G#": [4,2,2,1,0,0], "Em/D": [-1,-1,0,0,0,0],
+  "Bm7/A": [-1,0,4,2,3,2], "Gmaj7/F#": [2,2,0,0,0,2], "F/C": [-1,3,3,2,1,1]
+};
 const OPEN = {
   "C": [-1,3,2,0,1,0], "D": [-1,-1,0,2,3,2], "E": [0,2,2,1,0,0], "G": [3,2,0,0,0,3], "A": [-1,0,2,2,2,0],
   "Am": [-1,0,2,2,1,0], "Em": [0,2,2,0,0,0], "Dm": [-1,-1,0,2,3,1], "E7": [0,2,0,1,0,0], "A7": [-1,0,2,0,2,0],
   "D7": [-1,-1,0,2,1,2], "G7": [3,2,0,0,0,1], "C7": [-1,3,2,3,1,0], "B7": [-1,2,1,2,0,2], "Em7": [0,2,0,0,0,0],
   "Am7": [-1,0,2,0,1,0], "Dm7": [-1,-1,0,2,1,1], "Cmaj7": [-1,3,2,0,0,0], "Fmaj7": [-1,-1,3,2,1,0], "Amaj7": [-1,0,2,1,2,0],
-  "Dmaj7": [-1,-1,0,2,2,2], "Asus4": [-1,0,2,2,3,0], "Dsus4": [-1,-1,0,2,3,3], "Esus4": [0,2,2,2,0,0], "Gmaj7": [3,2,0,0,0,2]
+  "Dmaj7": [-1,-1,0,2,2,2], "Emaj7": [0,2,1,1,0,0], "Gmaj7": [3,2,0,0,0,2],
+  "Asus4": [-1,0,2,2,3,0], "Dsus4": [-1,-1,0,2,3,3], "Esus4": [0,2,2,2,0,0], "Csus4": [-1,3,3,0,1,1], "Gsus4": [3,3,0,0,1,3],
+  "E7sus4": [0,2,0,2,0,0], "E9sus4": [0,2,0,2,0,2], "A7sus4": [-1,0,2,0,3,0], "A9sus4": [-1,0,0,2,0,0],
+  "D7sus4": [-1,-1,0,2,1,3], "D9sus4": [-1,-1,0,2,1,0], "G7sus4": [3,3,0,0,1,1], "G9sus4": [3,0,0,2,1,1],
+  "Asus2": [-1,0,2,2,0,0], "Dsus2": [-1,-1,0,2,3,0], "Csus2": [-1,3,0,0,1,3], "Gsus2": [3,0,0,0,3,3], "Esus2": [0,2,4,4,0,0],
+  "Cadd9": [-1,3,2,0,3,0], "Gadd9": [3,2,0,2,0,3], "Dadd9": [-1,-1,0,2,3,0], "Aadd9": [-1,0,2,4,2,0], "Eadd9": [0,2,4,1,0,0],
+  "C6": [-1,3,2,2,1,0], "G6": [3,2,0,0,0,0], "A6": [-1,0,2,2,2,2], "E6": [0,2,2,1,2,0], "D6": [-1,-1,0,2,0,2],
+  "Am6": [-1,0,2,2,1,2], "Em6": [0,2,2,0,2,0], "Dm6": [-1,-1,0,2,0,1],
+  "E9": [0,2,0,1,0,2], "A9": [-1,0,2,4,2,3], "D9": [-1,-1,0,2,1,0], "G9": [3,2,0,2,0,1], "C9": [-1,3,2,3,3,3],
+  "Em9": [0,2,0,0,0,2], "Am9": [-1,0,2,4,1,3], "Dm9": [-1,-1,0,2,1,0],
+  "Cmaj9": [-1,3,2,0,3,0], "Amaj9": [-1,0,2,1,0,0], "Dmaj9": [-1,-1,0,2,2,0], "Gmaj9": [3,0,0,2,0,2],
+  "E5": [0,2,2,-1,-1,-1], "A5": [-1,0,2,2,-1,-1], "D5": [-1,-1,0,2,3,-1]
 };
-const ESH = { "": [0,2,2,1,0,0], m: [0,2,2,0,0,0], "7": [0,2,0,1,0,0], m7: [0,2,0,0,0,0], maj7: [0,-1,1,1,0,-1], sus4: [0,2,2,2,0,0], dim: [0,1,2,0,-1,-1] };
-const ASH = { "": [-1,0,2,2,2,0], m: [-1,0,2,2,1,0], "7": [-1,0,2,0,2,0], m7: [-1,0,2,0,1,0], maj7: [-1,0,2,1,2,0], sus4: [-1,0,2,2,3,0], dim: [-1,0,1,2,1,-1] };
-function shape(ch) {
-  ch = ch.replace(/\/.*$/, "").replace(/M7/, "maj7"); // 운지표는 슬래시 앞 코드로 (AM7/G# → Amaj7)
-  if (OPEN[ch]) return OPEN[ch];
-  const m = ch.match(/^([A-G][#b]?)(.*)$/); if (!m) return null;
-  const pc = NOTE_PC[m[1]], q = m[2]; if (pc == null || !ESH[q]) return null;
+const ESH = {
+  "": [0,2,2,1,0,0], m: [0,2,2,0,0,0], "7": [0,2,0,1,0,0], m7: [0,2,0,0,0,0], maj7: [0,-1,1,1,0,-1],
+  sus4: [0,2,2,2,0,0], "7sus4": [0,2,0,2,0,0], "9sus4": [0,2,0,2,0,2], sus2: [0,2,4,4,0,0], add9: [0,2,4,1,0,0],
+  "6": [0,2,2,1,2,0], m6: [0,2,2,0,2,0], "9": [0,2,0,1,0,2], m9: [0,2,0,0,0,2], maj9: [0,-1,1,1,0,2],
+  dim: [0,1,2,0,-1,-1], dim7: [0,-1,-1,0,2,0], m7b5: [0,-1,0,0,0,-1], aug: [0,3,2,1,1,-1], "5": [0,2,2,-1,-1,-1], mM7: [0,2,1,0,0,0]
+};
+const ASH = {
+  "": [-1,0,2,2,2,0], m: [-1,0,2,2,1,0], "7": [-1,0,2,0,2,0], m7: [-1,0,2,0,1,0], maj7: [-1,0,2,1,2,0],
+  sus4: [-1,0,2,2,3,0], "7sus4": [-1,0,2,0,3,0], "9sus4": [-1,0,2,0,3,2], sus2: [-1,0,2,2,0,0], add9: [-1,0,2,4,2,0],
+  "6": [-1,0,2,2,2,2], m6: [-1,0,2,2,1,2], "9": [-1,0,2,0,0,0], m9: [-1,0,2,0,1,2], maj9: [-1,0,2,1,0,0],
+  dim: [-1,0,1,2,1,-1], dim7: [-1,0,1,2,1,2], m7b5: [-1,0,1,0,1,-1], aug: [-1,0,3,2,2,1], "5": [-1,0,2,2,-1,-1], mM7: [-1,0,2,1,1,0]
+};
+function normQ(q) {
+  q = q.replace(/M7/g, "maj7").replace(/M9/g, "maj9").replace(/♭/g, "b").replace(/♯/g, "#").replace(/ø7?/g, "m7b5").replace(/°7/g, "dim7").replace(/°/g, "dim").replace(/\+/g, "aug").replace(/^min/, "m");
+  if (ESH[q]) return q;
+  if (/^(11|7sus2|sus)$/.test(q)) return "7sus4";
+  if (/^13$/.test(q)) return "7";
+  if (/^m11$/.test(q)) return "m7";
+  if (/^maj13$/.test(q)) return "maj7";
+  if (/^6\/9$/.test(q)) return "6";
+  return q.replace(/\(.*?\)/g, "");
+}
+function shapeInfo(ch) {
+  const norm = String(ch || "").replace(/M7/g, "maj7").replace(/M9/g, "maj9").replace(/♭/g, "b").replace(/♯/g, "#");
+  if (SLASH_OPEN[norm]) return { frets: SLASH_OPEN[norm], bassHint: null };
+  const slashM = norm.match(/^([^/]+)\/([A-G][#b]?)$/);
+  const baseStr = slashM ? slashM[1] : norm, bassHint = slashM ? slashM[2] : null;
+  if (OPEN[baseStr]) return { frets: OPEN[baseStr], bassHint };
+  const m = baseStr.match(/^([A-G][#b]?)(.*)$/); if (!m) return null;
+  const pc = NOTE_PC[m[1]], q = normQ(m[2]); if (pc == null || !ESH[q]) return null;
+  if (OPEN[m[1] + q]) return { frets: OPEN[m[1] + q], bassHint };
   const fe = (pc - 4 + 12) % 12, fa = (pc - 9 + 12) % 12;
   const useE = (fe || 12) <= (fa || 12);
   const f = useE ? (fe || 12) : (fa || 12), base = useE ? ESH[q] : ASH[q];
-  return base.map(v => v < 0 ? -1 : v + f);
+  return { frets: base.map(v => v < 0 ? -1 : v + f), bassHint };
 }
+function shape(ch) { return shapeInfo(ch)?.frets || null; }
 function diagram(ch, w = 92) {
-  const s = shape(ch); if (!s) return `<div class="small mute" style="height:${w}px;display:flex;align-items:center;justify-content:center">—</div>`;
+  const info = shapeInfo(ch); if (!info) return `<div class="small mute" style="height:${w}px;display:flex;align-items:center;justify-content:center">—</div>`;
+  const s = info.frets;
   const fr = s.filter(v => v > 0); const lo = fr.length ? Math.min(...fr) : 1; const start = Math.max(...fr, 0) > 4 ? lo : 1;
   const W = w, H = w * 1.05, x0 = 14, y0 = 16, dx = (W - 2 * x0) / 5, dy = (H - y0 - 6) / 4;
   let g = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
@@ -1181,7 +1392,9 @@ function diagram(ch, w = 92) {
     if (v < 0) g += `<text x="${x}" y="${y0 - 5}" font-size="10" text-anchor="middle" fill="#8b949e">×</text>`;
     else if (v === 0) g += `<circle cx="${x}" cy="${y0 - 8}" r="3" fill="none" stroke="#8b949e"/>`;
     else g += `<circle cx="${x}" cy="${y0 + (v - start + .5) * dy}" r="${dx * .36}" fill="#e9edf1"/>`; });
-  return g + "</svg>";
+  g += "</svg>";
+  if (info.bassHint && w >= 60) g += `<div class="bass-hint">베이스 ${esc(info.bassHint)}</div>`;
+  return g;
 }
 
 /* ---------------- player state ---------------- */
@@ -1575,7 +1788,7 @@ $$("[data-pop]").forEach(b => b.onclick = e => {
 });
 $$(".pop").forEach(p => p.addEventListener("click", e => e.stopPropagation()));
 document.addEventListener("click", e => { if (e.target.closest("#cgrid, #seek") && !$("#popLoop").hidden) return; closePops(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { closePops(); lyFull(false); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closePops(); lyFull(false); chFull(false); } });
 
 /* speed */
 function setRate(r) {
@@ -1594,7 +1807,7 @@ async function openSong(id) {
   const t0 = setTimeout(() => toast("곡 여는 중…", 1500), 400); // 느릴 때만 보임
   let s; try { s = await api("/api/songs/" + id); } catch (e) { toast("곡을 열지 못했어요 — " + e.message); return; } finally { clearTimeout(t0); }
   s.chords_auto = s.chords; s.keys_auto = s.keys; useChordSrc(s, chSrcOf(s));
-  lyFull(false, true); CHV.capo = LS.get("capo:" + id, 0); CH_REP = []; ARR = null; clearTimeout(ARRT);
+  lyFull(false, true); chFull(false, true); syncMixTog(); CHV.capo = LS.get("capo:" + id, 0); CH_REP = []; ARR = null; clearTimeout(ARRT);
   P.metroSolo = false; P.secEdit = false; P.chEdit = false; P.loopPick = null; // 앞 곡의 메트로놈만 듣기 · 구조 고치기가 남아 소리 0 · 실수로 구조가 바뀌던 것 (10-29 점검)
   if (PQ && !PQ.opening) PQ = null; // 손으로 다른 곡을 열면 이어 듣기는 끝
   P.song = s; P.semi = 0; P.secOk = JSON.parse(JSON.stringify(s.sections || [])); // 구조 저장이 실패하면 되돌릴 기준
@@ -1730,7 +1943,35 @@ function bars() {
   const s = P.song; const db = s.downbeats.length ? s.downbeats : s.beats.filter((_, i) => i % 4 === 0);
   const out = []; for (let i = 0; i < db.length; i++) out.push({ n: i + 1, start: db[i], end: db[i + 1] ?? s.duration });
   if (db.length && db[0] > 0.3) out.unshift({ n: 0, start: 0, end: db[0] });
+  const bt = s.beats || [], spb = 60 / (s.tempo || 100);
+  out.forEach(b => {
+    let inb = bt.filter(x => x >= b.start - 0.04 && x < b.end - 0.04);
+    if (!inb.length) {
+      const n = Math.max(1, Math.min(4, Math.round((b.end - b.start) / spb) || 4));
+      inb = Array.from({ length: n }, (_, j) => b.start + j * (b.end - b.start) / n);
+    } else if (inb.length > 6) {
+      inb = inb.slice(0, 4);
+    }
+    b.beats = inb;
+  });
   return out;
+}
+function beatAt(t, bk) {
+  const b = P.bars[bk]; if (!b?.beats?.length) return 0;
+  let bi = 0; for (let i = 0; i < b.beats.length; i++) if (b.beats[i] <= t + 0.03) bi = i;
+  return bi;
+}
+function barLyricsMap() {
+  const m = new Map(), L = LYR?.lines || [];
+  if (!L.length || !P.bars?.length) return m;
+  for (const l of L) {
+    if (l.t == null) continue;
+    const txt = String(l.text || "").trim(); if (!txt) continue;
+    const bk = barAt(l.t + 0.12);
+    const prev = m.get(bk);
+    m.set(bk, prev ? prev + " · " + txt : txt);
+  }
+  return m;
 }
 const barAt = t => { const B = P.bars; for (let i = 0; i < B.length; i++) if (B[i].start <= t && t < B[i].end) return i; return t >= (B.at(-1)?.end ?? 0) ? B.length - 1 : 0; };
 const nearestBar = t => { let best = 0, d = 1e9; P.bars.forEach((b, i) => { const x = Math.abs(b.start - t); if (x < d) { d = x; best = i; } }); return best; };
@@ -1836,28 +2077,33 @@ $("#chDlgOk").onclick = () => { const v = $("#chDlgI").value.trim(); if (!v) ret
 $("#chDlgBack").onclick = () => chSave([]);
 $("#chDlgX").onclick = () => $("#chDlg").close();
 function buildChords() {
-  chordReps(); $("#chvBar").innerHTML = chvBar(CHV.capo ? `<span class="small" style="color:var(--warn)">카포 ${CHV.capo}번 칸 모양 · 소리는 ${esc(tKey())}</span>` : "");
+  chordReps();
+  const modeBtns = `<span class="seg" style="margin-left:2px" title="코드표 보기 방식">` +
+    [["beat", "박자 그리드"], ["cards", "운지표"], ["compact", "4마디 요약"]].map(([k, lb]) => `<button data-chv="cmode" data-v="${k}" class="${CH_OPT.mode === k ? "on" : ""}">${lb}</button>`).join("") + `</span>`;
+  const lyrBtn = CH_OPT.mode !== "compact" ? `<button class="btn xs ${CH_OPT.lyr ? "on" : ""}" data-chv="clyr" title="마디 아래 가사 표시">가사 ${CH_OPT.lyr ? "ON" : "OFF"}</button>` : "";
+  const shpBtn = `<button class="btn xs ${CH_OPT.shapes ? "on" : ""}" data-chv="cshp">주요 코드 ▾</button>`;
+  const fullBtn = `<button class="btn xs" data-chv="chfull" title="Moises 스타일 전체 화면 연습 (F)">⛶ 집중 연습</button>`;
+  $("#chvBar").innerHTML = chvBar(
+    modeBtns + lyrBtn + shpBtn +
+    (CHV.capo ? `<span class="small" style="color:var(--warn)">카포 ${CHV.capo}번 칸 · 소리 ${esc(tKey())}</span>` : "") +
+    `<span style="flex:1"></span>` + fullBtn
+  );
+  $("#shapesWrap").hidden = !CH_OPT.shapes;
+  $("#now").hidden = CH_OPT.mode !== "cards";
+  $("#chNowStrip").hidden = CH_OPT.mode === "cards";
   const avail = CH_SRC.filter(([k, , g]) => g(P.song)?.length);
   const cs = $("#chSrc"), chEd = can("edit") && !isLink(); cs.hidden = avail.length < 2 && !chEd;
   if (!cs.hidden) {
     cs.innerHTML = `<span class="small mute">코드</span>` + (avail.length > 1 ? avail : []).map(([k, label]) => `<button class="btn xs ${P.song.chordSrc === k ? "on" : ""}" data-c="${k}">${label}</button>`).join("")
       + (chEd ? `<button class="btn xs ${P.chEdit ? "on" : ""}" id="chEditBtn">✏️ 코드 고치기</button>` : "") + (chEd && P.chEdit && P.song.chords_band?.length ? `<button class="btn xs" id="chDrop">우리 편곡 지우기</button>` : "");
     $$("#chSrc [data-c]").forEach(b => b.onclick = () => { LS.set("chsrc:" + P.song.id, b.dataset.c); useChordSrc(P.song, b.dataset.c); buildChords(); buildInfo(); loopUI(); render(true); });
-    if ($("#chEditBtn")) $("#chEditBtn").onclick = () => { P.chEdit = !P.chEdit; $("#gridHint").textContent = P.chEdit ? "고칠 마디를 누르세요. 고친 코드는 '우리 편곡' 코드표에 남고, 분석 결과는 그대로 있어요. 소리는 바뀌지 않아요." : "마디를 누르면 그 위치로 이동해요."; buildChords(); render(true); };
+    if ($("#chEditBtn")) $("#chEditBtn").onclick = () => { P.chEdit = !P.chEdit; $("#gridHint").textContent = P.chEdit ? "고칠 마디를 누르세요. 고친 코드는 '우리 편곡' 코드표에 남고, 분석 결과는 그대로 있어요. 소리는 바뀌지 않아요." : "박자 칸을 누르면 그 박으로 이동해요 · Space 재생 · ←/→ 마디 이동 · [ / ] 섹션 · C 구간반복 · K 메트로놈 · F 집중연습"; buildChords(); render(true); };
     if ($("#chDrop")) $("#chDrop").onclick = async () => { if (!confirm("멤버들이 고친 '우리 편곡' 코드표를 전부 지울까요?")) return;
       try { await api(`/api/songs/${P.song.id}/chords`, jsonOpt("PUT", { drop: true })); delete P.song.chords_band; LS.set("chsrc:" + P.song.id, "best"); useChordSrc(P.song, "best"); buildChords(); buildInfo(); loopUI(); render(true); } catch (e) { toast(e.message); } };
   }
-  const B = P.bars; const S = secs(); let html = "";
+  const B = P.bars, S = secs(), g = $("#cgrid");
   const heads = new Map(S.map((s, i) => [nearestBar(s.start), s]));
-  B.forEach((b, k) => {
-    if (heads.has(k)) { const s = heads.get(k); html += `<div class="shd">${esc(s.name)}</div>`; }
-    const names = []; P.song.chords.forEach(c => { if (c.end > b.start + 0.05 && c.start < b.end - 0.05 && c.chord !== "N") names.push({ n: tChord(c.chord, c.start), h: chHtml(c.chord, c.start), weak: c.src === "auto" && !c.sure }); });
-    const uniq = names.filter((x, i) => names[i - 1]?.n !== x.n); // 추천 코드표에서 자동 분석만 근거인 코드는 흐리게 (확인 필요)
-    html += `<div class="bar" data-k="${k}"><small>${barLabel(k) || ""}</small>${uniq.map(x => `<span${x.weak ? ' class="weak"' : ""}>${x.h}</span>`).join("") || '<span class="mute">·</span>'}</div>`;
-  });
-  $("#cgrid").innerHTML = html;
-  $$("#cgrid .bar").forEach(el => el.onclick = () => {
-    const k = +el.dataset.k;
+  const onBarClick = (k, targetTime) => {
     if (P.chEdit) return chEditBar(k);
     if (P.secEdit) return splitAtBar(k);
     if (!$("#popLoop").hidden) {
@@ -1865,9 +2111,87 @@ function buildChords() {
       else { const a = Math.min(P.loopPick, k), b = Math.max(P.loopPick, k); P.loopPick = null; setLoop(a, b, true); }
       return;
     }
-    goTo(P.bars[k].start);
-  });
-  lastBar = -2; lastIdx = -2;
+    goTo(targetTime != null ? targetTime : P.bars[k].start);
+  };
+  if (CH_OPT.mode === "compact") {
+    g.className = "cgrid";
+    let html = "";
+    B.forEach((b, k) => {
+      if (heads.has(k)) { const s = heads.get(k); html += `<div class="shd">${esc(s.name)}</div>`; }
+      const names = []; P.song.chords.forEach(c => { if (c.end > b.start + 0.05 && c.start < b.end - 0.05 && c.chord !== "N") names.push({ n: tChord(c.chord, c.start), h: chHtml(c.chord, c.start), weak: c.src === "auto" && !c.sure }); });
+      const uniq = names.filter((x, i) => names[i - 1]?.n !== x.n);
+      html += `<div class="bar" data-k="${k}"><small>${barLabel(k) || ""}</small>${uniq.map(x => `<span${x.weak ? ' class="weak"' : ""}>${x.h}</span>`).join("") || '<span class="mute">·</span>'}</div>`;
+    });
+    g.innerHTML = html;
+    $$("#cgrid .bar").forEach(el => el.onclick = () => onBarClick(+el.dataset.k, null));
+  } else {
+    // Moises식 박자 그리드: 1마디 = N박 셀, 코드 시작 박에 코드명 표시 + 유지 박은 빈 셀 + 마디 아래 동기화 가사
+    g.className = "cgrid beatmode" + (CH_OPT.lyr ? "" : " nolyr");
+    const slots = []; // 평탄화된 모든 박
+    const barSlots = B.map((b, k) => {
+      const arr = b.beats.map((bt, bi) => {
+        const s = { k, bi, t0: bt, t1: b.beats[bi + 1] ?? b.end, ch: null, cont: null, active: false };
+        slots.push(s); return s;
+      });
+      return arr;
+    });
+    const C = P.song.chords || [];
+    // 각 코드 이벤트를 가장 가까운 시작 박에 배치 (난이도 낮춰 연속 동일 코드가 된 경우 앞 코드 유지로 묶음)
+    let prevShown = null, prevEnd = -1;
+    C.forEach((c, idx) => {
+      if (c.chord === "N" || !slots.length) return;
+      const shown = tChord(c.chord, c.start);
+      // 가장 가까운 박 탐색
+      let best = -1, bestD = 1e9;
+      for (let i = 0; i < slots.length; i++) {
+        const d = Math.abs(slots[i].t0 - c.start);
+        if (d < bestD) { bestD = d; best = i; }
+      }
+      if (best < 0) return;
+      const isSameCont = prevShown === shown && Math.abs(c.start - prevEnd) < 0.12 && slots[best].bi !== 0;
+      if (!isSameCont && !slots[best].ch) slots[best].ch = c;
+      // 이 코드가 지속되는 박 표시 + 다음 마디 첫 박 이어짐(cont) 표시
+      for (let i = best; i < slots.length && slots[i].t0 < c.end - 0.08; i++) {
+        slots[i].active = true;
+        if (i > best && slots[i].bi === 0 && !slots[i].ch && !slots[i].cont) slots[i].cont = c;
+      }
+      prevShown = shown; prevEnd = c.end;
+    });
+    const lyrMap = CH_OPT.lyr ? barLyricsMap() : new Map();
+    let html = "";
+    B.forEach((b, k) => {
+      if (heads.has(k)) { const s = heads.get(k); html += `<div class="shd">${esc(s.name)}</div>`; }
+      const bs = barSlots[k], nb = bs.length;
+      const cells = bs.map((sl, bi) => {
+        let cls = "beat", inner = '<span class="dot">·</span>';
+        if (sl.ch) {
+          cls += " has";
+          const wk = sl.ch.src === "auto" && !sl.ch.sure ? " weak" : "";
+          inner = `<span class="bch${wk}">${fmtChordHtml(sl.ch.chord, sl.ch.start)}</span>`;
+        } else if (sl.cont) {
+          cls += " cont sus";
+          inner = `<span class="bch">${fmtChordHtml(sl.cont.chord, sl.t0)}</span>`;
+        } else if (sl.active) {
+          cls += " sus";
+          inner = `<span class="dot">·</span>`;
+        } else {
+          cls += " rest";
+          inner = `<span class="dot"></span>`;
+        }
+        return `<div class="${cls}" data-k="${k}" data-bi="${bi}" data-t="${sl.t0.toFixed(3)}">${inner}</div>`;
+      }).join("");
+      const lt = lyrMap.get(k);
+      html += `<div class="brow" data-k="${k}"><div class="bcells" style="--nb:${nb}"><span class="bnum">${barLabel(k) || ""}</span>${cells}</div>${lt ? `<div class="blyr" data-k="${k}" title="${esc(lt)}">${esc(lt)}</div>` : ""}</div>`;
+    });
+    g.innerHTML = html;
+    g.onclick = e => {
+      const bt = e.target.closest(".beat");
+      if (bt) return onBarClick(+bt.dataset.k, +bt.dataset.t);
+      const ly = e.target.closest(".blyr");
+      if (ly) return onBarClick(+ly.dataset.k, null);
+    };
+  }
+  lastBar = -2; lastBeat = -2; lastIdx = -2;
   if (LYR) renderLyrics(); // 가사 위 코드도 같은 코드표·키·구조로 (키 변경·코드 출처·구조 고치기)
 }
 function buildStrip() {
@@ -2031,7 +2355,8 @@ async function loadLyrics() {
   try { LYR = await api(`/api/songs/${s.id}/lyrics`); } catch (e) { LYR = { lines: [], err: e.message }; }
   if (P.song !== s) return;
   renderLyrics();
-  if (LYR.busy) lyrTimer = setTimeout(() => { if (P.song === s && VIEW === "lyrics") loadLyrics(); }, 8000);
+  if (VIEW === "chords" && CH_OPT.mode !== "compact" && CH_OPT.lyr && LYR?.lines?.length) { buildChords(); render(true); }
+  if (LYR.busy) lyrTimer = setTimeout(() => { if (P.song === s && (VIEW === "lyrics" || VIEW === "chords")) loadLyrics(); }, 8000);
 }
 function renderLyrics() {
   const L = LYR?.lines || [], src = LYR?.source;
@@ -2171,10 +2496,10 @@ function applyViews() {
   $$("#tabs [data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === VIEW));
   for (const [k, el] of Object.entries(VIEW_EL())) el.hidden = k !== VIEW;
   if (VIEW === "tab" && !tabLoaded && P.song) loadTab();
-  if ((VIEW === "lyrics" || VIEW === "tab") && P.song && (!LYR || LYR.busy)) loadLyrics(); // 악보 화면에도 가사 한 줄
+  if ((VIEW === "lyrics" || VIEW === "tab" || VIEW === "chords") && P.song && (!LYR || LYR.busy)) loadLyrics(); // 코드 그리드·악보 화면에도 가사 한 줄
   if (VIEW === "info" && P.song && (!LESSON || LESSON.busy)) loadLesson();
   clearTimeout(ARRT); if (VIEW === "arr" && P.song) arrLoad();
-  lastIdx = -2; lastBar = -2; if (P.song) render(true);
+  lastIdx = -2; lastBar = -2; lastBeat = -2; if (P.song) render(true);
 }
 
 /* ---------------- 같이 편곡 (collab.py, 11-05 Benny "밴드 사람들하고 곡을 만들어 가는 과정, 편곡 포함") ----------------
@@ -2513,7 +2838,7 @@ function highlightTabBar(t) {
 }
 
 /* ---------------- render loop ---------------- */
-let lastIdx = -2, lastBar = -2, lastSec = -2;
+let lastIdx = -2, lastBar = -2, lastBeat = -2, lastSec = -2;
 function render(force) {
   const s = P.song; if (!s) return;
   const t = cur(), d = s.duration;
@@ -2525,28 +2850,68 @@ function render(force) {
   const lyOn = !$("#pLyrics").hidden;
   if (ci !== lastIdx || force) {
     lastIdx = ci; const c = s.chords; const list = upNext(ci, 4);
-    const shown = x => x.nm === "N" ? "–" : chHtml(c[x.i].chord, c[x.i].start); // 도수 보기면 도수도
-    $("#now").innerHTML = list.map((x, k) => `<div class="cc ${k === 0 && x.i === ci ? "cur" : ""}"><div class="nm">${shown(x)}</div>${x.nm === "N" ? "" : diagram(x.nm)}${k === 0 ? '<div class="bar" id="ccbar"></div>' : ""}</div>`).join("");
+    const shown = x => x.nm === "N" ? "–" : fmtChordHtml(c[x.i].chord, c[x.i].start);
+    if (CH_OPT.mode === "cards") {
+      $("#now").innerHTML = list.map((x, k) => `<div class="cc ${k === 0 && x.i === ci ? "cur" : ""}"><div class="nm">${shown(x)}</div>${x.nm === "N" ? "" : diagram(x.nm)}${k === 0 ? '<div class="bar" id="ccbar"></div>' : ""}</div>`).join("");
+    } else {
+      const curItem = list[0] && list[0].i === ci ? list[0] : null;
+      const nextItems = list.filter(x => x.i !== ci).slice(0, 3);
+      $("#chNowStrip").innerHTML =
+        `<div class="curbox"><div><div class="lbl">${curItem ? "지금 코드" : "대기"}</div><div class="nm bch">${curItem ? shown(curItem) : "–"}</div></div>${curItem ? '<div class="pbar" id="chnbar"></div>' : ""}</div>` +
+        `<div class="nxt">${nextItems.length ? `<span class="arr">→</span>` + nextItems.map(x => `<span class="nc bch">${shown(x)}</span>`).join("") : `<span class="small mute">다음 코드 없음</span>`}</div>` +
+        (curItem && curItem.nm !== "N" ? `<div class="minidg" title="${esc(curItem.nm)} 운지">${diagram(curItem.nm, 56)}</div>` : "");
+    }
     const nx = list.findIndex(x => x.i !== ci);
     if (lyOn) $("#lyNow").innerHTML = list.length ? list.map((x, k) => `<div class="k${x.i === ci ? " cur" : ""}"><small>${x.i === ci ? "지금" : k === nx ? "다음" : "&nbsp;"}</small>${shown(x)}${x.i === ci ? '<i class="bar" id="lybar"></i>' : ""}</div>`).join("") : `<span class="empty">코드 없음</span>`;
   }
   if (ci >= 0) { const c = s.chords, e = c[lastRepEnd(ci0)].end, w = Math.min(100, (t - c[ci].start) / (e - c[ci].start) * 100) + "%";
-    const b = $("#ccbar"); if (b) b.style.width = w; const b2 = $("#lybar"); if (b2) b2.style.width = w; }
+    const b = $("#ccbar"); if (b) b.style.width = w; const b2 = $("#lybar"); if (b2) b2.style.width = w; const b3 = $("#chnbar"); if (b3) b3.style.width = w; }
   if (document.body.classList.contains("lyfull")) {
     $("#lyTime").textContent = fmt(t) + " / " + fmt(d); const pl = $("#play").textContent; if ($("#lyPlay").textContent !== pl) $("#lyPlay").textContent = pl; $("#lyPlay").disabled = $("#play").disabled;
     const lp = P.loop ? `🔁 ${barLabel(P.loop.a)}~${barLabel(P.loop.b)}마디` : ""; if ($("#lyLoop").textContent !== lp) $("#lyLoop").textContent = lp; }
   const bk = barAt(t);
-  if (bk !== lastBar || force) {
+  const bi = CH_OPT.mode !== "compact" ? beatAt(t, bk) : -1;
+  const barChanged = bk !== lastBar;
+  if (barChanged || force) {
     if (VIEW === "arr") arrTick(t);
     lastBar = bk;
-    $$("#cgrid .bar").forEach(el => { const i = +el.dataset.k; el.classList.toggle("cur", i === bk); el.classList.toggle("loop", !!(P.loop && i >= P.loop.a && i <= P.loop.b)); });
-    const el = document.querySelector(`#cgrid .bar[data-k="${bk}"]`); const g = $("#cgrid");
-    if (el && P.playing && (el.offsetTop - g.offsetTop < g.scrollTop || el.offsetTop - g.offsetTop > g.scrollTop + g.clientHeight - 50)) g.scrollTo({ top: el.offsetTop - g.offsetTop - 40, behavior: "smooth" });
+    if (CH_OPT.mode === "compact") {
+      $$("#cgrid .bar").forEach(el => { const i = +el.dataset.k; el.classList.toggle("cur", i === bk); el.classList.toggle("loop", !!(P.loop && i >= P.loop.a && i <= P.loop.b)); });
+    } else {
+      $$("#cgrid .brow").forEach(el => { const i = +el.dataset.k; el.classList.toggle("cur", i === bk); el.classList.toggle("loop", !!(P.loop && i >= P.loop.a && i <= P.loop.b)); });
+    }
+    const el = document.querySelector(`#cgrid ${CH_OPT.mode === "compact" ? ".bar" : ".brow"}[data-k="${bk}"]`); const g = $("#cgrid");
+    if (el && g && (P.playing || Date.now() - LAST_GO < 1500)) {
+      const relTop = el.offsetTop - g.offsetTop;
+      const topLimit = g.scrollTop + g.clientHeight * 0.18;
+      const botLimit = g.scrollTop + g.clientHeight * 0.62;
+      if (relTop < topLimit || relTop > botLimit) g.scrollTo({ top: Math.max(0, relTop - g.clientHeight * 0.30), behavior: "smooth" });
+    }
+  }
+  if (CH_OPT.mode !== "compact" && (bi !== lastBeat || barChanged || force)) {
+    lastBeat = bi;
+    const prev = $("#cgrid .beat.cur"); if (prev) prev.classList.remove("cur");
+    const curBt = document.querySelector(`#cgrid .beat[data-k="${bk}"][data-bi="${bi}"]`);
+    if (curBt) curBt.classList.add("cur");
   }
   const si = secAt(t);
   if (si !== lastSec || force) { lastSec = si; $$("#secs .sec").forEach(el => el.classList.toggle("cur", +el.dataset.i === si));
     $$("#strip div").forEach((el, i) => el.classList.toggle("cur", i === si));
     $("#secNow").innerHTML = si >= 0 ? `<b>${esc(secs()[si].name)}</b> · ${barLabel(bk)}마디` : ""; }
+  if (document.body.classList.contains("chfull")) {
+    $("#chTime").textContent = fmt(t) + " / " + fmt(d);
+    $("#chFill").style.width = (t / d * 100) + "%";
+    if (lr) { const z = $("#chLpz"); z.hidden = false; z.style.left = lr.a / d * 100 + "%"; z.style.width = (lr.b - lr.a) / d * 100 + "%"; } else $("#chLpz").hidden = true;
+    const pl = $("#play").textContent; if ($("#chPlay").textContent !== pl) $("#chPlay").textContent = pl; $("#chPlay").disabled = $("#play").disabled;
+    const secTxt = si >= 0 ? `${secs()[si].name} · ${barLabel(bk)}마디` : `${barLabel(bk)}마디`;
+    if ($("#chSecNow").textContent !== secTxt) $("#chSecNow").textContent = secTxt;
+    const metaTxt = `${tKey()} · ${Math.round(s.tempo)} BPM${CHV.capo ? ` · 카포 ${CHV.capo}` : ""}`;
+    if ($("#chMeta").textContent !== metaTxt) $("#chMeta").textContent = metaTxt;
+    const spdTxt = Math.round(P.rate * 100) + "%"; if ($("#chSpdV").textContent !== spdTxt) $("#chSpdV").textContent = spdTxt;
+    $("#chLoopBtn").classList.toggle("live", !!P.loop);
+    $("#chLoopBtn").textContent = P.loop ? `🔁 ${barLabel(P.loop.a)}~${barLabel(P.loop.b)}` : "🔁 구간";
+    $("#chMetBtn").classList.toggle("live", MET.on);
+  }
   if (MET.on) { const bt = s.beats; let bi = -1; for (let i = 0; i < bt.length && bt[i] <= t; i++) bi = i;
     const db = s.downbeats; let pos = -1; if (bi >= 0) { let dj = -1; for (let j = 0; j < db.length && db[j] <= bt[bi] + .02; j++) dj = j; if (dj >= 0) pos = bt.findIndex(x => Math.abs(x - db[dj]) < .03); }
     const inBar = bi >= 0 && pos >= 0 ? (bi - pos) % 4 : -1;
@@ -2599,9 +2964,29 @@ $("#rew").onclick = () => goTo(cur() - 5); $("#fwd").onclick = () => goTo(cur() 
   };
 })();
 document.addEventListener("keydown", e => {
-  if ($("#vSong").hidden || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || document.querySelector("dialog[open]")) return;
+  if ($("#vSong").hidden || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || document.querySelector("dialog[open]") || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === "Space") { e.preventDefault(); $("#play").click(); }
-  if (e.code === "ArrowLeft") goTo(cur() - 5); if (e.code === "ArrowRight") goTo(cur() + 5);
+  else if (e.code === "ArrowLeft") { e.preventDefault(); e.shiftKey ? goTo(cur() - 5) : stepBar(-1); }
+  else if (e.code === "ArrowRight") { e.preventDefault(); e.shiftKey ? goTo(cur() + 5) : stepBar(1); }
+  else if (e.code === "BracketLeft") { e.preventDefault(); stepSec(-1); }
+  else if (e.code === "BracketRight") { e.preventDefault(); stepSec(1); }
+  else if (e.code === "KeyC") {
+    e.preventDefault();
+    if (e.shiftKey) { const si = secAt(cur()); if (si >= 0) { const s = secs()[si]; setLoop(nearestBar(s.start), Math.max(nearestBar(s.start), nearestBar(s.end) - 1), true); toast(`${s.name} 구간 반복`, 1400); } }
+    else $("#lOn").click();
+  }
+  else if (e.code === "KeyK") {
+    e.preventDefault();
+    if (e.shiftKey) { MET.count = !MET.count; syncMetroUI(); toast(`카운트인 ${MET.count ? "켜짐" : "꺼짐"}`, 1200); }
+    else { MET.on = !MET.on; syncMetroUI(); toast(`메트로놈 ${MET.on ? "켜짐" : "꺼짐"}`, 1200); }
+  }
+  else if (e.code === "Minus") { e.preventDefault(); setRate(Math.max(0.5, Math.round((P.rate - 0.05) * 100) / 100)); toast(`속도 ${Math.round(P.rate * 100)}%`, 1000); }
+  else if (e.code === "Equal") { e.preventDefault(); setRate(Math.min(1.25, Math.round((P.rate + 0.05) * 100) / 100)); toast(`속도 ${Math.round(P.rate * 100)}%`, 1000); }
+  else if (e.code === "KeyF") {
+    e.preventDefault();
+    if (VIEW === "lyrics") lyFull(!document.body.classList.contains("lyfull"));
+    else chFull(!document.body.classList.contains("chfull"));
+  }
 });
 
 /* ---------------- 이어 듣기 (10-29 Benny "합주곡 순서대로 쭉 재생") ---------------- */
@@ -2632,7 +3017,7 @@ function qEnded() { if (PQ && !PQ.opening && P.song && PQ.list[PQ.i]?.id === P.s
 /* ---------------- routing ---------------- */
 function goHome(fromNav) {
   if (fromNav !== true && history.state?.song) { history.back(); return; } // ← 버튼 = 폰 뒤로가기와 같은 길 (hashchange 가 goHome(true) 를 부름) — 기록이 쌓이지 않게
-  PQ = null; lyFull(false, true); stopAll(); P.song = null; qUI(); $("#vSong").hidden = true; $("#mainnav").hidden = false;
+  PQ = null; lyFull(false, true); chFull(false, true); stopAll(); P.song = null; qUI(); $("#vSong").hidden = true; $("#mainnav").hidden = false;
   const back = RETURN_TO; RETURN_TO = null;
   if (back) return showMain(back.view, back.arg); // 이론 책 예제 듣고 ← 누르면 그 페이지로
   location.hash = ""; showMain("songs");
