@@ -197,6 +197,24 @@ body.chfull #pChords{position:fixed;inset:0;z-index:62;background:var(--bg);disp
 body.chfull .chhead{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:6px;flex:none}
 body.chfull .chhead b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 body.chfull .chhead .chmeta{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.chsecs{display:none}
+body.chfull .chsecs{display:flex;align-items:center;gap:4px;overflow-x:auto;padding:2px 0 6px;flex:none;scrollbar-width:none}
+body.chfull .chsecs::-webkit-scrollbar{display:none}
+body.chfull .chsecs button{flex:none;border:1px solid var(--line);background:var(--panel2);color:var(--mute);font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;cursor:pointer}
+body.chfull .chsecs button:hover{color:var(--text);border-color:#3a4654}
+body.chfull .chsecs button.cur{background:#10302b;border-color:var(--accent);color:var(--accent)}
+/* 집중 모드 플로팅 미니 믹서 서랍 */
+.chmixpop{position:fixed;right:16px;bottom:72px;width:min(360px,calc(100vw - 32px));max-height:60vh;overflow:auto;background:rgba(19,23,28,.98);backdrop-filter:blur(10px);border:1px solid #303a46;border-radius:14px;padding:12px 14px;z-index:68;box-shadow:0 12px 32px rgba(0,0,0,.6)}
+.chmixpop h4{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:6px}
+.chmixpop .presets{margin:0 0 8px;display:flex;gap:6px;flex-wrap:wrap}
+.chmixpop .row{display:grid;grid-template-columns:10px 72px 32px 32px 1fr;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}
+.chmixpop .row:last-child{border-bottom:0}
+.chmixpop .sw{width:8px;height:24px;border-radius:3px}
+.chmixpop .nm{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chmixpop .ms{height:28px;width:32px;font-size:11.5px}
+.chmixpop.wait .row{opacity:.45;pointer-events:none}
+.chmixpop .wnote{font-size:11.5px;color:var(--warn);margin-bottom:6px;display:none}
+.chmixpop.wait .wnote{display:block}
 body.chfull #cgrid{max-height:none;flex:1;min-height:0;margin-top:4px;padding-bottom:24px}
 body.chfull .cgrid.beatmode .beat{min-height:64px}
 body.chfull .cgrid.beatmode .beat .bch{font-size:20px}
@@ -693,6 +711,7 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
             <span style="flex:1"></span>
             <button class="btn sm" id="chClose" title="집중 연습 닫기 (Esc)">닫기 ✕</button>
           </div>
+          <div class="chsecs" id="chSecs"></div>
           <div class="tabbar chvw" id="chvBar"></div>
           <div id="shapesWrap" hidden><div id="shapes"></div></div>
           <div class="tabbar" id="chSrc" hidden></div>
@@ -700,6 +719,16 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
           <div class="now" id="now" hidden></div>
           <div class="cgrid" id="cgrid"></div>
           <div class="note" id="gridHint">박자 칸을 누르면 그 박으로 이동해요 · Space 재생 · ←/→ 마디 이동 · [ / ] 섹션 · C 구간반복 · K 메트로놈 · F 집중연습</div>
+          <div class="chmixpop" id="chMixPop" hidden>
+            <h4>🎚 트랙 믹서<span style="flex:1"></span><button class="btn xs" id="chMixReset">↺ 초기화</button><button class="btn xs" id="chMixClose">✕</button></h4>
+            <div class="wnote">트랙 받는 중… 완료되면 바로 적용돼요</div>
+            <div class="presets">
+              <button class="btn xs" id="chMuteGtr">🎸 기타 끄기</button>
+              <button class="btn xs" id="chMuteVox">🎤 보컬 끄기</button>
+              <button class="btn xs" id="chSoloGtr">🎸 기타만</button>
+            </div>
+            <div id="chMixList"></div>
+          </div>
           <div id="chMini">
             <div id="chSeek" title="클릭해 위치 이동"><div class="tr"><div class="fl" id="chFill"></div><div class="lp" id="chLpz" hidden></div></div></div>
             <div class="bar2">
@@ -710,11 +739,15 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
                 <button class="btn sm" id="chNextBar" title="다음 마디 (→)">⏭</button>
               </div>
               <div class="right">
+                <button class="btn xs" id="chKeyDn" title="키 -1반음">♭</button>
+                <span class="small" id="chKeyV" style="min-width:26px;text-align:center;font-weight:700" title="현재 키">A</span>
+                <button class="btn xs" id="chKeyUp" title="키 +1반음">♯</button>
                 <button class="btn xs" id="chSpdDn" title="속도 -5% (-)">−</button>
                 <span class="small" id="chSpdV" style="min-width:38px;text-align:center;font-weight:700">100%</span>
                 <button class="btn xs" id="chSpdUp" title="속도 +5% (=)">+</button>
                 <button class="btn xs" id="chLoopBtn" title="구간 반복 켜기/끄기 (C)">🔁 구간</button>
                 <button class="btn xs" id="chMetBtn" title="메트로놈 켜기/끄기 (K)">🥁 박자</button>
+                <button class="btn xs" id="chMixBtn" aria-expanded="false" title="트랙 믹서 열기">🎚 트랙</button>
               </div>
             </div>
           </div>
@@ -800,7 +833,7 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
 
 <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.5.0/dist/alphaTab.min.js" defer></script>
 <script>
-const BUILD = "2026-12-06b";
+const BUILD = "2026-12-06c";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -1233,13 +1266,36 @@ function syncMixTog() {
   b.textContent = CH_OPT.nomix ? "🎚 믹서 펼치기" : "🎚 믹서 숨기기";
 }
 if ($("#mixTog")) $("#mixTog").onclick = () => { CH_OPT.nomix = CH_OPT.nomix ? 0 : 1; LS.set("noMix", CH_OPT.nomix); syncMixTog(); };
+function chMixOpen(on) {
+  const p = $("#chMixPop"), b = $("#chMixBtn"); if (!p || !b) return;
+  p.hidden = !on; b.setAttribute("aria-expanded", String(!!on));
+  if (on) { buildChMix(); applyMix(); }
+}
+function buildChMix() {
+  const s = P.song, box = $("#chMixList"); if (!s || !box) return;
+  box.innerHTML = s.stems.map(n => {
+    const m = P.mixer[n] || { vol: VOL0, mute: false, solo: false };
+    const ex = (s.extra || []).find(e => e.id === n);
+    return `<div class="row" data-stem="${n}"><span class="sw" style="background:${ex ? "var(--mute)" : `var(--${n})`}"></span>` +
+      `<span class="nm">${ex ? esc(ex.part || ex.name) : STEM_LABEL[n]}</span>` +
+      `<button class="ms m">M</button><button class="ms s">S</button>` +
+      `<input type="range" min="0" max="1" step="0.01" value="${m.vol}"></div>`;
+  }).join("");
+  $$("#chMixList .row[data-stem]").forEach(r => {
+    const n = r.dataset.stem;
+    r.querySelector(".m").onclick = () => { const m = P.mixer[n]; m.mute = !m.mute; if (m.mute) m.solo = false; applyMix(); };
+    r.querySelector(".s").onclick = () => { const m = P.mixer[n]; m.solo = !m.solo; if (m.solo) m.mute = false; applyMix(); };
+    r.querySelector("input").oninput = e => { P.mixer[n].vol = +e.target.value; const mr = document.querySelector(`#mixer .row[data-stem="${n}"] input`); if (mr) mr.value = P.mixer[n].vol; applyMix(); };
+  });
+}
 function chFull(on, quiet) {
   const was = document.body.classList.contains("chfull"); if (was === on) return;
   document.body.classList.toggle("chfull", on);
+  if (!on) chMixOpen(false);
   if (on) {
     if (VIEW !== "chords") { VIEW = "chords"; applyViews(); }
     $("#chTitle").textContent = P.song?.title || "";
-    closePops(); lastBar = -2; lastBeat = -2; lastIdx = -2; render(true); wakeOn();
+    closePops(); lastBar = -2; lastBeat = -2; lastIdx = -2; lastSec = -2; render(true); wakeOn();
     try { history.pushState({ chfull: 1 }, ""); } catch {}
     setTimeout(() => { const el = $("#cgrid .brow.cur, #cgrid .bar.cur"), g = $("#cgrid"); if (el && g) g.scrollTop = Math.max(0, el.offsetTop - g.offsetTop - g.clientHeight * 0.3); }, 30);
   } else {
@@ -1251,10 +1307,20 @@ $("#chClose").onclick = () => chFull(false);
 $("#chPlay").onclick = () => $("#play").click();
 $("#chPrevBar").onclick = () => stepBar(-1);
 $("#chNextBar").onclick = () => stepBar(1);
+$("#chKeyDn").onclick = () => changeKey(-1);
+$("#chKeyUp").onclick = () => changeKey(1);
 $("#chSpdDn").onclick = () => setRate(Math.max(0.5, Math.round((P.rate - 0.05) * 100) / 100));
 $("#chSpdUp").onclick = () => setRate(Math.min(1.25, Math.round((P.rate + 0.05) * 100) / 100));
 $("#chLoopBtn").onclick = () => $("#lOn").click();
 $("#chMetBtn").onclick = () => $("#mOn").click();
+$("#chMixBtn").onclick = e => { e.stopPropagation(); chMixOpen($("#chMixPop").hidden); };
+$("#chMixClose").onclick = () => chMixOpen(false);
+$("#chMixPop").addEventListener("click", e => e.stopPropagation());
+$("#chMixReset").onclick = () => { $("#mixReset").click(); buildChMix(); applyMix(); };
+$("#chMuteGtr").onclick = () => { if (!P.mixer.guitar) return; P.mixer.guitar.mute = !P.mixer.guitar.mute; if (P.mixer.guitar.mute) P.mixer.guitar.solo = false; applyMix(); };
+$("#chMuteVox").onclick = () => { if (!P.mixer.vocals) return; P.mixer.vocals.mute = !P.mixer.vocals.mute; if (P.mixer.vocals.mute) P.mixer.vocals.solo = false; applyMix(); };
+$("#chSoloGtr").onclick = () => { if (!P.mixer.guitar) return; P.mixer.guitar.solo = !P.mixer.guitar.solo; if (P.mixer.guitar.solo) P.mixer.guitar.mute = false; applyMix(); };
+document.addEventListener("click", () => { if (!$("#chMixPop").hidden) chMixOpen(false); });
 $("#chSeek").onclick = e => { if (!P.song) return; const r = $("#chSeek .tr").getBoundingClientRect(); const p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); goTo(p * P.song.duration); };
 function stepBar(delta) {
   if (!P.bars?.length) return;
@@ -1335,6 +1401,7 @@ const OPEN = {
   "D7sus4": [-1,-1,0,2,1,3], "D9sus4": [-1,-1,0,2,1,0], "G7sus4": [3,3,0,0,1,1], "G9sus4": [3,0,0,2,1,1],
   "Asus2": [-1,0,2,2,0,0], "Dsus2": [-1,-1,0,2,3,0], "Csus2": [-1,3,0,0,1,3], "Gsus2": [3,0,0,0,3,3], "Esus2": [0,2,4,4,0,0],
   "Cadd9": [-1,3,2,0,3,0], "Gadd9": [3,2,0,2,0,3], "Dadd9": [-1,-1,0,2,3,0], "Aadd9": [-1,0,2,4,2,0], "Eadd9": [0,2,4,1,0,0],
+  "Amadd9": [-1,0,2,4,1,0], "Emadd9": [0,2,4,0,0,0], "Dmadd9": [-1,-1,0,2,3,0],
   "C6": [-1,3,2,2,1,0], "G6": [3,2,0,0,0,0], "A6": [-1,0,2,2,2,2], "E6": [0,2,2,1,2,0], "D6": [-1,-1,0,2,0,2],
   "Am6": [-1,0,2,2,1,2], "Em6": [0,2,2,0,2,0], "Dm6": [-1,-1,0,2,0,1],
   "E9": [0,2,0,1,0,2], "A9": [-1,0,2,4,2,3], "D9": [-1,-1,0,2,1,0], "G9": [3,2,0,2,0,1], "C9": [-1,3,2,3,3,3],
@@ -1344,25 +1411,26 @@ const OPEN = {
 };
 const ESH = {
   "": [0,2,2,1,0,0], m: [0,2,2,0,0,0], "7": [0,2,0,1,0,0], m7: [0,2,0,0,0,0], maj7: [0,-1,1,1,0,-1],
-  sus4: [0,2,2,2,0,0], "7sus4": [0,2,0,2,0,0], "9sus4": [0,2,0,2,0,2], sus2: [0,2,4,4,0,0], add9: [0,2,4,1,0,0],
+  sus4: [0,2,2,2,0,0], "7sus4": [0,2,0,2,0,0], "9sus4": [0,2,0,2,0,2], sus2: [0,2,4,4,0,0], add9: [0,2,4,1,0,0], madd9: [0,2,4,0,0,0],
   "6": [0,2,2,1,2,0], m6: [0,2,2,0,2,0], "9": [0,2,0,1,0,2], m9: [0,2,0,0,0,2], maj9: [0,-1,1,1,0,2],
   dim: [0,1,2,0,-1,-1], dim7: [0,-1,-1,0,2,0], m7b5: [0,-1,0,0,0,-1], aug: [0,3,2,1,1,-1], "5": [0,2,2,-1,-1,-1], mM7: [0,2,1,0,0,0]
 };
 const ASH = {
   "": [-1,0,2,2,2,0], m: [-1,0,2,2,1,0], "7": [-1,0,2,0,2,0], m7: [-1,0,2,0,1,0], maj7: [-1,0,2,1,2,0],
-  sus4: [-1,0,2,2,3,0], "7sus4": [-1,0,2,0,3,0], "9sus4": [-1,0,2,0,3,2], sus2: [-1,0,2,2,0,0], add9: [-1,0,2,4,2,0],
+  sus4: [-1,0,2,2,3,0], "7sus4": [-1,0,2,0,3,0], "9sus4": [-1,0,2,0,3,2], sus2: [-1,0,2,2,0,0], add9: [-1,0,2,4,2,0], madd9: [-1,0,2,4,1,0],
   "6": [-1,0,2,2,2,2], m6: [-1,0,2,2,1,2], "9": [-1,0,2,0,0,0], m9: [-1,0,2,0,1,2], maj9: [-1,0,2,1,0,0],
   dim: [-1,0,1,2,1,-1], dim7: [-1,0,1,2,1,2], m7b5: [-1,0,1,0,1,-1], aug: [-1,0,3,2,2,1], "5": [-1,0,2,2,-1,-1], mM7: [-1,0,2,1,1,0]
 };
 function normQ(q) {
-  q = q.replace(/M7/g, "maj7").replace(/M9/g, "maj9").replace(/♭/g, "b").replace(/♯/g, "#").replace(/ø7?/g, "m7b5").replace(/°7/g, "dim7").replace(/°/g, "dim").replace(/\+/g, "aug").replace(/^min/, "m");
+  q = q.replace(/\(.*?\)/g, "").replace(/M7/g, "maj7").replace(/M9/g, "maj9").replace(/mmaj7/g, "mM7").replace(/♭/g, "b").replace(/♯/g, "#").replace(/ø7?/g, "m7b5").replace(/°7/g, "dim7").replace(/°/g, "dim").replace(/\+/g, "aug").replace(/^min/, "m");
   if (ESH[q]) return q;
   if (/^(11|7sus2|sus)$/.test(q)) return "7sus4";
+  if (/^13sus4$/.test(q)) return "9sus4";
   if (/^13$/.test(q)) return "7";
-  if (/^m11$/.test(q)) return "m7";
-  if (/^maj13$/.test(q)) return "maj7";
+  if (/^m(11|13)$/.test(q)) return "m7";
+  if (/^maj(11|13)$/.test(q)) return "maj7";
   if (/^6\/9$/.test(q)) return "6";
-  return q.replace(/\(.*?\)/g, "");
+  return q;
 }
 function shapeInfo(ch) {
   const norm = String(ch || "").replace(/M7/g, "maj7").replace(/M9/g, "maj9").replace(/♭/g, "b").replace(/♯/g, "#");
@@ -1661,9 +1729,20 @@ function applyMix() {
     const row = document.querySelector(`.row[data-stem="${n}"]`);
   }
   for (const [n, m] of Object.entries(P.mixer)) { // 트랙 받기 전에도 누른 상태는 보여주고, 다 받으면 바로 적용
-    const row = document.querySelector(`.row[data-stem="${n}"]`), audible = anySolo ? m.solo : !m.mute;
-    if (row) { row.classList.toggle("dim", !audible); row.querySelector(".m").classList.toggle("on", m.mute); row.querySelector(".s").classList.toggle("on", m.solo); }
+    const audible = anySolo ? m.solo : !m.mute;
+    $$(`.row[data-stem="${n}"]`).forEach(row => {
+      row.classList.toggle("dim", !audible);
+      row.querySelector(".m").classList.toggle("on", m.mute);
+      row.querySelector(".s").classList.toggle("on", m.solo);
+      const rng = row.querySelector("input"); if (rng && Math.abs(+rng.value - m.vol) > 0.005) rng.value = m.vol;
+    });
   }
+  const mixDirty = P.metroSolo || Object.values(P.mixer).some(m => m.mute || m.solo || Math.abs(m.vol - VOL0) > 0.01);
+  if ($("#chMixPop")) $("#chMixPop").classList.toggle("wait", !P.stems);
+  if ($("#chMixBtn")) $("#chMixBtn").classList.toggle("live", mixDirty);
+  if ($("#chMuteGtr")) $("#chMuteGtr").classList.toggle("on", !!P.mixer.guitar?.mute);
+  if ($("#chMuteVox")) $("#chMuteVox").classList.toggle("on", !!P.mixer.vocals?.mute);
+  if ($("#chSoloGtr")) $("#chSoloGtr").classList.toggle("on", !!P.mixer.guitar?.solo);
   const mr = $("#mixer .row.met"); if (mr) { const anyS = Object.values(P.mixer).some(m => m.solo) || P.metroSolo;
     mr.classList.toggle("dim", !(MET.on && (!anyS || P.metroSolo))); mr.querySelector(".m").classList.toggle("on", !MET.on); mr.querySelector(".s").classList.toggle("on", !!P.metroSolo);
     mr.querySelector("input").value = MET.vol; mr.querySelectorAll("[data-sub]").forEach(b => b.classList.toggle("on", MET.sub === b.dataset.sub)); }
@@ -1788,7 +1867,7 @@ $$("[data-pop]").forEach(b => b.onclick = e => {
 });
 $$(".pop").forEach(p => p.addEventListener("click", e => e.stopPropagation()));
 document.addEventListener("click", e => { if (e.target.closest("#cgrid, #seek") && !$("#popLoop").hidden) return; closePops(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { closePops(); lyFull(false); chFull(false); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closePops(); if (!$("#chMixPop").hidden) return chMixOpen(false); lyFull(false); chFull(false); } });
 
 /* speed */
 function setRate(r) {
@@ -1835,7 +1914,7 @@ async function openSong(id) {
   if (!WAE) startMix(s);
   P.bars = bars();
   buildKey(); buildSections(); buildChords(); buildStrip(); buildInfo(); buildClicks(); syncMetroUI();
-  tabLoaded = false; tabbarMenu = false; tabPart = LS.get("tpart:" + s.id, "g1"); tabMode = defaultTabMode(s); VIEW = null; LYR = null; LESSON = null; applyViews();
+  tabLoaded = false; tabbarMenu = false; tabPart = LS.get("tpart:" + s.id, "g1"); tabMode = defaultTabMode(s); VIEW = LS.get("lastView", "chords") || null; LYR = null; LESSON = null; applyViews();
   render(true);
   const act = LS.get("loopact:" + id, null);
   if (act && act.b < P.bars.length) setLoop(act.a, act.b, false);
@@ -2018,6 +2097,10 @@ function buildSections() {
   $$("#secs .sec").forEach(el => { const i = +el.dataset.i; el.onclick = () => P.secEdit ? openSecDlg(i) : goTo(S[i].start + 0.01); });
   $("#secEditBtn").onclick = () => { P.secEdit = !P.secEdit; buildSections(); buildChords(); $("#gridHint").textContent = P.secEdit ? "편집 중: 코드표에서 마디를 누르면 그 마디부터 새 섹션이 시작돼요. 위 섹션 이름을 누르면 종류를 바꾸거나 앞과 합칠 수 있어요." : "마디를 누르면 그 위치로 이동해요."; };
   const sel = $("#lSec"); if (sel) sel.innerHTML = `<option value="">섹션 골라서 반복…</option>` + S.map((s, i) => `<option value="${i}">${esc(s.name)} (${fmt(s.start)})</option>`).join("");
+  if ($("#chSecs")) {
+    $("#chSecs").innerHTML = S.map((s, i) => `<button data-i="${i}">${esc(s.name)}</button>`).join("");
+    $$("#chSecs button").forEach(el => el.onclick = () => goTo(S[+el.dataset.i].start + 0.01));
+  }
 }
 let secDlgIdx = -1;
 function openSecDlg(i) {
@@ -2159,12 +2242,18 @@ function buildChords() {
     });
     const lyrMap = CH_OPT.lyr ? barLyricsMap() : new Map();
     const firstActive = B.findIndex((_, k) => barSlots[k].some(sl => sl.ch || sl.active) || lyrMap.has(k));
-    const secHeadSet = new Set(heads.keys());
+    // 편집 중이 아니면 첫 코드·가사 전의 무음 빈 마디는 숨기고, 그 구간에 있던 첫 섹션 헤더(예: 인트로)는 firstActive 마디 위로 옮겨 붙임
+    const adjHeads = new Map(heads);
+    const skipBefore = (!P.chEdit && !P.secEdit && firstActive > 0) ? firstActive : 0;
+    if (skipBefore > 0) {
+      let leadSec = null;
+      for (let k = 0; k < skipBefore; k++) if (adjHeads.has(k)) { leadSec = adjHeads.get(k); adjHeads.delete(k); }
+      if (leadSec && !adjHeads.has(skipBefore)) adjHeads.set(skipBefore, leadSec);
+    }
     let html = "";
     B.forEach((b, k) => {
-      if (heads.has(k)) { const s = heads.get(k); html += `<div class="shd">${esc(s.name)}</div>`; }
-      // 편집 중이 아니면 첫 코드·가사 전의 순수 무음 빈 마디는 생략해 첫 화면을 깔끔하게
-      if (!P.chEdit && !P.secEdit && firstActive > 0 && k < firstActive && !secHeadSet.has(k)) return;
+      if (k < skipBefore) return;
+      if (adjHeads.has(k)) { const s = adjHeads.get(k); html += `<div class="shd">${esc(s.name)}</div>`; }
       const bs = barSlots[k], nb = bs.length;
       const cells = bs.map((sl, bi) => {
         let cls = "beat", inner = '<span class="bdot">·</span>';
@@ -2620,7 +2709,7 @@ async function extrasSync() { // 파트 트랙이 늘거나 바뀐 뒤: 곡 정�
   if (WA.playing) waStart(waPos(), true);
   waVol(); applyMix();
 }
-$$("#tabs [data-v]").forEach(b => b.onclick = () => { VIEW = VIEW === b.dataset.v ? null : b.dataset.v; applyViews(); });
+$$("#tabs [data-v]").forEach(b => b.onclick = () => { VIEW = VIEW === b.dataset.v ? null : b.dataset.v; LS.set("lastView", VIEW || ""); applyViews(); });
 // 타브 출처: score(올린 악보) > ss(Songsterr, 우리 마디에 맞춰 서버가 만든 score_ss.gp5) > auto(자동 채보)
 const ssOk = s => !!s.songsterr?.found, vidOk = s => !!s.videotab?.found, origOk = s => !!s.videotab?.pages?.length;
 // 기본 출처: 올린 악보 > 원본 악보(영상 악보 그림 그대로) > 올린 PDF > 다시 그린 영상 악보 > Songsterr > 자동 채보
@@ -2900,6 +2989,7 @@ function render(force) {
   }
   const si = secAt(t);
   if (si !== lastSec || force) { lastSec = si; $$("#secs .sec").forEach(el => el.classList.toggle("cur", +el.dataset.i === si));
+    $$("#chSecs button").forEach(el => el.classList.toggle("cur", +el.dataset.i === si));
     $$("#strip div").forEach((el, i) => el.classList.toggle("cur", i === si));
     $("#secNow").innerHTML = si >= 0 ? `<b>${esc(secs()[si].name)}</b> · ${barLabel(bk)}마디` : ""; }
   if (document.body.classList.contains("chfull")) {
@@ -2911,6 +3001,7 @@ function render(force) {
     if ($("#chSecNow").textContent !== secTxt) $("#chSecNow").textContent = secTxt;
     const metaTxt = `${tKey()} · ${Math.round(s.tempo)} BPM${CHV.capo ? ` · 카포 ${CHV.capo}` : ""}`;
     if ($("#chMeta").textContent !== metaTxt) $("#chMeta").textContent = metaTxt;
+    const kv = tKey(); if ($("#chKeyV").textContent !== kv) $("#chKeyV").textContent = kv;
     const spdTxt = Math.round(P.rate * 100) + "%"; if ($("#chSpdV").textContent !== spdTxt) $("#chSpdV").textContent = spdTxt;
     $("#chLoopBtn").classList.toggle("live", !!P.loop);
     $("#chLoopBtn").textContent = P.loop ? `🔁 ${barLabel(P.loop.a)}~${barLabel(P.loop.b)}` : "🔁 구간";
