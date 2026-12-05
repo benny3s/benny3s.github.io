@@ -134,7 +134,15 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 /* 지금·다음 코드 컴팩트 스트립 (박자 그리드 상단) */
 .chnowstrip{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:6px 0 8px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);min-height:58px}
 .chnowstrip .curbox{display:flex;align-items:center;gap:10px;min-width:0;position:relative;padding-bottom:4px}
-.chnowstrip .curbox .lbl{font-size:10.5px;color:var(--accent);font-weight:700;letter-spacing:.02em}
+.chnowstrip .curbox .lbl{font-size:10.5px;color:var(--accent);font-weight:700;letter-spacing:.02em;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.chposchip{border:1px solid rgba(25,211,181,.45);background:#10302b;color:var(--accent);border-radius:99px;padding:1px 8px;font-size:11px;font-weight:700;cursor:pointer;line-height:1.5}
+.chposchip:hover{background:var(--accent);color:#04241f}
+/* 지금 부르는 가사 라이브 바 (코드 그리드 상단 상시 노출) */
+.chlivelyr{display:flex;align-items:baseline;gap:12px;padding:7px 12px;margin:0 0 8px;border-radius:10px;background:rgba(16,48,43,.38);border:1px solid rgba(25,211,181,.3);min-height:36px;flex:none}
+.chlivelyr .cur{font-size:15.5px;font-weight:700;color:#fff;line-height:1.35;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chlivelyr .cur.inst{color:var(--mute);font-weight:500}
+.chlivelyr .nx{font-size:12.5px;color:var(--mute);flex:0 1 auto;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:640px){.chlivelyr .nx{display:none}}
 .chnowstrip .curbox .nm{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
 .chnowstrip .curbox .pbar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);border-radius:2px;transition:width .06s linear}
 .chnowstrip .nxt{display:flex;align-items:center;gap:6px;flex:1;min-width:0;overflow:hidden}
@@ -169,7 +177,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 @media(max-width:720px){.cgrid.beatmode{grid-template-columns:minmax(0,1fr);gap:8px}}
 .cgrid.beatmode .brow{display:flex;flex-direction:column;gap:4px;padding:6px 7px 7px;border-radius:11px;background:rgba(24,29,36,.65);border:1px solid var(--line);transition:border-color .12s,background-color .12s;content-visibility:auto;contain-intrinsic-size:auto 84px}
 @supports not (content-visibility: auto){.cgrid.beatmode .brow{contain:layout style paint}}
-.cgrid.beatmode .brow.cur{border-color:rgba(25,211,181,.55);background:rgba(16,48,43,.45)}
+.cgrid.beatmode .brow.cur{border-color:var(--accent);background:rgba(16,48,43,.52);box-shadow:0 0 0 1px rgba(25,211,181,.35)}
 .cgrid.beatmode .brow.loop{box-shadow:0 0 0 2px var(--warn) inset}
 .cgrid.beatmode .bcells{display:grid;grid-template-columns:repeat(var(--nb,4),minmax(0,1fr));gap:4px;position:relative}
 .cgrid.beatmode .bnum{position:absolute;top:-5px;left:2px;font-size:10px;font-weight:600;color:#5d6874;pointer-events:none;z-index:2;line-height:1}
@@ -187,8 +195,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .cgrid.beatmode .beat .bdot{font-size:16px;color:#3c4652;line-height:1}
 .bch .q{font-size:.76em;font-weight:700;opacity:.92}
 .bch .bs{font-size:.74em;font-weight:700;color:var(--warn);margin-left:1px}
-.cgrid.beatmode .blyr{font-size:13px;line-height:1.35;color:var(--mute);padding:2px 4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-.cgrid.beatmode .brow.cur .blyr{color:var(--text);font-weight:600}
+.cgrid.beatmode .blyr{font-size:13.5px;line-height:1.35;color:#c5ced8;padding:3px 6px 1px;border-left:2px solid transparent;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.cgrid.beatmode .brow.cur .blyr{color:#fff;font-weight:700;border-left-color:var(--accent);background:rgba(25,211,181,.08);border-radius:0 5px 5px 0}
 .cgrid.beatmode.nolyr .blyr{display:none}
 /* 집중 연습 전체 화면 모드 (Moises Play 스타일) */
 .chhead,#chMini{display:none}
@@ -716,6 +724,7 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
           <div id="shapesWrap" hidden><div id="shapes"></div></div>
           <div class="tabbar" id="chSrc" hidden></div>
           <div class="chnowstrip" id="chNowStrip"></div>
+          <div class="chlivelyr" id="chLiveLyr" hidden></div>
           <div class="now" id="now" hidden></div>
           <div class="cgrid" id="cgrid"></div>
           <div class="note" id="gridHint">박자 칸을 누르면 그 박으로 이동해요 · Space 재생 · ←/→ 마디 이동 · [ / ] 섹션 · C 구간반복 · K 메트로놈 · F 집중연습</div>
@@ -833,7 +842,7 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
 
 <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.5.0/dist/alphaTab.min.js" defer></script>
 <script>
-const BUILD = "2026-12-06c";
+const BUILD = "2026-12-06d";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -1288,6 +1297,17 @@ function buildChMix() {
     r.querySelector("input").oninput = e => { P.mixer[n].vol = +e.target.value; const mr = document.querySelector(`#mixer .row[data-stem="${n}"] input`); if (mr) mr.value = P.mixer[n].vol; applyMix(); };
   });
 }
+function scrollGridToCur(smooth, forceCenter) {
+  const g = $("#cgrid"); if (!g || $("#pChords").hidden) return;
+  const el = g.querySelector(".brow.cur, .bar.cur"); if (!el) return;
+  const gr = g.getBoundingClientRect(), er = el.getBoundingClientRect();
+  if (!gr.height) return;
+  const relTop = g.scrollTop + (er.top - gr.top);
+  const inView = er.top >= gr.top + gr.height * 0.12 && er.bottom <= gr.bottom - gr.height * 0.22;
+  if (forceCenter || !inView) {
+    g.scrollTo({ top: Math.max(0, relTop - gr.height * 0.28), behavior: smooth ? "smooth" : "auto" });
+  }
+}
 function chFull(on, quiet) {
   const was = document.body.classList.contains("chfull"); if (was === on) return;
   document.body.classList.toggle("chfull", on);
@@ -1297,7 +1317,7 @@ function chFull(on, quiet) {
     $("#chTitle").textContent = P.song?.title || "";
     closePops(); lastBar = -2; lastBeat = -2; lastIdx = -2; lastSec = -2; render(true); wakeOn();
     try { history.pushState({ chfull: 1 }, ""); } catch {}
-    setTimeout(() => { const el = $("#cgrid .brow.cur, #cgrid .bar.cur"), g = $("#cgrid"); if (el && g) g.scrollTop = Math.max(0, el.offsetTop - g.offsetTop - g.clientHeight * 0.3); }, 30);
+    setTimeout(() => scrollGridToCur(false, true), 40);
   } else {
     if (!P.playing && !document.body.classList.contains("lyfull")) { try { WAKE?.release(); } catch {} WAKE = null; }
     if (!quiet && history.state?.chfull) { try { history.back(); } catch {} }
@@ -1712,7 +1732,7 @@ function setPlaying(on) {
   if (on && !P.ready) return toast("곡을 불러오는 중이에요");
   if (on && !P.playing && MET.count && !P.counting) return countIn();
   P.playing = on; $("#play").textContent = on ? "❚❚" : "▶";
-  if (on) wakeOn(); else if (!document.body.classList.contains("lyfull")) { try { WAKE?.release(); } catch {} } // 재생 중엔 화면 안 꺼짐 (보면대 위 폰)
+  if (on) { wakeOn(); scrollGridToCur(true, false); } else if (!document.body.classList.contains("lyfull") && !document.body.classList.contains("chfull")) { try { WAKE?.release(); } catch {} } // 재생 중엔 화면 안 꺼짐 (보면대 위 폰)
   // 곡 끝에서 멈춘 뒤 ▶ = 처음부터 (구간 반복 중이면 구간 처음) — 전엔 끝 위치에서 바로 다시 멈춰 ▶ 가 고장 난 것처럼 보였음 (10-29 점검)
   if (WAE && on && WA.off >= (P.song?.duration || 0) - 0.1) { const lr = loopRange(); WA.off = lr ? lr.a : 0; }
   if (WAE) { if (on) { P.ac.resume(); waStart(WA.off); } else if (WA.playing) waStop(); return; }
@@ -2041,16 +2061,51 @@ function beatAt(t, bk) {
   return bi;
 }
 function barLyricsMap() {
-  const m = new Map(), L = LYR?.lines || [];
-  if (!L.length || !P.bars?.length) return m;
-  for (const l of L) {
-    if (l.t == null) continue;
+  const m = new Map(), L = LYR?.lines || [], B = P.bars || [];
+  if (!L.length || !B.length) return m;
+  const add = (bk, txt) => { if (!txt) return; const prev = m.get(bk); m.set(bk, prev ? prev + " · " + txt : txt); };
+  for (let i = 0; i < L.length; i++) {
+    const l = L[i]; if (l.t == null) continue;
     const txt = String(l.text || "").trim(); if (!txt) continue;
-    const bk = barAt(l.t + 0.12);
-    const prev = m.get(bk);
-    m.set(bk, prev ? prev + " · " + txt : txt);
+    const nxtT = L[i + 1]?.t;
+    const rawEnd = l.e != null && l.e > l.t + 0.3 ? l.e : (nxtT != null ? Math.min(nxtT, l.t + 5) : l.t + 4);
+    const lEnd = nxtT != null ? Math.min(rawEnd, nxtT - 0.05) : rawEnd;
+    const bk0 = barAt(l.t + 0.12);
+    const bk1 = lEnd > l.t + 0.4 ? barAt(Math.max(l.t + 0.12, lEnd - 0.15)) : bk0;
+    const words = txt.split(/\s+/);
+    if (bk1 <= bk0 || words.length < 2) { add(bk0, txt); continue; }
+    // 여러 마디에 걸쳐 부르는 줄은 각 마디 겹침 시간 비율대로 어절 분배
+    const spans = [];
+    for (let k = bk0; k <= bk1 && k < B.length; k++) {
+      const ov = Math.min(B[k].end, lEnd) - Math.max(B[k].start, l.t);
+      if (ov > 0.25) spans.push({ k, ov });
+    }
+    if (spans.length <= 1) { add(bk0, txt); continue; }
+    const tot = spans.reduce((s, x) => s + x.ov, 0);
+    let wi = 0;
+    spans.forEach((sp, idx) => {
+      if (wi >= words.length) return;
+      const take = idx === spans.length - 1 ? words.length - wi : Math.max(1, Math.round(words.length * sp.ov / tot));
+      const chunk = words.slice(wi, Math.min(words.length, wi + take)).join(" ");
+      wi += take;
+      add(sp.k, chunk);
+    });
   }
   return m;
+}
+function chLyricLine(t) {
+  const el = $("#chLiveLyr"); if (!el) return;
+  const L = LYR?.lines || [];
+  if ($("#pChords").hidden || !CH_OPT.lyr || !L.length) { el.hidden = true; return; }
+  let k = -1;
+  for (let i = 0; i < L.length; i++) if (L[i].t != null && L[i].t <= t + 0.2) k = i;
+  const nxt = L[k + 1];
+  const curEnd = k >= 0 ? (L[k].e != null && L[k].e > L[k].t ? L[k].e + 1.8 : (nxt?.t ?? L[k].t + 6)) : -1;
+  const curL = k >= 0 && t <= curEnd ? L[k] : null;
+  const html = (curL ? `<span class="cur">♪ ${esc(curL.text)}</span>` : `<span class="cur inst">♪ (연주 구간)</span>`) +
+    (nxt ? `<span class="nx">다음: ${esc(nxt.text)}</span>` : "");
+  if (el._h !== html) { el._h = html; el.innerHTML = html; }
+  el.hidden = false;
 }
 const barAt = t => { const B = P.bars; for (let i = 0; i < B.length; i++) if (B[i].start <= t && t < B[i].end) return i; return t >= (B.at(-1)?.end ?? 0) ? B.length - 1 : 0; };
 const nearestBar = t => { let best = 0, d = 1e9; P.bars.forEach((b, i) => { const x = Math.abs(b.start - t); if (x < d) { d = x; best = i; } }); return best; };
@@ -2950,9 +3005,10 @@ function render(force) {
       const curItem = list[0] && list[0].i === ci ? list[0] : null;
       const nextItems = list.filter(x => x.i !== ci).slice(0, 3);
       $("#chNowStrip").innerHTML =
-        `<div class="curbox"><div><div class="lbl">${curItem ? "지금 코드" : "대기"}</div><div class="nm bch">${curItem ? shown(curItem) : "–"}</div></div>${curItem ? '<div class="pbar" id="chnbar"></div>' : ""}</div>` +
+        `<div class="curbox"><div><div class="lbl">${curItem ? "지금 코드" : "대기"} <button class="chposchip" id="chPosChip" title="현재 마디로 스크롤">위치</button></div><div class="nm bch">${curItem ? shown(curItem) : "–"}</div></div>${curItem ? '<div class="pbar" id="chnbar"></div>' : ""}</div>` +
         `<div class="nxt">${nextItems.length ? `<span class="arr">→</span>` + nextItems.map(x => `<span class="nc bch">${shown(x)}</span>`).join("") : `<span class="small mute">다음 코드 없음</span>`}</div>` +
         (curItem && curItem.nm !== "N" ? `<div class="minidg" title="${esc(curItem.nm)} 운지">${diagram(curItem.nm, 56)}</div>` : "");
+      if ($("#chPosChip")) $("#chPosChip").onclick = () => scrollGridToCur(true, true);
     }
     const nx = list.findIndex(x => x.i !== ci);
     if (lyOn) $("#lyNow").innerHTML = list.length ? list.map((x, k) => `<div class="k${x.i === ci ? " cur" : ""}"><small>${x.i === ci ? "지금" : k === nx ? "다음" : "&nbsp;"}</small>${shown(x)}${x.i === ci ? '<i class="bar" id="lybar"></i>' : ""}</div>`).join("") : `<span class="empty">코드 없음</span>`;
@@ -2973,13 +3029,7 @@ function render(force) {
     } else {
       $$("#cgrid .brow").forEach(el => { const i = +el.dataset.k; el.classList.toggle("cur", i === bk); el.classList.toggle("loop", !!(P.loop && i >= P.loop.a && i <= P.loop.b)); });
     }
-    const el = document.querySelector(`#cgrid ${CH_OPT.mode === "compact" ? ".bar" : ".brow"}[data-k="${bk}"]`); const g = $("#cgrid");
-    if (el && g && (P.playing || Date.now() - LAST_GO < 1500)) {
-      const relTop = el.offsetTop - g.offsetTop;
-      const topLimit = g.scrollTop + g.clientHeight * 0.18;
-      const botLimit = g.scrollTop + g.clientHeight * 0.62;
-      if (relTop < topLimit || relTop > botLimit) g.scrollTo({ top: Math.max(0, relTop - g.clientHeight * 0.30), behavior: "smooth" });
-    }
+    if (P.playing || Date.now() - LAST_GO < 2000 || force) scrollGridToCur(!force, false);
   }
   if (CH_OPT.mode !== "compact" && (bi !== lastBeat || barChanged || force)) {
     lastBeat = bi;
@@ -2988,6 +3038,11 @@ function render(force) {
     if (curBt) curBt.classList.add("cur");
   }
   const si = secAt(t);
+  const posChip = $("#chPosChip");
+  if (posChip) {
+    const posTxt = `${si >= 0 ? secs()[si].name + " · " : ""}${barLabel(bk)}마디${bi >= 0 ? " · " + (bi + 1) + "박" : ""}`;
+    if (posChip.textContent !== posTxt) posChip.textContent = posTxt;
+  }
   if (si !== lastSec || force) { lastSec = si; $$("#secs .sec").forEach(el => el.classList.toggle("cur", +el.dataset.i === si));
     $$("#chSecs button").forEach(el => el.classList.toggle("cur", +el.dataset.i === si));
     $$("#strip div").forEach((el, i) => el.classList.toggle("cur", i === si));
@@ -3011,7 +3066,7 @@ function render(force) {
     const db = s.downbeats; let pos = -1; if (bi >= 0) { let dj = -1; for (let j = 0; j < db.length && db[j] <= bt[bi] + .02; j++) dj = j; if (dj >= 0) pos = bt.findIndex(x => Math.abs(x - db[dj]) < .03); }
     const inBar = bi >= 0 && pos >= 0 ? (bi - pos) % 4 : -1;
     $$("#beatDots i").forEach((el, i) => { el.classList.toggle("on", i === inBar); el.classList.toggle("d", i === 0); }); }
-  highlightTabBar(t); highlightOrig(t); highlightLyrics(t); tabLyricLine(t);
+  highlightTabBar(t); highlightOrig(t); highlightLyrics(t); tabLyricLine(t); chLyricLine(t);
 }
 function core() { // sync, loop — runs on a timer so it keeps working even when frames are throttled
   if (WAE) { if (!P.song || !WA.playing) return;
