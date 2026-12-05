@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Music Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d0f'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%F0%9F%8E%B8%3C/text%3E%3C/svg%3E">
 <meta name="description" content="유튜브 링크로 음원 분리 · 코드 · 곡 구조 · 기타 타브 · 연습 플레이어">
 <style>
 :root{
@@ -135,8 +136,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .chnowstrip{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:6px 0 8px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);min-height:58px}
 .chnowstrip .curbox{display:flex;align-items:center;gap:10px;min-width:0;position:relative;padding-bottom:4px}
 .chnowstrip .curbox .lbl{font-size:10.5px;color:var(--accent);font-weight:700;letter-spacing:.02em;display:flex;align-items:center;gap:6px;white-space:nowrap}
-.chposchip{border:1px solid rgba(25,211,181,.45);background:#10302b;color:var(--accent);border-radius:99px;padding:1px 8px;font-size:11px;font-weight:700;cursor:pointer;line-height:1.5}
+.chposchip{border:1px solid rgba(25,211,181,.45);background:#10302b;color:var(--accent);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer;line-height:1.4;white-space:nowrap}
 .chposchip:hover{background:var(--accent);color:#04241f}
+.chposchip.hold{border-color:var(--warn);background:rgba(242,184,75,.16);color:var(--warn)}
 /* 지금 부르는 가사 라이브 바 (코드 그리드 상단 상시 노출) */
 .chlivelyr{display:flex;align-items:baseline;gap:12px;padding:7px 12px;margin:0 0 8px;border-radius:10px;background:rgba(16,48,43,.38);border:1px solid rgba(25,211,181,.3);min-height:36px;flex:none}
 .chlivelyr .cur{font-size:15.5px;font-weight:700;color:#fff;line-height:1.35;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -190,6 +192,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .cgrid.beatmode .beat.cur{background:var(--accent);border-color:var(--accent);color:#04241f;box-shadow:0 0 0 1px var(--accent),0 4px 14px rgba(25,211,181,.28)}
 .cgrid.beatmode .beat.cur .bch,.cgrid.beatmode .beat.cur .bch .q,.cgrid.beatmode .beat.cur .bch .bs,.cgrid.beatmode .beat.cur .dg,.cgrid.beatmode .beat.cur .bdot{color:#04241f!important;opacity:1}
 .cgrid.beatmode .beat .bch{font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.1;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cgrid.beatmode .beat .dg{display:block;margin:2px 0 0;font-size:10.5px;line-height:1.05;font-weight:600;color:var(--mute)}
 .cgrid.beatmode .beat.cont .bch{opacity:.42;font-weight:700;font-size:14.5px}
 .cgrid.beatmode .beat .bch.weak{opacity:.55;font-style:italic}
 .cgrid.beatmode .beat .bdot{font-size:16px;color:#3c4652;line-height:1}
@@ -240,7 +243,15 @@ body.chfull #chMini{display:flex;flex-direction:column;margin:0 calc(max(16px,en
 #chMini .mid{display:flex;align-items:center;gap:8px}
 #chMini .right{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
 #chMini .btn.live{border-color:var(--accent);color:var(--accent);background:#10302b}
-@media(max-width:640px){#chMini .bar2{grid-template-columns:auto 1fr} #chMini .left{display:none}}
+#chMini .grp{display:inline-flex;align-items:center;gap:4px}
+@media(max-width:680px){
+  #chMini .bar2{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 8px;padding:2px 0}
+  #chMini .left{order:1;flex:0 1 auto;font-size:12px}
+  #chMini .left b{display:none}
+  #chMini .mid{order:2;margin:0 auto}
+  #chMini .right{order:3;flex:1 0 100%;justify-content:center;gap:5px}
+  #chMini .btn.xs{min-height:34px;padding:0 8px}
+}
 #tabbox{background:#f6f4ef;border-radius:10px;min-height:200px;overflow:auto;max-height:62vh;color:#111;position:relative}
 .hl{position:absolute;background:rgba(25,211,181,.22);border:1px solid rgba(25,211,181,.6);pointer-events:none;border-radius:3px;z-index:3}
 .note{font-size:13px;color:var(--mute);margin-top:8px}
@@ -748,12 +759,8 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
                 <button class="btn sm" id="chNextBar" title="다음 마디 (→)">⏭</button>
               </div>
               <div class="right">
-                <button class="btn xs" id="chKeyDn" title="키 -1반음">♭</button>
-                <span class="small" id="chKeyV" style="min-width:26px;text-align:center;font-weight:700" title="현재 키">A</span>
-                <button class="btn xs" id="chKeyUp" title="키 +1반음">♯</button>
-                <button class="btn xs" id="chSpdDn" title="속도 -5% (-)">−</button>
-                <span class="small" id="chSpdV" style="min-width:38px;text-align:center;font-weight:700">100%</span>
-                <button class="btn xs" id="chSpdUp" title="속도 +5% (=)">+</button>
+                <span class="grp"><button class="btn xs" id="chKeyDn" title="키 -1반음">♭</button><span class="small" id="chKeyV" style="min-width:24px;text-align:center;font-weight:700" title="현재 키">A</span><button class="btn xs" id="chKeyUp" title="키 +1반음">♯</button></span>
+                <span class="grp"><button class="btn xs" id="chSpdDn" title="속도 -5% (-)">−</button><span class="small" id="chSpdV" style="min-width:36px;text-align:center;font-weight:700">100%</span><button class="btn xs" id="chSpdUp" title="속도 +5% (=)">+</button></span>
                 <button class="btn xs" id="chLoopBtn" title="구간 반복 켜기/끄기 (C)">🔁 구간</button>
                 <button class="btn xs" id="chMetBtn" title="메트로놈 켜기/끄기 (K)">🥁 박자</button>
                 <button class="btn xs" id="chMixBtn" aria-expanded="false" title="트랙 믹서 열기">🎚 트랙</button>
@@ -842,7 +849,7 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
 
 <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.5.0/dist/alphaTab.min.js" defer></script>
 <script>
-const BUILD = "2026-12-06d";
+const BUILD = "2026-12-06e";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -1297,17 +1304,25 @@ function buildChMix() {
     r.querySelector("input").oninput = e => { P.mixer[n].vol = +e.target.value; const mr = document.querySelector(`#mixer .row[data-stem="${n}"] input`); if (mr) mr.value = P.mixer[n].vol; applyMix(); };
   });
 }
-function scrollGridToCur(smooth, forceCenter) {
-  const g = $("#cgrid"); if (!g || $("#pChords").hidden) return;
-  const el = g.querySelector(".brow.cur, .bar.cur"); if (!el) return;
-  const gr = g.getBoundingClientRect(), er = el.getBoundingClientRect();
-  if (!gr.height) return;
-  const relTop = g.scrollTop + (er.top - gr.top);
-  const inView = er.top >= gr.top + gr.height * 0.12 && er.bottom <= gr.bottom - gr.height * 0.22;
+let CH_SCROLL_HOLD = 0; // 사용자가 #cgrid를 수동 스크롤하면 5초간 자동 스크롤 유예
+function scrollBoxTo(box, el, frac, smooth, forceCenter) {
+  if (!box || !el) return;
+  const br = box.getBoundingClientRect(), er = el.getBoundingClientRect();
+  if (!br.height) return;
+  const relTop = box.scrollTop + (er.top - br.top);
+  const inView = er.top >= br.top + br.height * 0.12 && er.bottom <= br.bottom - br.height * 0.22;
   if (forceCenter || !inView) {
-    g.scrollTo({ top: Math.max(0, relTop - gr.height * 0.28), behavior: smooth ? "smooth" : "auto" });
+    box.scrollTo({ top: Math.max(0, relTop - br.height * frac), behavior: smooth ? "smooth" : "auto" });
   }
 }
+function scrollGridToCur(smooth, forceCenter) {
+  if (!forceCenter && Date.now() < CH_SCROLL_HOLD) return;
+  const g = $("#cgrid"); if (!g || $("#pChords").hidden) return;
+  scrollBoxTo(g, g.querySelector(".brow.cur, .bar.cur"), 0.28, smooth, forceCenter);
+}
+["wheel", "touchmove"].forEach(ev => $("#cgrid").addEventListener(ev, () => {
+  if (P.playing) { CH_SCROLL_HOLD = Date.now() + 5000; }
+}, { passive: true }));
 function chFull(on, quiet) {
   const was = document.body.classList.contains("chfull"); if (was === on) return;
   document.body.classList.toggle("chfull", on);
@@ -1371,7 +1386,7 @@ function lyFull(on, quiet) { // quiet = 뒤로가기로 닫힘 · 곡을 바꿔 
   document.body.classList.toggle("lyfull", on);
   if (on) { $("#lyTitle").textContent = P.song?.title || ""; closePops(); lastLyr = -2; lastIdx = -2; render(true); wakeOn();
     try { history.pushState({ lyfull: 1 }, ""); } catch {} // 폰 뒤로가기 = 크게 보기 닫기
-    const el = $("#lyrBox .ln.cur"), box = $("#lyrBox"); if (el) box.scrollTop = el.offsetTop - box.offsetTop - box.clientHeight / 3; }
+    const el = $("#lyrBox .ln.cur"), box = $("#lyrBox"); if (el && box) scrollBoxTo(box, el, 0.33, false, true); }
   else { if (!P.playing) { try { WAKE?.release(); } catch {} WAKE = null; }
     if (!quiet && history.state?.lyfull) { try { history.back(); } catch {} } }
 }
@@ -1723,7 +1738,7 @@ function seek(t) { t = Math.max(0, Math.min(t, (P.song?.duration || 0) - 0.05));
   allEls().forEach(a => { try { a.currentTime = t; } catch {} }); render(true); }
 let LAST_GO = 0; // 사용자가 옮긴 시각 — 멈춰 있어도 가사 화면이 그 줄로 따라감
 function goTo(t) { // 사용자가 직접 이동: 반복 중이면 구간 안에서만 움직인다
-  LAST_GO = Date.now();
+  LAST_GO = Date.now(); CH_SCROLL_HOLD = 0;
   const lr = loopRange();
   if (lr && (t < lr.a - 0.05 || t >= lr.b)) { t = Math.min(Math.max(t, lr.a), lr.b - 0.1); toast("구간 반복 중이에요 · 끄려면 🔁 구간에서 끄기", 1800); }
   seek(t);
@@ -1732,7 +1747,7 @@ function setPlaying(on) {
   if (on && !P.ready) return toast("곡을 불러오는 중이에요");
   if (on && !P.playing && MET.count && !P.counting) return countIn();
   P.playing = on; $("#play").textContent = on ? "❚❚" : "▶";
-  if (on) { wakeOn(); scrollGridToCur(true, false); } else if (!document.body.classList.contains("lyfull") && !document.body.classList.contains("chfull")) { try { WAKE?.release(); } catch {} } // 재생 중엔 화면 안 꺼짐 (보면대 위 폰)
+  if (on) { CH_SCROLL_HOLD = 0; wakeOn(); scrollGridToCur(true, false); } else if (!document.body.classList.contains("lyfull") && !document.body.classList.contains("chfull")) { try { WAKE?.release(); } catch {} } // 재생 중엔 화면 안 꺼짐 (보면대 위 폰)
   // 곡 끝에서 멈춘 뒤 ▶ = 처음부터 (구간 반복 중이면 구간 처음) — 전엔 끝 위치에서 바로 다시 멈춰 ▶ 가 고장 난 것처럼 보였음 (10-29 점검)
   if (WAE && on && WA.off >= (P.song?.duration || 0) - 0.1) { const lr = loopRange(); WA.off = lr ? lr.a : 0; }
   if (WAE) { if (on) { P.ac.resume(); waStart(WA.off); } else if (WA.playing) waStop(); return; }
@@ -1906,7 +1921,7 @@ async function openSong(id) {
   const t0 = setTimeout(() => toast("곡 여는 중…", 1500), 400); // 느릴 때만 보임
   let s; try { s = await api("/api/songs/" + id); } catch (e) { toast("곡을 열지 못했어요 — " + e.message); return; } finally { clearTimeout(t0); }
   s.chords_auto = s.chords; s.keys_auto = s.keys; useChordSrc(s, chSrcOf(s));
-  lyFull(false, true); chFull(false, true); syncMixTog(); CHV.capo = LS.get("capo:" + id, 0); CH_REP = []; ARR = null; clearTimeout(ARRT);
+  lyFull(false, true); chFull(false, true); CH_SCROLL_HOLD = 0; if ($("#chLiveLyr")) { $("#chLiveLyr").hidden = true; $("#chLiveLyr")._h = ""; } syncMixTog(); CHV.capo = LS.get("capo:" + id, 0); CH_REP = []; ARR = null; clearTimeout(ARRT);
   P.metroSolo = false; P.secEdit = false; P.chEdit = false; P.loopPick = null; // 앞 곡의 메트로놈만 듣기 · 구조 고치기가 남아 소리 0 · 실수로 구조가 바뀌던 것 (10-29 점검)
   if (PQ && !PQ.opening) PQ = null; // 손으로 다른 곡을 열면 이어 듣기는 끝
   P.song = s; P.semi = 0; P.secOk = JSON.parse(JSON.stringify(s.sections || [])); // 구조 저장이 실패하면 되돌릴 기준
@@ -2220,12 +2235,14 @@ function buildChords() {
     [["beat", "박자 그리드"], ["cards", "운지표"], ["compact", "4마디 요약"]].map(([k, lb]) => `<button data-chv="cmode" data-v="${k}" class="${CH_OPT.mode === k ? "on" : ""}">${lb}</button>`).join("") + `</span>`;
   const lyrBtn = CH_OPT.mode !== "compact" ? `<button class="btn xs ${CH_OPT.lyr ? "on" : ""}" data-chv="clyr" title="마디 아래 가사 표시">가사 ${CH_OPT.lyr ? "ON" : "OFF"}</button>` : "";
   const shpBtn = `<button class="btn xs ${CH_OPT.shapes ? "on" : ""}" data-chv="cshp">주요 코드 ▾</button>`;
+  const posBtn = `<button class="chposchip" id="chPosChip" title="클릭하면 현재 연주 마디로 이동">1마디</button>`;
   const fullBtn = `<button class="btn xs" data-chv="chfull" title="Moises 스타일 전체 화면 연습 (F)">⛶ 집중 연습</button>`;
   $("#chvBar").innerHTML = chvBar(
     modeBtns + lyrBtn + shpBtn +
     (CHV.capo ? `<span class="small" style="color:var(--warn)">카포 ${CHV.capo}번 칸 · 소리 ${esc(tKey())}</span>` : "") +
-    `<span style="flex:1"></span>` + fullBtn
+    `<span style="flex:1"></span>` + posBtn + fullBtn
   );
+  if ($("#chPosChip")) $("#chPosChip").onclick = () => { CH_SCROLL_HOLD = 0; scrollGridToCur(true, true); };
   $("#shapesWrap").hidden = !CH_OPT.shapes;
   $("#now").hidden = CH_OPT.mode !== "cards";
   $("#chNowStrip").hidden = CH_OPT.mode === "cards";
@@ -2405,6 +2422,7 @@ $("#lAltMode").onchange = e => { LTR.altMode = e.target.value; LS.set("lAltMode"
 function setLoop(a, b, announce) {
   if (!P.loop || P.loop.a !== a || P.loop.b !== b) LTR.n = 0; // 구간이 바뀌면 반복 수 처음부터
   P.loop = { a, b }; LS.set("loopact:" + P.song.id, P.loop); applyMix(); loopUI();
+  LAST_GO = Date.now(); CH_SCROLL_HOLD = 0;
   const t = cur(); if (t < P.bars[a].start || t >= P.bars[b].end) seek(P.bars[a].start);
   if (announce) toast(`${barLabel(a)}~${barLabel(b)}마디 반복`);
   lastBar = -2; render(true);
@@ -2503,7 +2521,7 @@ async function loadLyrics() {
   try { LYR = await api(`/api/songs/${s.id}/lyrics`); } catch (e) { LYR = { lines: [], err: e.message }; }
   if (P.song !== s) return;
   renderLyrics();
-  if (VIEW === "chords" && CH_OPT.mode !== "compact" && CH_OPT.lyr && LYR?.lines?.length) { buildChords(); render(true); }
+  if (CH_OPT.mode !== "compact" && CH_OPT.lyr && LYR?.lines?.length) { buildChords(); render(true); }
   if (LYR.busy) lyrTimer = setTimeout(() => { if (P.song === s && (VIEW === "lyrics" || VIEW === "chords")) loadLyrics(); }, 8000);
 }
 function renderLyrics() {
@@ -2616,7 +2634,7 @@ function highlightLyrics(t) {
     if (k !== lastLyr) { lastLyr = k;
       $$("#lyrBox .ln.cur").forEach(el => el.classList.remove("cur"));
       const el = document.querySelector(`#lyrBox .ln[data-r="${k}"]`);
-      if (el) { el.classList.add("cur"); if (P.playing || Date.now() - LAST_GO < 1500) box.scrollTo({ top: el.offsetTop - box.offsetTop - box.clientHeight / 3, behavior: "smooth" }); } } // 멈춰 있어도 옮기면 따라감
+      if (el) { el.classList.add("cur"); if (P.playing || Date.now() - LAST_GO < 1500) scrollBoxTo(box, el, 0.33, true, true); } } // 멈춰 있어도 옮기면 따라감
     let c = chordAt(t); if (c >= 0) c = CH_REP[c] ?? c;
     if (c !== lastLyrCi) { lastLyrCi = c; $$("#lyrBox i.on").forEach(x => x.classList.remove("on")); $$(`#lyrBox i[data-ci="${c}"]`).forEach(x => x.classList.add("on")); }
     const bk = barAt(t);
@@ -2628,11 +2646,11 @@ function highlightLyrics(t) {
   if (k === lastLyr) return; lastLyr = k;
   $$("#lyrBox .ln").forEach(el => el.classList.toggle("cur", +el.dataset.i === k));
   const el = document.querySelector(`#lyrBox .ln[data-i="${k}"]`);
-  if (el && P.playing) box.scrollTo({ top: el.offsetTop - box.offsetTop - box.clientHeight / 3, behavior: "smooth" });
+  if (el && P.playing) scrollBoxTo(box, el, 0.33, true, true);
 }
 $("#lyrCancel").onclick = () => $("#lyrDlg").close();
 $("#lyrSave").onclick = async () => {
-  try { LYR = await api(`/api/songs/${P.song.id}/lyrics`, jsonOpt("PUT", { text: $("#lyrText").value })); $("#lyrDlg").close(); renderLyrics(); toast("가사를 저장했어요 · 밴드 모두에게 보여요"); }
+  try { LYR = await api(`/api/songs/${P.song.id}/lyrics`, jsonOpt("PUT", { text: $("#lyrText").value })); $("#lyrDlg").close(); renderLyrics(); buildChords(); render(true); toast("가사를 저장했어요 · 밴드 모두에게 보여요"); }
   catch (e) { toast("저장 실패: " + e.message); }
 };
 
@@ -2645,9 +2663,10 @@ function applyViews() {
   for (const [k, el] of Object.entries(VIEW_EL())) el.hidden = k !== VIEW;
   if (VIEW === "tab" && !tabLoaded && P.song) loadTab();
   if ((VIEW === "lyrics" || VIEW === "tab" || VIEW === "chords") && P.song && (!LYR || LYR.busy)) loadLyrics(); // 코드 그리드·악보 화면에도 가사 한 줄
+  if (VIEW === "chords" && P.song && CH_OPT.mode !== "compact" && CH_OPT.lyr && LYR?.lines?.length && !document.querySelector("#cgrid .blyr")) buildChords();
   if (VIEW === "info" && P.song && (!LESSON || LESSON.busy)) loadLesson();
   clearTimeout(ARRT); if (VIEW === "arr" && P.song) arrLoad();
-  lastIdx = -2; lastBar = -2; lastBeat = -2; if (P.song) render(true);
+  lastIdx = -2; lastBar = -2; lastBeat = -2; if (P.song) { CH_SCROLL_HOLD = 0; render(true); }
 }
 
 /* ---------------- 같이 편곡 (collab.py, 11-05 Benny "밴드 사람들하고 곡을 만들어 가는 과정, 편곡 포함") ----------------
@@ -3005,10 +3024,9 @@ function render(force) {
       const curItem = list[0] && list[0].i === ci ? list[0] : null;
       const nextItems = list.filter(x => x.i !== ci).slice(0, 3);
       $("#chNowStrip").innerHTML =
-        `<div class="curbox"><div><div class="lbl">${curItem ? "지금 코드" : "대기"} <button class="chposchip" id="chPosChip" title="현재 마디로 스크롤">위치</button></div><div class="nm bch">${curItem ? shown(curItem) : "–"}</div></div>${curItem ? '<div class="pbar" id="chnbar"></div>' : ""}</div>` +
+        `<div class="curbox"><div><div class="lbl">${curItem ? "지금 코드" : "대기"}</div><div class="nm bch">${curItem ? shown(curItem) : "–"}</div></div>${curItem ? '<div class="pbar" id="chnbar"></div>' : ""}</div>` +
         `<div class="nxt">${nextItems.length ? `<span class="arr">→</span>` + nextItems.map(x => `<span class="nc bch">${shown(x)}</span>`).join("") : `<span class="small mute">다음 코드 없음</span>`}</div>` +
         (curItem && curItem.nm !== "N" ? `<div class="minidg" title="${esc(curItem.nm)} 운지">${diagram(curItem.nm, 56)}</div>` : "");
-      if ($("#chPosChip")) $("#chPosChip").onclick = () => scrollGridToCur(true, true);
     }
     const nx = list.findIndex(x => x.i !== ci);
     if (lyOn) $("#lyNow").innerHTML = list.length ? list.map((x, k) => `<div class="k${x.i === ci ? " cur" : ""}"><small>${x.i === ci ? "지금" : k === nx ? "다음" : "&nbsp;"}</small>${shown(x)}${x.i === ci ? '<i class="bar" id="lybar"></i>' : ""}</div>`).join("") : `<span class="empty">코드 없음</span>`;
@@ -3040,8 +3058,10 @@ function render(force) {
   const si = secAt(t);
   const posChip = $("#chPosChip");
   if (posChip) {
-    const posTxt = `${si >= 0 ? secs()[si].name + " · " : ""}${barLabel(bk)}마디${bi >= 0 ? " · " + (bi + 1) + "박" : ""}`;
+    const holding = P.playing && Date.now() < CH_SCROLL_HOLD;
+    const posTxt = holding ? `↩ ${barLabel(bk)}마디로` : `${si >= 0 ? secs()[si].name + " · " : ""}${barLabel(bk)}마디${bi >= 0 ? " · " + (bi + 1) + "박" : ""}`;
     if (posChip.textContent !== posTxt) posChip.textContent = posTxt;
+    posChip.classList.toggle("hold", holding);
   }
   if (si !== lastSec || force) { lastSec = si; $$("#secs .sec").forEach(el => el.classList.toggle("cur", +el.dataset.i === si));
     $$("#chSecs button").forEach(el => el.classList.toggle("cur", +el.dataset.i === si));
