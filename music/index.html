@@ -180,11 +180,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .cgrid.beatmode .beat.sus{background:#141920}
 .cgrid.beatmode .beat.rest{background:#101419;opacity:.65}
 .cgrid.beatmode .beat.cur{background:var(--accent);border-color:var(--accent);color:#04241f;box-shadow:0 0 0 1px var(--accent),0 4px 14px rgba(25,211,181,.28)}
-.cgrid.beatmode .beat.cur .bch,.cgrid.beatmode .beat.cur .bch .q,.cgrid.beatmode .beat.cur .bch .bs,.cgrid.beatmode .beat.cur .dg,.cgrid.beatmode .beat.cur .dot{color:#04241f!important;opacity:1}
+.cgrid.beatmode .beat.cur .bch,.cgrid.beatmode .beat.cur .bch .q,.cgrid.beatmode .beat.cur .bch .bs,.cgrid.beatmode .beat.cur .dg,.cgrid.beatmode .beat.cur .bdot{color:#04241f!important;opacity:1}
 .cgrid.beatmode .beat .bch{font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.1;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cgrid.beatmode .beat.cont .bch{opacity:.42;font-weight:700;font-size:14.5px}
 .cgrid.beatmode .beat .bch.weak{opacity:.55;font-style:italic}
-.cgrid.beatmode .beat .dot{font-size:14px;color:#3c4652;line-height:1}
+.cgrid.beatmode .beat .bdot{font-size:16px;color:#3c4652;line-height:1}
 .bch .q{font-size:.76em;font-weight:700;opacity:.92}
 .bch .bs{font-size:.74em;font-weight:700;color:var(--warn);margin-left:1px}
 .cgrid.beatmode .blyr{font-size:13px;line-height:1.35;color:var(--mute);padding:2px 4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
@@ -201,7 +201,7 @@ body.chfull #cgrid{max-height:none;flex:1;min-height:0;margin-top:4px;padding-bo
 body.chfull .cgrid.beatmode .beat{min-height:64px}
 body.chfull .cgrid.beatmode .beat .bch{font-size:20px}
 body.chfull .cgrid.beatmode .blyr{font-size:14.5px}
-body.chfull #gridHint{display:none}
+body.chfull #gridHint,body.chfull #chSrc{display:none}
 body.chfull [data-chv="chfull"]{display:none}
 body.chfull #chMini{display:flex;flex-direction:column;margin:0 calc(max(16px,env(safe-area-inset-right)) * -1) 0 calc(max(16px,env(safe-area-inset-left)) * -1);padding:0 16px max(10px,env(safe-area-inset-bottom));background:rgba(15,19,24,.98);border-top:1px solid var(--line);flex:none}
 #chSeek{position:relative;height:14px;cursor:pointer;display:flex;align-items:center;margin:0 -16px 4px;padding:0 16px}
@@ -800,7 +800,7 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
 
 <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.5.0/dist/alphaTab.min.js" defer></script>
 <script>
-const BUILD = "2026-12-06a";
+const BUILD = "2026-12-06b";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -2158,12 +2158,16 @@ function buildChords() {
       prevShown = shown; prevEnd = c.end;
     });
     const lyrMap = CH_OPT.lyr ? barLyricsMap() : new Map();
+    const firstActive = B.findIndex((_, k) => barSlots[k].some(sl => sl.ch || sl.active) || lyrMap.has(k));
+    const secHeadSet = new Set(heads.keys());
     let html = "";
     B.forEach((b, k) => {
       if (heads.has(k)) { const s = heads.get(k); html += `<div class="shd">${esc(s.name)}</div>`; }
+      // 편집 중이 아니면 첫 코드·가사 전의 순수 무음 빈 마디는 생략해 첫 화면을 깔끔하게
+      if (!P.chEdit && !P.secEdit && firstActive > 0 && k < firstActive && !secHeadSet.has(k)) return;
       const bs = barSlots[k], nb = bs.length;
       const cells = bs.map((sl, bi) => {
-        let cls = "beat", inner = '<span class="dot">·</span>';
+        let cls = "beat", inner = '<span class="bdot">·</span>';
         if (sl.ch) {
           cls += " has";
           const wk = sl.ch.src === "auto" && !sl.ch.sure ? " weak" : "";
@@ -2173,10 +2177,10 @@ function buildChords() {
           inner = `<span class="bch">${fmtChordHtml(sl.cont.chord, sl.t0)}</span>`;
         } else if (sl.active) {
           cls += " sus";
-          inner = `<span class="dot">·</span>`;
+          inner = `<span class="bdot">·</span>`;
         } else {
           cls += " rest";
-          inner = `<span class="dot"></span>`;
+          inner = `<span class="bdot"></span>`;
         }
         return `<div class="${cls}" data-k="${k}" data-bi="${bi}" data-t="${sl.t0.toFixed(3)}">${inner}</div>`;
       }).join("");
