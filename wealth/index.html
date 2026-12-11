@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#287047">
+<title>자산 · 투자 — Benny</title>
+<meta name="description" content="베니 통합 자산 · 퇴직연금 버핏 v3 · 주택자금 · 투자 비서 (종단간 암호화)">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="stylesheet" href="../design/tokens.css?v=2">
+<style>
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden]:not([hidden="until-found"]) { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bn-bg);
+  color: var(--bn-ink);
+  font: var(--bn-fs-base, 14.5px)/var(--bn-lh, 1.55) var(--bn-font);
+  padding: 0 var(--bn-sp-4, 16px) calc(var(--bn-sp-8, 48px) + env(safe-area-inset-bottom, 0px));
+  -webkit-text-size-adjust: 100%;
+}
+.num { font-variant-numeric: tabular-nums; }
+.wrap { max-width: 960px; margin: 0 auto; }
+
+/* Header */
+header {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px;
+  padding: max(16px, env(safe-area-inset-top, 0px)) 0 12px;
+  border-bottom: 1px solid var(--bn-line);
+  margin-bottom: 14px;
+}
+.mark {
+  width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+  background: linear-gradient(145deg, var(--bn-accent), var(--bn-accent-strong));
+  color: var(--bn-on-accent); text-decoration: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,.12);
+}
+.hdr-ttl { flex: 1; min-width: 150px; }
+.hdr-ttl h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
+.hdr-sub { margin: 2px 0 0; font-size: 12px; color: var(--bn-ink-2); }
+.hdr-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 700;
+  background: var(--bn-fill); color: var(--bn-ink-2); white-space: nowrap;
+}
+.pill.ok { background: var(--bn-ok-soft); color: var(--bn-ok); }
+.pill.warn { background: var(--bn-warn-soft); color: var(--bn-warn); }
+.pill.bad { background: var(--bn-bad-soft); color: var(--bn-bad); }
+.pill.info { background: var(--bn-info-soft, #e6f0fb); color: var(--bn-info, #2457a6); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 36px; padding: 6px 12px; border-radius: var(--bn-r-sm, 8px);
+  border: 1px solid var(--bn-line); background: var(--bn-surface); color: var(--bn-ink);
+  font: 600 12.5px var(--bn-font); cursor: pointer; text-decoration: none;
+}
+.btn:hover { border-color: var(--bn-accent); }
+.btn.primary { background: var(--bn-accent); border-color: var(--bn-accent); color: var(--bn-on-accent); }
+.btn.primary:hover { background: var(--bn-accent-strong); }
+.btn:focus-visible, [role="tab"]:focus-visible, .table-wrapper:focus-visible, input:focus-visible {
+  outline: 2px solid var(--bn-accent); outline-offset: 2px;
+}
+
+/* Lock Gate */
+.gate {
+  max-width: 420px; margin: 48px auto; padding: 22px;
+  background: var(--bn-surface); border: 1px solid var(--bn-line);
+  border-radius: var(--bn-r-lg, 16px); box-shadow: var(--bn-shadow-1);
+}
+.gate h2 { margin: 0 0 6px; font-size: 17px; }
+.gate p { margin: 0 0 12px; font-size: 13px; color: var(--bn-ink-2); }
+.gate input {
+  width: 100%; min-height: 44px; padding: 10px 12px;
+  border: 1px solid var(--bn-line); border-radius: var(--bn-r-sm, 8px);
+  font: 15px var(--bn-font); background: var(--bn-surface); color: var(--bn-ink);
+}
+.gate .msg { margin-top: 10px; font-size: 12.5px; color: var(--bn-bad); min-height: 18px; }
+
+/* Tabs (single-row horizontal scroll + edge fade + underline indicator) */
+.tablist {
+  display: flex; flex-wrap: nowrap; gap: 4px;
+  overflow-x: auto; scrollbar-width: none;
+  border-bottom: 1px solid var(--bn-line);
+  margin-bottom: 16px;
+  scroll-snap-type: inline proximity;
+  --fade-size: 2rem;
+  scroll-padding-inline: var(--fade-size);
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+    linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+  animation: reveal-fade-start linear both, hide-fade-end linear both;
+  animation-timeline: scroll(self inline);
+  animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+}
+.tablist::-webkit-scrollbar { display: none; }
+@keyframes reveal-fade-start { to { --fade-start: var(--fade-size); } }
+@keyframes hide-fade-end { from { --fade-end: var(--fade-size); } }
+
+.tablist [role="tab"] {
+  position: relative; flex: none; scroll-snap-align: start;
+  min-height: 44px; padding: 10px 14px;
+  border: 0; background: transparent; color: var(--bn-ink-2);
+  font: 700 13.5px var(--bn-font); cursor: pointer; white-space: nowrap;
+}
+.tablist [role="tab"][aria-selected="true"] { color: var(--bn-accent); }
+.tablist [role="tab"][aria-selected="true"]::after {
+  content: ""; position: absolute; inset: auto 6px 0;
+  border-block-end: 3px solid var(--bn-accent);
+}
+
+/* Panels: no padding/border/margin on [role="tabpanel"] itself (hidden=until-found safe) */
+.panels { display: grid; }
+.panels > [role="tabpanel"] { grid-area: 1 / 1; min-width: 0; }
+.panel-inner { display: flex; flex-direction: column; gap: 14px; }
+
+/* Cards & Grids */
+.card {
+  background: var(--bn-surface); border: 1px solid var(--bn-line);
+  border-radius: var(--bn-r-lg, 14px); padding: 16px;
+  box-shadow: var(--bn-shadow-1);
+}
+.card-hd {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--bn-line);
+}
+.card-hd h2, .card-hd h3 { margin: 0; font-size: 15px; font-weight: 800; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.three-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 760px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .two-col, .three-col { grid-template-columns: 1fr; }
+}
+.kpi {
+  background: var(--bn-surface); border: 1px solid var(--bn-line);
+  border-radius: var(--bn-r-md, 12px); padding: 13px 14px;
+}
+.kpi .lbl { font-size: 12px; color: var(--bn-ink-2); font-weight: 600; }
+.kpi .val { font-size: 20px; font-weight: 800; margin-top: 4px; letter-spacing: -.02em; }
+.kpi .sub { font-size: 12px; color: var(--bn-ink-2); margin-top: 3px; }
+.up { color: #c9372c; }
+.dn { color: #1d64c2; }
+.muted { color: var(--bn-ink-2); }
+
+/* Bars */
+.stack-bar {
+  display: flex; height: 14px; border-radius: 999px; overflow: hidden;
+  background: var(--bn-track, #ecebe6); margin: 8px 0 12px;
+}
+.stack-seg { height: 100%; transition: width .25s ease; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12.5px; }
+.legend-it { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.prog { height: 10px; border-radius: 999px; background: var(--bn-track, #ecebe6); overflow: hidden; margin: 6px 0; }
+.prog > i { display: block; height: 100%; background: var(--bn-accent); border-radius: 999px; }
+
+/* Hints & Lists */
+.hint-list { display: flex; flex-direction: column; gap: 8px; }
+.hint {
+  padding: 10px 12px; border-radius: var(--bn-r-md, 10px);
+  border: 1px solid var(--bn-line); background: var(--bn-bg);
+}
+.hint.warn { background: var(--bn-warn-soft); border-color: var(--bn-warn-line, #edd38b); }
+.hint.info { background: #edf4fc; border-color: #c5daf4; }
+.hint .t { font-weight: 700; font-size: 13.5px; }
+.hint .d { font-size: 12.5px; color: var(--bn-ink-2); margin-top: 3px; }
+
+.check-row {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 0; border-top: 1px dashed var(--bn-line);
+}
+.check-row:first-child { border-top: 0; padding-top: 0; }
+.check-row.done { opacity: .65; }
+
+/* Details / Accounts */
+details.acc {
+  background: var(--bn-surface); border: 1px solid var(--bn-line);
+  border-radius: var(--bn-r-lg, 14px); padding: 12px 14px;
+}
+details.acc summary {
+  cursor: pointer; list-style: none; display: flex; flex-wrap: wrap;
+  align-items: center; justify-content: space-between; gap: 8px;
+}
+details.acc summary::-webkit-details-marker { display: none; }
+.acc-body { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--bn-line); }
+
+/* Responsive Data Table (container query stacked cards on narrow screens) */
+.table-wrapper {
+  overflow: auto; max-inline-size: 100%; max-block-size: min(520px, 75vh);
+  container-type: inline-size;
+}
+table.wtable {
+  width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px;
+}
+table.wtable thead { position: sticky; inset-block-start: 0; z-index: 2; }
+table.wtable th, table.wtable td {
+  padding: 8px 10px; border-bottom: 1px solid var(--bn-line);
+  text-align: right; white-space: nowrap;
+}
+table.wtable thead th {
+  background: var(--bn-bg); color: var(--bn-ink-2); font-size: 12px; font-weight: 700;
+}
+table.wtable tbody th {
+  position: sticky; inset-inline-start: 0; z-index: 1;
+  background: var(--bn-surface); text-align: left; font-weight: 700;
+}
+table.wtable thead th:first-child { text-align: left; }
+
+@container (width < 560px) {
+  table.wtable, table.wtable thead, table.wtable tbody, table.wtable tr, table.wtable th, table.wtable td {
+    display: block;
+  }
+  table.wtable thead { display: none; }
+  table.wtable tr {
+    margin-block-end: 10px; border: 1px solid var(--bn-line);
+    border-radius: 10px; overflow: hidden; background: var(--bn-surface);
+  }
+  table.wtable tbody th {
+    position: sticky; inset-block-start: 0; z-index: 2;
+    background: var(--bn-bg); padding: 8px 12px; border-bottom: 1px solid var(--bn-line);
+  }
+  table.wtable td {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 6px 12px; border-bottom: 1px dashed var(--bn-line); text-align: right;
+  }
+  table.wtable td:last-child { border-bottom: 0; }
+  table.wtable td::before {
+    content: attr(data-label); color: var(--bn-ink-2); font-size: 12px; font-weight: 600;
+  }
+}
+
+.sim-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+.sim-row input[type="number"] {
+  width: 150px; min-height: 38px; padding: 6px 10px;
+  border: 1px solid var(--bn-line); border-radius: 8px; font: 700 14px var(--bn-font);
+}
+.perm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 600px) { .perm-grid { grid-template-columns: 1fr; } }
+.perm-item { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--bn-line); background: var(--bn-bg); font-size: 12.5px; }
+.perm-item.active { border-color: var(--bn-accent); background: var(--bn-ok-soft); }
+footer { margin-top: 24px; font-size: 12px; color: var(--bn-ink-2); text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="mark" href="../" aria-label="Benny 메인 포털로 이동">💰</a>
+    <div class="hdr-ttl">
+      <h1>자산 · 투자 관리</h1>
+      <p class="hdr-sub" id="hdrSub">종단간 암호화(E2EE) · 영구 등록 관리자 전용</p>
+    </div>
+    <div class="hdr-badges" id="hdrBadges" hidden>
+      <span class="pill ok" id="permBadge">🔒 1단계: 나만</span>
+      <span class="pill" id="fxBadge">USD/KRW —</span>
+      <button type="button" class="btn" id="btnPreviewFamily" aria-pressed="false">2단계 미리보기</button>
+    </div>
+  </header>
+
+  <section id="gate" class="gate" aria-label="관리자 인증">
+    <h2 id="gateTitle">🔒 관리자 인증 확인 중…</h2>
+    <p id="gateDesc">메인 포털에 이미 로그인된 등록 기기라면 자동으로 열립니다.</p>
+    <form id="loginForm" hidden>
+      <label for="pwInput" style="display:block;font-size:12.5px;font-weight:700;margin-bottom:6px;">관리자 비밀번호</label>
+      <input id="pwInput" type="password" autocomplete="current-password" placeholder="관리자 비밀번호 입력" required>
+      <div style="margin-top:10px;display:flex;gap:8px;align-items:center;">
+        <button type="submit" class="btn primary" id="loginBtn">들어가기</button>
+      </div>
+      <p class="msg" id="loginMsg" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <main id="app" hidden>
+    <div id="familyBanner" class="hint info" style="margin-bottom:12px;" hidden>
+      <div class="t">👨‍👩‍👧 2단계(부부 공유) 미리보기 모드</div>
+      <div class="d">향후 2단계 권한을 켤 때 와이프에게 보이는 화면입니다. 개별 계좌 상세·종목 손익·투자 비서 탭은 숨겨지고 가계 총괄·주택 자금·연금 요약만 표시됩니다.</div>
+    </div>
+
+    <div class="tablist" id="tablist" role="tablist" aria-label="자산 관리 탭">
+      <button type="button" role="tab" id="tab-overview" data-tab="overview" aria-selected="true" tabindex="0">총괄</button>
+      <button type="button" role="tab" id="tab-pension" data-tab="pension" aria-selected="false" tabindex="-1">연금 · 버핏v3</button>
+      <button type="button" role="tab" id="tab-house" data-tab="house" aria-selected="false" tabindex="-1">주택 · 현금</button>
+      <button type="button" role="tab" id="tab-accounts" data-tab="accounts" aria-selected="false" tabindex="-1" data-owner-only="1">계좌 · 종목</button>
+      <button type="button" role="tab" id="tab-signals" data-tab="signals" aria-selected="false" tabindex="-1" data-owner-only="1">투자 비서 · 권한</button>
+    </div>
+
+    <div class="panels" id="panels">
+      <section role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+        <div class="panel-inner" id="body-overview"></div>
+      </section>
+      <section role="tabpanel" id="panel-pension" aria-labelledby="tab-pension" hidden="until-found">
+        <div class="panel-inner" id="body-pension"></div>
+      </section>
+      <section role="tabpanel" id="panel-house" aria-labelledby="tab-house" hidden="until-found">
+        <div class="panel-inner" id="body-house"></div>
+      </section>
+      <section role="tabpanel" id="panel-accounts" aria-labelledby="tab-accounts" hidden="until-found" data-owner-only="1">
+        <div class="panel-inner" id="body-accounts"></div>
+      </section>
+      <section role="tabpanel" id="panel-signals" aria-labelledby="tab-signals" hidden="until-found" data-owner-only="1">
+        <div class="panel-inner" id="body-signals"></div>
+      </section>
+    </div>
+
+    <footer>
+      집 PC가 꺼져 있어도 암호화된 최신 스냅샷으로 24시간 조회됩니다 · RSA-OAEP-256 + AES-256-GCM
+    </footer>
+  </main>
+</div>
+
+<script>
+(function () {
+  const FB = {
+    apiKey: "AIzaSyCSueePQfiHaRxUSZxoropiFjiq9arAaTs",
+    authDomain: "benny-meeting.firebaseapp.com",
+    projectId: "benny-meeting",
+    storageBucket: "benny-meeting.firebasestorage.app",
+    messagingSenderId: "925758544707",
+    appId: "1:925758544707:web:a0c55e596ae0b15e7fadf6"
+  };
+  const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+  const OAEP = { name: "RSA-OAEP", hash: "SHA-256" };
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const krw = n => Math.round(Number(n || 0)).toLocaleString("ko-KR") + "원";
+  const man = n => (Number(n || 0) / 10000).toLocaleString("ko-KR", { maximumFractionDigits: 0 }) + "만 원";
+  const signKrw = n => (n > 0 ? "+" : "") + krw(n);
+  const signPct = n => (n > 0 ? "+" : "") + Number(n || 0).toFixed(2) + "%";
+  const pnlCls = n => n > 0 ? "up" : (n < 0 ? "dn" : "muted");
+
+  let fb = null, SNAP = null, previewFamily = false, simDcMan = 0;
+
+  function loadScript(src) {
+    return new Promise((ok, bad) => {
+      const s = document.createElement("script");
+      s.src = src; s.onload = ok; s.onerror = () => bad(new Error("스크립트 로드 실패: " + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ensureFirebase() {
+    if (fb) return fb;
+    await loadScript(SDK + "firebase-app-compat.js");
+    await Promise.all([
+      loadScript(SDK + "firebase-auth-compat.js"),
+      loadScript(SDK + "firebase-functions-compat.js"),
+      loadScript(SDK + "firebase-firestore-compat.js"),
+      loadScript("../admin-login.js?v=20261125a")
+    ]);
+    fb = firebase.apps.length ? firebase.app() : firebase.initializeApp(FB);
+    return fb;
+  }
+
+  async function checkFullAdmin() {
+    const app = await ensureFirebase();
+    const u = await new Promise(ok => {
+      const t = setTimeout(() => ok(null), 6000);
+      const off = app.auth().onAuthStateChanged(x => { clearTimeout(t); off(); ok(x); }, () => { clearTimeout(t); ok(null); });
+    });
+    if (!u) return false;
+    try {
+      const res = await u.getIdTokenResult();
+      return !!(res && res.claims && res.claims.admin === 1 && !res.claims.ao);
+    } catch { return false; }
+  }
+
+  const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function loadAndDecrypt() {
+    const db = (await ensureFirebase()).firestore();
+    const keySnap = await db.doc("radar/key").get();
+    if (!keySnap.exists) throw new Error("암호화 개인키(radar/key)를 찾을 수 없습니다. 영구 등록 기기인지 확인해 주세요.");
+    const priv = await crypto.subtle.importKey("jwk", JSON.parse(keySnap.data().jwk), OAEP, false, ["decrypt"]);
+    const resp = await fetch("data/owner.enc.json?t=" + Date.now(), { cache: "no-store" });
+    if (!resp.ok) throw new Error("암호화 데이터 파일이 아직 없습니다 (" + resp.status + ")");
+    const box = await resp.json();
+    const rawKey = await crypto.subtle.decrypt(OAEP, priv, ub64(box.k));
+    const aes = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["decrypt"]);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub64(box.iv) }, aes, ub64(box.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  // Tab controller
+  const tabs = () => Array.from(document.querySelectorAll('#tablist [role="tab"]'));
+  function selectTab(name, focusIt) {
+    const allTabs = tabs();
+    allTabs.forEach(t => {
+      const on = t.dataset.tab === name;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      const p = $("panel-" + t.dataset.tab);
+      if (p) {
+        if (on) { p.removeAttribute("hidden"); }
+        else { p.setAttribute("hidden", "until-found"); }
+      }
+      if (on) {
+        t.scrollIntoView({ block: "nearest", inline: "nearest" });
+        if (focusIt) t.focus();
+      }
+    });
+  }
+
+  $("tablist").addEventListener("click", e => {
+    const b = e.target.closest('[role="tab"]');
+    if (b && !b.hidden) selectTab(b.dataset.tab, false);
+  });
+  $("tablist").addEventListener("keydown", e => {
+    const vis = tabs().filter(t => !t.hidden);
+    const idx = vis.indexOf(document.activeElement);
+    if (idx < 0) return;
+    let next = idx;
+    if (e.key === "ArrowRight") next = (idx + 1) % vis.length;
+    else if (e.key === "ArrowLeft") next = (idx - 1 + vis.length) % vis.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = vis.length - 1;
+    else return;
+    e.preventDefault();
+    selectTab(vis[next].dataset.tab, true);
+  });
+  document.querySelectorAll('#panels [role="tabpanel"]').forEach(p => {
+    p.addEventListener("beforematch", () => {
+      const nm = p.id.replace("panel-", "");
+      selectTab(nm, false);
+    });
+  });
+
+  function renderAll() {
+    if (!SNAP) return;
+    const s = SNAP.summary, al = SNAP.allocation, bk = SNAP.buckets, pn = SNAP.pension;
+
+    $("hdrSub").textContent = "기준: " + SNAP.updated + (SNAP.liveSyncOk ? " · 토스 MCP 실시간 반영" : " · 기준 스냅샷");
+    $("fxBadge").textContent = "USD/KRW " + Number(SNAP.usdkrw).toLocaleString("ko-KR");
+    $("hdrBadges").hidden = false;
+    $("familyBanner").hidden = !previewFamily;
+    $("permBadge").textContent = previewFamily ? "👁️ 2단계 미리보기(부부)" : "🔒 1단계: 나만";
+    $("permBadge").className = "pill " + (previewFamily ? "info" : "ok");
+
+    document.querySelectorAll('[data-owner-only="1"]').forEach(el => {
+      el.hidden = previewFamily;
+    });
+    const activeTab = document.querySelector('#tablist [aria-selected="true"]');
+    if (activeTab && activeTab.hidden) selectTab("overview", false);
+
+    // 1. 총괄 탭
+    const totalFin = Math.max(s.totalFinancialKrw, 1);
+    const bHousePct = (bk.house / totalFin * 100).toFixed(1);
+    const bPenPct = (bk.pension / totalFin * 100).toFixed(1);
+    const bGenPct = (bk.general / totalFin * 100).toFixed(1);
+
+    $("body-overview").innerHTML = `
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="lbl">총 금융자산</div>
+          <div class="val num">${esc(krw(s.totalFinancialKrw))}</div>
+          <div class="sub">투자 ${esc(man(s.totalInvestKrw))} + 예금 ${esc(man(s.totalBankKrw))}</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">총 투자자산</div>
+          <div class="val num">${esc(krw(s.totalInvestKrw))}</div>
+          <div class="sub num ${pnlCls(s.totalInvestPnlKrw)}">${esc(signKrw(s.totalInvestPnlKrw))} (${esc(signPct(s.totalInvestPnlPct))})</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">은행 예금 (유동)</div>
+          <div class="val num">${esc(krw(s.totalBankKrw))}</div>
+          <div class="sub">새마을금고 · 우리 · 토스뱅크</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">주택담보대출 / 순금융</div>
+          <div class="val num">${esc(man(s.totalDebtKrw))}</div>
+          <div class="sub num">순금융 ${esc(man(s.netFinancialKrw))}</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>🎯 목적별 3대 자금 버킷</h2>
+          <span class="pill">단기 주택 vs 초장기 연금 분리</span>
+        </div>
+        <div class="stack-bar" aria-label="목적별 버킷 비중">
+          <div class="stack-seg" style="width:${bHousePct}%;background:#2b6cb0" title="주택·유동 ${bHousePct}%"></div>
+          <div class="stack-seg" style="width:${bPenPct}%;background:#287047" title="초장기 연금 ${bPenPct}%"></div>
+          <div class="stack-seg" style="width:${bGenPct}%;background:#d69e2e" title="일반 투자 ${bGenPct}%"></div>
+        </div>
+        <div class="three-col">
+          <div class="kpi"><div class="lbl">🏠 주택 · 유동 (${bHousePct}%)</div><div class="val num" style="font-size:17px">${esc(krw(bk.house))}</div><div class="sub">예금 + DC 전환금(입금 예정)</div></div>
+          <div class="kpi"><div class="lbl">🌱 초장기 연금 (${bPenPct}%)</div><div class="val num" style="font-size:17px">${esc(krw(bk.pension))}</div><div class="sub">삼성 IRP · 연금저축 · 메리츠</div></div>
+          <div class="kpi"><div class="lbl">⚡ 일반 투자 (${bGenPct}%)</div><div class="val num" style="font-size:17px">${esc(krw(bk.general))}</div><div class="sub">미래에셋 · 자사주 · 토스증권</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>🧭 실질 자산배분 (혼합형 ETF 내부 분해 기준)</h2>
+          <span class="pill ${al.pct.krStock >= al.krStockWarnPct ? "warn" : "ok"}">한국주식 ${al.pct.krStock}% ${al.pct.krStock >= al.krStockWarnPct ? "⚠ 편중" : "정상"}</span>
+        </div>
+        <div class="stack-bar" aria-label="실질 자산배분">
+          <div class="stack-seg" style="width:${al.pct.krStock}%;background:#c53030"></div>
+          <div class="stack-seg" style="width:${al.pct.usStock}%;background:#2b6cb0"></div>
+          <div class="stack-seg" style="width:${al.pct.gold}%;background:#d69e2e"></div>
+          <div class="stack-seg" style="width:${al.pct.bondCash}%;background:#2f855a"></div>
+        </div>
+        <div class="legend num">
+          <span class="legend-it"><i class="dot" style="background:#c53030"></i>한국주식 <b>${al.pct.krStock}%</b> (${esc(man(al.krw.krStock))})</span>
+          <span class="legend-it"><i class="dot" style="background:#2b6cb0"></i>미국주식 <b>${al.pct.usStock}%</b> (${esc(man(al.krw.usStock))})</span>
+          <span class="legend-it"><i class="dot" style="background:#d69e2e"></i>금 현물 <b>${al.pct.gold}%</b> (${esc(man(al.krw.gold))})</span>
+          <span class="legend-it"><i class="dot" style="background:#2f855a"></i>채권·현금 <b>${al.pct.bondCash}%</b> (${esc(man(al.krw.bondCash))})</span>
+        </div>
+      </div>
+
+      ${previewFamily ? "" : `
+      <div class="card">
+        <div class="card-hd"><h2>💡 자동 관리 진단</h2><span class="pill">${SNAP.hints.length}건</span></div>
+        <div class="hint-list">
+          ${SNAP.hints.map(h => `<div class="hint ${esc(h.level)}"><div class="t">${esc(h.title)}</div><div class="d">${esc(h.detail)}</div></div>`).join("")}
+        </div>
+      </div>`}
+    `;
+
+    // 2. 연금·버핏v3 탭
+    const taxPct = Math.min(100, Math.round(pn.contributed2026Krw / Math.max(pn.taxLimitKrw, 1) * 100));
+    const taxRem = Math.max(0, pn.taxLimitKrw - pn.contributed2026Krw);
+    const maxRefund = Math.round(taxRem * pn.taxRate);
+    const bItems = [
+      { key: "sp500", label: "TIGER 미국S&P500 (위험자산 코어)", target: pn.buffettTargetPct.sp500, actual: pn.buffettActualPct.sp500 || 0, val: pn.buffettActualKrw.sp500 || 0 },
+      { key: "sp500Bond50", label: "ACE S&P500·미국채혼합50 (안전자산 ①)", target: pn.buffettTargetPct.sp500Bond50, actual: pn.buffettActualPct.sp500Bond50 || 0, val: pn.buffettActualKrw.sp500Bond50 || 0 },
+      { key: "moneyMarket", label: "KODEX 머니마켓액티브 (안전자산 ② · 버핏 총알)", target: pn.buffettTargetPct.moneyMarket, actual: pn.buffettActualPct.moneyMarket || 0, val: pn.buffettActualKrw.moneyMarket || 0 }
+    ];
+    const pensionAccs = SNAP.accounts.filter(a => a.bucket === "pension" || a.id === "samsung_dc");
+
+    $("body-pension").innerHTML = `
+      <div class="card">
+        <div class="card-hd">
+          <h2>🧾 2026 연말정산 세액공제 한도 (마감 12/30 권장)</h2>
+          <span class="pill warn">잔여 ${esc(man(taxRem))}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;" class="num">
+          <span>현재 납입: <b>${esc(krw(pn.contributed2026Krw))}</b></span>
+          <span>법정 한도: <b>${esc(krw(pn.taxLimitKrw))}</b></span>
+        </div>
+        <div class="prog"><i style="width:${taxPct}%"></i></div>
+        <p class="muted" style="margin:6px 0 0;font-size:12.5px;">잔여 한도 전액 납입 시 최대 <b>${esc(krw(maxRefund))}</b> 환급(13.2% 기준). 내년 봄 주택구입 자금은 빼고 <b>장기 여유자금 범위 내</b>에서만 납입하세요.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>🛡️ 삼성 다이렉트 IRP — 버핏 v3 리밸런싱 보드</h2>
+          <span class="pill ${pn.rebalanceAlert ? "warn" : "ok"}">${pn.rebalanceAlert ? "⚠ 리밸런싱 검토 (±5%p 이탈)" : "✅ 목표 비중 정상"}</span>
+        </div>
+        <p class="muted" style="margin:0 0 10px;font-size:12.5px;">실질 목표 비중: <b>미국 S&P500 76% + 미국국채 8% + 현금 총알 16%</b> (계좌 평가액 ${esc(krw(pn.irpTotalKrw))})</p>
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="버핏 v3 목표 대비 실제 비중">
+          <table class="wtable">
+            <thead>
+              <tr><th>구성 항목</th><th>평가금액</th><th>목표</th><th>실제</th><th>괴리</th></tr>
+            </thead>
+            <tbody>
+              ${bItems.map(it => {
+                const diff = (it.actual - it.target).toFixed(1);
+                return `<tr>
+                  <th>${esc(it.label)}</th>
+                  <td class="num" data-label="평가금액">${esc(krw(it.val))}</td>
+                  <td class="num" data-label="목표">${it.target}%</td>
+                  <td class="num" data-label="실제"><b>${it.actual}%</b></td>
+                  <td class="num ${Math.abs(Number(diff)) >= pn.rebalanceThresholdPct ? "up" : "muted"}" data-label="괴리">${Number(diff) > 0 ? "+" : ""}${diff}%p</td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><h2>🏦 연금 계좌 현황</h2></div>
+        <div class="two-col">
+          ${pensionAccs.map(a => `
+            <div class="kpi">
+              <div class="lbl">${esc(a.broker)} · ${esc(a.name)}</div>
+              <div class="val num" style="font-size:17px">${esc(krw(a.totalValueKrw))}</div>
+              <div class="sub">${a.tags.map(t => `<span class="pill" style="margin:2px 4px 0 0">${esc(t)}</span>`).join("")}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+
+    // 3. 주택·현금 탭
+    const readyCash = s.totalBankKrw + simDcMan * 10000;
+    $("body-house").innerHTML = `
+      <div class="card">
+        <div class="card-hd">
+          <h2>🏠 2027년 봄 주택구입 자금 계획</h2>
+          <span class="pill info">목표 ${esc(SNAP.housePlan.targetDate || "2027-04")}</span>
+        </div>
+        <p class="muted" style="margin:0 0 10px;font-size:13px;">${esc(SNAP.housePlan.note || "")}</p>
+        <div class="three-col">
+          <div class="kpi"><div class="lbl">확보 유동 예금</div><div class="val num" style="font-size:17px">${esc(krw(s.totalBankKrw))}</div><div class="sub">은행 3곳 합계</div></div>
+          <div class="kpi"><div class="lbl">DC 중도인출 예정 (시뮬레이션)</div><div class="val num" style="font-size:17px" id="simDcVal">${esc(man(simDcMan * 10000))}</div><div class="sub">원금 보전 대상</div></div>
+          <div class="kpi"><div class="lbl">합산 가용 현금</div><div class="val num" style="font-size:17px;color:var(--bn-accent)" id="simTotalVal">${esc(krw(readyCash))}</div><div class="sub">기존 주담대 ${esc(man(s.totalDebtKrw))}</div></div>
+        </div>
+        <div class="sim-row">
+          <label for="simDcInput" style="font-size:12.5px;font-weight:700;">DC 전환금 예상액 (만 원):</label>
+          <input id="simDcInput" type="number" min="0" step="100" value="${simDcMan}" placeholder="예: 5000">
+          <span class="muted" style="font-size:12px;">입력하면 합산 가용 현금이 바로 계산됩니다 (저장 안 됨).</span>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-hd"><h3>🏦 은행 예금 (유동 현금)</h3><span class="pill ok">${esc(krw(s.totalBankKrw))}</span></div>
+          ${SNAP.banks.map(b => `<div class="check-row"><div style="flex:1"><b>${esc(b.bank)}</b> <span class="muted">${esc(b.name)}</span></div><div class="num"><b>${esc(krw(b.balanceKrw))}</b></div></div>`).join("")}
+        </div>
+        <div class="card">
+          <div class="card-hd"><h3>📉 부채 (대출)</h3><span class="pill bad">${esc(krw(s.totalDebtKrw))}</span></div>
+          ${SNAP.debts.map(d => `<div class="check-row"><div style="flex:1"><b>${esc(d.bank)}</b> <span class="muted">${esc(d.name)}</span></div><div class="num"><b>${esc(krw(d.balanceKrw))}</b></div></div>`).join("")}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><h2>📅 핵심 일정 · 체크리스트</h2></div>
+        ${SNAP.deadlines.map(d => `
+          <div class="check-row ${d.done ? "done" : ""}">
+            <span class="pill ${d.done ? "ok" : "warn"}">${d.done ? "✅ 완료" : esc(d.date)}</span>
+            <div style="flex:1;min-width:0">
+              <div style="font-weight:700;font-size:13.5px;">${esc(d.title)}</div>
+              <div class="muted" style="font-size:12px;margin-top:2px;">${esc(d.note)}</div>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    const simIn = $("simDcInput");
+    if (simIn) {
+      simIn.oninput = () => {
+        simDcMan = Math.max(0, Number(simIn.value) || 0);
+        $("simDcVal").textContent = man(simDcMan * 10000);
+        $("simTotalVal").textContent = krw(s.totalBankKrw + simDcMan * 10000);
+      };
+    }
+
+    // 4. 계좌·종목 탭 (1단계 Owner 전용)
+    $("body-accounts").innerHTML = SNAP.accounts.map(a => `
+      <details class="acc" ${a.totalValueKrw > 0 ? "open" : ""}>
+        <summary>
+          <div>
+            <b>${esc(a.broker)} · ${esc(a.name)}</b>
+            <span class="muted" style="font-size:12px;margin-left:6px;">${esc(a.maskedNo)}</span>
+          </div>
+          <div class="num" style="display:flex;align-items:center;gap:8px;">
+            <b>${esc(krw(a.totalValueKrw))}</b>
+            ${a.stockValueKrw > 0 ? `<span class="pill ${a.pnlKrw >= 0 ? "ok" : "bad"}">${esc(signPct(a.pnlPct))}</span>` : ""}
+          </div>
+        </summary>
+        <div class="acc-body">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;">
+            ${a.tags.map(t => `<span class="pill">${esc(t)}</span>`).join("")}
+            <span class="pill info num">예수금 ${esc(krw(a.cashKrw))}</span>
+          </div>
+          ${a.holdings.length ? `
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="${esc(a.broker)} ${esc(a.name)} 보유 종목">
+            <table class="wtable">
+              <thead>
+                <tr><th>종목명</th><th>수량</th><th>현재가</th><th>평가금액</th><th>손익 (수익률)</th><th>출처</th></tr>
+              </thead>
+              <tbody>
+                ${a.holdings.map(h => `
+                  <tr>
+                    <th>${esc(h.name)} <span class="muted" style="font-weight:400;font-size:11.5px;">${esc(h.symbol)}</span></th>
+                    <td class="num" data-label="수량">${h.market === "MANUAL" ? "-" : esc(h.qty) + "주"}</td>
+                    <td class="num" data-label="현재가">${h.market === "MANUAL" ? "-" : (h.currency === "USD" ? "$" + Number(h.lastPrice).toFixed(2) : krw(h.lastPrice))}</td>
+                    <td class="num" data-label="평가금액"><b>${esc(krw(h.valueKrw))}</b></td>
+                    <td class="num ${pnlCls(h.pnlKrw)}" data-label="손익">${esc(signKrw(h.pnlKrw))} (${esc(signPct(h.pnlPct))})</td>
+                    <td data-label="출처"><span class="pill ${h.priceSource === "toss_live" ? "ok" : ""}">${h.priceSource === "toss_live" ? "토스 실시간" : "기준 스캔"}</span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>` : `<p class="muted" style="margin:0;font-size:12.5px;">보유 종목 없음</p>`}
+        </div>
+      </details>
+    `).join("");
+
+    // 5. 투자 비서 · 권한 탭 (1단계 Owner 전용)
+    const sig = SNAP.investSignal || {};
+    const lv = SNAP.accessControl.levels || {};
+    $("body-signals").innerHTML = `
+      <div class="card">
+        <div class="card-hd">
+          <h2>🧭 투자 비서 v3 · 버핏 행동 지침</h2>
+          <span class="pill warn">${esc(sig.regimeLabel || "점검 중")}</span>
+        </div>
+        <p style="margin:0 0 8px;font-weight:700;font-size:14px;">${esc(sig.action || "")}</p>
+        <p class="muted" style="margin:0 0 10px;font-size:12px;">최신 리포트: ${esc(sig.reportFile || "없음")} (${esc(sig.reportDate || "-")})</p>
+        ${(sig.highlights || []).length ? `<ul style="margin:0;padding-left:18px;font-size:13px;">${sig.highlights.map(x => `<li style="margin:4px 0">${esc(x)}</li>`).join("")}</ul>` : ""}
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>📡 실시간 시세 보드 (토스증권 MCP · 읽기 전용)</h2>
+          <span class="pill ok">USD/KRW ${esc(SNAP.usdkrw)}원</span>
+        </div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="실시간 관심종목 시세">
+          <table class="wtable">
+            <thead><tr><th>종목</th><th>심볼</th><th>현재가</th><th>기준 시각</th></tr></thead>
+            <tbody>
+              ${(SNAP.marketWatch || []).map(w => `
+                <tr>
+                  <th>${esc(w.name)}</th>
+                  <td class="num muted" data-label="심볼">${esc(w.symbol)}</td>
+                  <td class="num" data-label="현재가"><b>${w.currency === "USD" ? "$" + Number(w.price).toFixed(2) : krw(w.price)}</b></td>
+                  <td class="num muted" data-label="기준 시각">${esc((w.timestamp || "").slice(5, 16).replace("T", " "))}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>🔐 접근 권한 구조 (4단계 설계 · 현재 1단계 활성)</h2>
+          <span class="pill ok">E2EE 활성화</span>
+        </div>
+        <div class="perm-grid">
+          <div class="perm-item active"><b>1단계 (현재 활성)</b><br>${esc(lv.level1 || "owner — 나만")}</div>
+          <div class="perm-item"><b>2단계 (준비됨 · 비활성)</b><br>${esc(lv.level2 || "family_admin — 부부 5대")}</div>
+          <div class="perm-item"><b>3단계 (포털 공용)</b><br>${esc(lv.level3 || "approved — 승인된 지인")}</div>
+          <div class="perm-item"><b>4단계 (포털 공용)</b><br>${esc(lv.level4 || "public — 전체 공개")}</div>
+        </div>
+        <p class="muted" style="margin:10px 0 0;font-size:12px;">데이터는 GitHub에 RSA-OAEP-256 + AES-256-GCM으로 암호화 저장되며, 영구 등록 관리자 기기(isFullAdmin)만 Firestore 개인키로 복호화합니다.</p>
+      </div>
+    `;
+  }
+
+  $("btnPreviewFamily").onclick = () => {
+    previewFamily = !previewFamily;
+    $("btnPreviewFamily").setAttribute("aria-pressed", String(previewFamily));
+    $("btnPreviewFamily").textContent = previewFamily ? "1단계(나만)로 돌아가기" : "2단계 미리보기";
+    renderAll();
+  };
+
+  async function unlock() {
+    $("gateTitle").textContent = "🔓 암호화 자산 데이터 복호화 중…";
+    $("gateDesc").textContent = "영구 등록 기기 개인키로 로컬 브라우저에서 복호화하고 있습니다.";
+    $("loginForm").hidden = true;
+    try {
+      SNAP = await loadAndDecrypt();
+      $("gate").hidden = true;
+      $("app").hidden = false;
+      renderAll();
+    } catch (err) {
+      $("gateTitle").textContent = "⚠️ 데이터를 열지 못했어요";
+      $("gateDesc").textContent = (err && err.message) || String(err);
+      $("loginForm").hidden = false;
+    }
+  }
+
+  $("loginForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const pw = $("pwInput").value;
+    if (!pw) return;
+    $("loginBtn").disabled = true;
+    $("loginMsg").textContent = "관리자 확인 중…";
+    try {
+      const app = await ensureFirebase();
+      const tok = await window.bennyAdminLogin(app, pw);
+      await app.auth().signInWithCustomToken(tok);
+      if (window.bennyAdminEnroll) window.bennyAdminEnroll(app);
+      $("pwInput").value = "";
+      await unlock();
+    } catch (err) {
+      $("loginMsg").textContent = (err && err.message) || "로그인에 실패했습니다.";
+    } finally {
+      $("loginBtn").disabled = false;
+    }
+  });
+
+  async function boot() {
+    try {
+      if (await checkFullAdmin()) {
+        await unlock();
+      } else {
+        $("gateTitle").textContent = "🔒 관리자 로그인 필요";
+        $("gateDesc").textContent = "베니 포털의 영구 등록 관리자 기기(1단계: 나만)에서만 복호화할 수 있습니다.";
+        $("loginForm").hidden = false;
+        $("pwInput").focus();
+      }
+    } catch (err) {
+      $("gateTitle").textContent = "🔒 관리자 로그인";
+      $("gateDesc").textContent = (err && err.message) || "관리자 비밀번호로 로그인해 주세요.";
+      $("loginForm").hidden = false;
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
