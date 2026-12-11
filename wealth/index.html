@@ -72,6 +72,7 @@ header {
   font: 600 12.5px var(--bn-font); cursor: pointer; text-decoration: none;
 }
 .btn:hover { border-color: var(--bn-accent); }
+.btn:disabled { opacity: .5; cursor: default; border-color: var(--bn-line); }
 .btn.primary { background: var(--bn-accent); border-color: var(--bn-accent); color: var(--bn-on-accent); }
 .btn.primary:hover { background: var(--bn-accent-strong); }
 .btn:focus-visible, [role="tab"]:focus-visible, .table-wrapper:focus-visible, input:focus-visible {
@@ -270,6 +271,7 @@ footer { margin-top: 24px; font-size: 12px; color: var(--bn-ink-2); text-align: 
     <div class="hdr-badges" id="hdrBadges" hidden>
       <span class="pill ok" id="permBadge">🔒 1단계: 나만</span>
       <span class="pill" id="fxBadge">USD/KRW —</span>
+      <button type="button" class="btn primary" id="btnSyncNow" data-owner-only="1" title="집 PC에서 토스 시세 동기화 및 배포 실행">🔄 지금 동기화</button>
       <button type="button" class="btn" id="btnPreviewFamily" aria-pressed="false">2단계 미리보기</button>
     </div>
   </header>
@@ -288,6 +290,7 @@ footer { margin-top: 24px; font-size: 12px; color: var(--bn-ink-2); text-align: 
   </section>
 
   <main id="app" hidden>
+    <div id="syncNote" class="hint info" role="status" aria-live="polite" style="margin-bottom:12px;" hidden></div>
     <div id="familyBanner" class="hint info" style="margin-bottom:12px;" hidden>
       <div class="t">👨‍👩‍👧 2단계(부부 공유) 미리보기 모드</div>
       <div class="d">향후 2단계 권한을 켤 때 와이프에게 보이는 화면입니다. 개별 계좌 상세·종목 손익·투자 비서 탭은 숨겨지고 가계 총괄·주택 자금·연금 요약만 표시됩니다.</div>
@@ -345,7 +348,7 @@ footer { margin-top: 24px; font-size: 12px; color: var(--bn-ink-2); text-align: 
   const signPct = n => (n > 0 ? "+" : "") + Number(n || 0).toFixed(2) + "%";
   const pnlCls = n => n > 0 ? "up" : (n < 0 ? "dn" : "muted");
 
-  let fb = null, SNAP = null, previewFamily = false, simDcMan = 0;
+  let fb = null, SNAP = null, PRIV_KEY = null, previewFamily = false, simDcMan = 0, syncBusy = false;
 
   function loadScript(src) {
     return new Promise((ok, bad) => {
@@ -383,14 +386,16 @@ footer { margin-top: 24px; font-size: 12px; color: var(--bn-ink-2); text-align: 
 
   const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   async function loadAndDecrypt() {
-    const db = (await ensureFirebase()).firestore();
-    const keySnap = await db.doc("radar/key").get();
-    if (!keySnap.exists) throw new Error("암호화 개인키(radar/key)를 찾을 수 없습니다. 영구 등록 기기인지 확인해 주세요.");
-    const priv = await crypto.subtle.importKey("jwk", JSON.parse(keySnap.data().jwk), OAEP, false, ["decrypt"]);
+    if (!PRIV_KEY) {
+      const db = (await ensureFirebase()).firestore();
+      const keySnap = await db.doc("radar/key").get();
+      if (!keySnap.exists) throw new Error("암호화 개인키(radar/key)를 찾을 수 없습니다. 영구 등록 기기인지 확인해 주세요.");
+      PRIV_KEY = await crypto.subtle.importKey("jwk", JSON.parse(keySnap.data().jwk), OAEP, false, ["decrypt"]);
+    }
     const resp = await fetch("data/owner.enc.json?t=" + Date.now(), { cache: "no-store" });
     if (!resp.ok) throw new Error("암호화 데이터 파일이 아직 없습니다 (" + resp.status + ")");
     const box = await resp.json();
-    const rawKey = await crypto.subtle.decrypt(OAEP, priv, ub64(box.k));
+    const rawKey = await crypto.subtle.decrypt(OAEP, PRIV_KEY, ub64(box.k));
     const aes = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["decrypt"]);
     const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub64(box.iv) }, aes, ub64(box.ct));
     return JSON.parse(new TextDecoder().decode(pt));
@@ -752,6 +757,84 @@ footer { margin-top: 24px; font-size: 12px; color: var(--bn-ink-2); text-align: 
     $("btnPreviewFamily").textContent = previewFamily ? "1단계(나만)로 돌아가기" : "2단계 미리보기";
     renderAll();
   };
+
+  function showSyncNote(level, title, detail) {
+    const el = $("syncNote");
+    el.className = "hint " + (level || "info");
+    el.innerHTML = `<div class="t">${esc(title)}</div>` + (detail ? `<div class="d">${esc(detail)}</div>` : "");
+    el.hidden = false;
+  }
+
+  async function syncNow() {
+    if (syncBusy) return;
+    syncBusy = true;
+    const btn = $("btnSyncNow");
+    btn.disabled = true;
+    btn.textContent = "⏳ 동기화 중…";
+    const prevUpdated = SNAP ? SNAP.updated : "";
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    showSyncNote("info", "📡 집 PC에 시세 동기화 요청을 보냈어요", "집 PC가 켜져 있으면 5초 안에 실행을 시작합니다.");
+    try {
+      const db = (await ensureFirebase()).firestore();
+      const ref = await db.collection("pcJobs").add({ cmd: "wealth_sync" });
+      const t0 = Date.now();
+      let doneDoc = null;
+      while (Date.now() - t0 < 165000) {
+        await sleep(2500);
+        const snapDoc = await ref.get();
+        const d = snapDoc.data() || {};
+        if (d.status === "running") {
+          showSyncNote("info", "⏳ 집 PC에서 토스 시세 동기화 · E2EE 배포 실행 중…", "보통 15~30초 정도 걸립니다.");
+        } else if (d.status === "done" || d.status === "fail" || d.status === "expired" || d.status === "rejected") {
+          doneDoc = d;
+          break;
+        } else if (Date.now() - t0 > 20000) {
+          showSyncNote("warn", "💤 집 PC가 응답하지 않아요 (꺼짐·절전 가능)", "기존 스냅샷은 그대로 조회할 수 있어요. PC가 켜져 있다면 잠시만 더 기다려 주세요.");
+        }
+      }
+      if (!doneDoc) {
+        showSyncNote("warn", "⌛ 집 PC 응답 시간 초과", "집 PC가 꺼져 있거나 절전 중인 것 같아요. 마지막 저장 스냅샷을 유지합니다.");
+        return;
+      }
+      if (doneDoc.status !== "done") {
+        const msgMap = { expired: "집 PC가 꺼져 있어 요청이 만료됐어요.", rejected: "요청이 거절됐어요.", fail: "동기화 실행 중 오류가 났어요." };
+        showSyncNote("bad", "⚠️ " + (msgMap[doneDoc.status] || "동기화 실패"), String(doneDoc.out || "").slice(0, 260));
+        return;
+      }
+      const outTxt = String(doneDoc.out || "");
+      if (outTxt.includes("변경된 암호화 스냅샷 없음")) {
+        SNAP = await loadAndDecrypt();
+        renderAll();
+        showSyncNote("ok", "✅ 집 PC 확인 완료 — 이미 최신 스냅샷입니다", "기준 시각: " + (SNAP.updated || prevUpdated));
+        return;
+      }
+      showSyncNote("info", "✅ 집 PC 배포 완료! 웹 반영 확인 중…", "GitHub Pages 반영까지 20~40초 정도 걸릴 수 있어요.");
+      let refreshed = false;
+      for (let i = 0; i < 12; i++) {
+        await sleep(5000);
+        try {
+          const next = await loadAndDecrypt();
+          if (next && next.updated && next.updated !== prevUpdated) {
+            SNAP = next;
+            renderAll();
+            showSyncNote("ok", "✅ 최신 시세 동기화 완료!", "새 기준 시각: " + SNAP.updated + " · USD/KRW " + Number(SNAP.usdkrw).toLocaleString("ko-KR"));
+            refreshed = true;
+            break;
+          }
+        } catch {}
+      }
+      if (!refreshed) {
+        showSyncNote("ok", "✅ 집 PC 푸시는 끝났어요", "GitHub Pages 캐시가 갱신되는 대로 1분 안에 새 숫자가 반영됩니다. 잠시 후 새로고침해 주세요.");
+      }
+    } catch (err) {
+      showSyncNote("bad", "⚠️ 동기화 요청 실패", (err && err.message) || String(err));
+    } finally {
+      syncBusy = false;
+      btn.disabled = false;
+      btn.textContent = "🔄 지금 동기화";
+    }
+  }
+  $("btnSyncNow").onclick = syncNow;
 
   async function unlock() {
     $("gateTitle").textContent = "🔓 암호화 자산 데이터 복호화 중…";

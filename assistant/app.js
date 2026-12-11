@@ -527,7 +527,7 @@
 
     // 11-25 베니 님 "승인 처리가 안 되는데?": 목록이 늘 비어 있었고(PC 가 다른 이름표를 찾음) 단추 값도 승인 모듈과 달랐다.
     // 단추는 관제판 ✅ 승인 탭과 같게 — 기기: 하루 · 1주 · 1달 · 계속 · 거절, 노래 만들기: 지금 · 오늘 밤 · 거절.
-    const SVC_NAME = { music: "Music Lab", musicgen: "Music Lab · 노래 만들기", game: "아케이드" };
+    const SVC_NAME = { portal: "포털 관리자", music: "Music Lab", musicgen: "Music Lab · 노래 만들기", game: "아케이드" };
     const PERIODS = [["day", "하루"], ["week", "1주"], ["month", "1달"], ["always", "계속"]];
     const apprBtns = (ap, i) => {
       const b = (act, label, primary) =>
@@ -535,6 +535,9 @@
       const deny = `<button type="button" class="btn danger sm" data-appr-i="${i}" data-appr-act="deny" data-appr-label="거절">거절</button>`;
       if (ap.svc === "musicgen") {
         return b("now", "지금", !ap.when || ap.when === "now") + b("night", "오늘 밤", ap.when === "night") + deny;
+      }
+      if (ap.svc === "portal") {
+        return b("always", "계속 허용", true) + (ap.perm === "once" ? b("day", "12시간", false) : "") + deny;
       }
       const want = ap.want || "always";
       return PERIODS.map(([k, label]) => b(k, label, k === want)).join("") + deny;
