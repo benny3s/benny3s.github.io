@@ -5,326 +5,375 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#287047">
-<title>자산 · 투자 — Benny</title>
-<meta name="description" content="베니 통합 자산 · 퇴직연금 버핏 v3 · 주택자금 · 투자 비서 (종단간 암호화)">
+<meta name="theme-color" content="#ffffff">
+<title>내 투자 — Benny</title>
+<meta name="description" content="베니 통합 자산 · 기간별 수익률 · 퇴직연금 버핏 v3 · 주택자금 (종단간 암호화)">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-<link rel="stylesheet" href="../design/tokens.css?v=2">
 <style>
-@property --fade-start {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
+:root {
+  color-scheme: light;
+  --bg: #f2f4f6;
+  --surface: #ffffff;
+  --ink: #191f28;
+  --ink-2: #4e5968;
+  --ink-3: #8b95a1;
+  --line: #f2f4f6;
+  --line-strong: #e5e8eb;
+  --up: #f04452;
+  --up-bg: #ffeeef;
+  --dn: #3182f6;
+  --dn-bg: #e8f3ff;
+  --accent: #3182f6;
+  --green: #00b488;
+  --green-bg: #e5f7f2;
+  --warn: #d97706;
+  --warn-bg: #fef3c7;
+  --font: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
 }
-@property --fade-end {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
 *, *::before, *::after { box-sizing: border-box; }
 [hidden]:not([hidden="until-found"]) { display: none !important; }
-body {
-  margin: 0;
-  background: var(--bn-bg);
-  color: var(--bn-ink);
-  font: var(--bn-fs-base, 14.5px)/var(--bn-lh, 1.55) var(--bn-font);
-  padding: 0 var(--bn-sp-4, 16px) calc(var(--bn-sp-8, 48px) + env(safe-area-inset-bottom, 0px));
-  -webkit-text-size-adjust: 100%;
-}
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
 .num { font-variant-numeric: tabular-nums; }
-.wrap { max-width: 960px; margin: 0 auto; }
+.up { color: var(--up); }
+.dn { color: var(--dn); }
+.muted { color: var(--ink-3); }
 
-/* Header */
-header {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px;
-  padding: max(16px, env(safe-area-inset-top, 0px)) 0 12px;
-  border-bottom: 1px solid var(--bn-line);
-  margin-bottom: 14px;
+/* Mobile-first centered shell (Toss clean 680px column) */
+.shell {
+  width: 100%; max-width: 680px; margin: 0 auto; min-height: 100dvh;
+  background: var(--bg); overflow-x: clip;
+  padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
 }
-.mark {
-  width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
-  background: linear-gradient(145deg, var(--bn-accent), var(--bn-accent-strong));
-  color: var(--bn-on-accent); text-decoration: none;
+
+/* Sticky Top Nav — Toss Pill Segment */
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: max(10px, env(safe-area-inset-top, 0px)) 12px 10px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+}
+.back-btn {
+  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
-  font-size: 19px; font-weight: 800; box-shadow: 0 2px 6px rgba(0,0,0,.12);
+  text-decoration: none; color: var(--ink); font-size: 19px; font-weight: 600;
 }
-.hdr-ttl { flex: 1; min-width: 150px; }
-.hdr-ttl h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
-.hdr-sub { margin: 2px 0 0; font-size: 12px; color: var(--bn-ink-2); }
-.hdr-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.back-btn:hover { background: var(--bg); }
 
-.pill {
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 3px 9px; border-radius: 999px;
-  font-size: 11.5px; font-weight: 700;
-  background: var(--bn-fill); color: var(--bn-ink-2); white-space: nowrap;
+.seg-nav {
+  display: inline-flex; padding: 3px; border-radius: 999px;
+  background: #f2f4f6; gap: 2px; min-width: 0;
 }
-.pill.ok { background: var(--bn-ok-soft); color: var(--bn-ok); }
-.pill.warn { background: var(--bn-warn-soft); color: var(--bn-warn); }
-.pill.bad { background: var(--bn-bad-soft); color: var(--bn-bad); }
-.pill.info { background: var(--bn-info-soft, #e6f0fb); color: var(--bn-info, #2457a6); }
+.seg-nav [role="tab"] {
+  position: relative; border: 0; background: transparent;
+  padding: 7px 12px; border-radius: 999px;
+  font: 700 13px/1.2 var(--font); color: var(--ink-3);
+  cursor: pointer; white-space: nowrap; transition: background .18s, color .18s, box-shadow .18s;
+}
+.seg-nav [role="tab"][aria-selected="true"] {
+  background: var(--surface); color: var(--ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+.seg-nav [role="tab"][aria-selected="true"]::after {
+  content: ""; position: absolute; left: 50%; bottom: 2px; width: 12px; transform: translateX(-50%);
+  border-block-end: 2px solid var(--accent); border-radius: 2px;
+}
 
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  min-height: 36px; padding: 6px 12px; border-radius: var(--bn-r-sm, 8px);
-  border: 1px solid var(--bn-line); background: var(--bn-surface); color: var(--bn-ink);
-  font: 600 12.5px var(--bn-font); cursor: pointer; text-decoration: none;
+.top-actions { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.sync-btn {
+  width: 32px; height: 32px; border: 0; border-radius: 50%;
+  background: #f2f4f6; color: var(--ink-2); font-size: 14px;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background .15s, transform .2s;
 }
-.btn:hover { border-color: var(--bn-accent); }
-.btn:disabled { opacity: .5; cursor: default; border-color: var(--bn-line); }
-.btn.primary { background: var(--bn-accent); border-color: var(--bn-accent); color: var(--bn-on-accent); }
-.btn.primary:hover { background: var(--bn-accent-strong); }
-.btn:focus-visible, [role="tab"]:focus-visible, .table-wrapper:focus-visible, input:focus-visible {
-  outline: 2px solid var(--bn-accent); outline-offset: 2px;
+.sync-btn:hover { background: #e5e8eb; color: var(--ink); }
+.sync-btn:disabled { opacity: 0.5; cursor: default; }
+.sync-btn.spin { animation: bn-spin 1s linear infinite; }
+@keyframes bn-spin { to { transform: rotate(360deg); } }
+.icon-chip {
+  border: 0; background: #f2f4f6; color: var(--ink-2);
+  padding: 7px 10px; border-radius: 999px; flex-shrink: 0;
+  font: 700 11.5px/1.2 var(--font); cursor: pointer; white-space: nowrap;
 }
+.icon-chip[aria-pressed="true"] { background: var(--dn-bg); color: var(--dn); }
+.sync-note {
+  padding: 13px 18px; font-size: 13px; line-height: 1.45;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+}
+.sync-note.info { background: #f0f6ff; color: #1b64da; }
+.sync-note.ok { background: var(--green-bg); color: #007a5c; }
+.sync-note.warn { background: #fff8eb; color: #b45309; }
+.sync-note.bad { background: var(--up-bg); color: #c81e2b; }
+.sync-note .st { font-weight: 700; }
+.sync-note .sd { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+.sync-note .sx { border: 0; background: transparent; color: inherit; font-size: 16px; cursor: pointer; padding: 0 4px; opacity: 0.7; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Sections — Pure White Blocks Separated by 12px Soft Gray Bands */
+.sec {
+  background: var(--surface);
+  padding: 22px 20px 24px;
+}
+.sec + .sec { margin-top: 12px; }
+.sec-tight { padding-top: 16px; padding-bottom: 18px; }
 
 /* Lock Gate */
 .gate {
-  max-width: 420px; margin: 48px auto; padding: 22px;
-  background: var(--bn-surface); border: 1px solid var(--bn-line);
-  border-radius: var(--bn-r-lg, 16px); box-shadow: var(--bn-shadow-1);
+  margin: 48px 16px; background: var(--surface); border-radius: 22px; padding: 28px 22px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
 }
-.gate h2 { margin: 0 0 6px; font-size: 17px; }
-.gate p { margin: 0 0 12px; font-size: 13px; color: var(--bn-ink-2); }
+.gate h1 { margin: 0 0 8px; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.gate p { margin: 0 0 16px; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
 .gate input {
-  width: 100%; min-height: 44px; padding: 10px 12px;
-  border: 1px solid var(--bn-line); border-radius: var(--bn-r-sm, 8px);
-  font: 15px var(--bn-font); background: var(--bn-surface); color: var(--bn-ink);
+  width: 100%; height: 48px; padding: 0 14px; border-radius: 12px;
+  border: 1.5px solid var(--line-strong); font: 16px var(--font); background: #f9fafb; color: var(--ink);
 }
-.gate .msg { margin-top: 10px; font-size: 12.5px; color: var(--bn-bad); min-height: 18px; }
+.gate input:focus { background: var(--surface); border-color: var(--accent); }
+.gate .primary-btn {
+  width: 100%; height: 48px; margin-top: 12px; border: 0; border-radius: 12px;
+  background: var(--accent); color: #fff; font: 700 15.5px var(--font); cursor: pointer;
+}
+.gate .msg { margin: 10px 0 0; font-size: 13px; color: var(--up); min-height: 18px; }
 
-/* Tabs (single-row horizontal scroll + edge fade + underline indicator) */
-.tablist {
-  display: flex; flex-wrap: nowrap; gap: 4px;
-  overflow-x: auto; scrollbar-width: none;
-  border-bottom: 1px solid var(--bn-line);
-  margin-bottom: 16px;
-  scroll-snap-type: inline proximity;
-  --fade-size: 2rem;
-  scroll-padding-inline: var(--fade-size);
-  mask:
-    linear-gradient(black, black) no-clip subtract,
-    linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
-    linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
-  animation: reveal-fade-start linear both, hide-fade-end linear both;
-  animation-timeline: scroll(self inline);
-  animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+/* Hero Area */
+.hero-label { display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: var(--ink-2); font-weight: 500; }
+.hero-val {
+  margin: 4px 0 6px; font-size: 31px; font-weight: 800;
+  letter-spacing: -0.03em; line-height: 1.2; color: var(--ink);
 }
-.tablist::-webkit-scrollbar { display: none; }
-@keyframes reveal-fade-start { to { --fade-start: var(--fade-size); } }
-@keyframes hide-fade-end { from { --fade-end: var(--fade-size); } }
+.hero-pnl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; font-size: 15px; font-weight: 700; }
+.hero-date { font-size: 12.5px; color: var(--ink-3); font-weight: 500; }
 
-.tablist [role="tab"] {
-  position: relative; flex: none; scroll-snap-align: start;
-  min-height: 44px; padding: 10px 14px;
-  border: 0; background: transparent; color: var(--bn-ink-2);
-  font: 700 13.5px var(--bn-font); cursor: pointer; white-space: nowrap;
+/* Benchmark Comparison Strip */
+.bench-strip {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin-top: 12px;
 }
-.tablist [role="tab"][aria-selected="true"] { color: var(--bn-accent); }
-.tablist [role="tab"][aria-selected="true"]::after {
-  content: ""; position: absolute; inset: auto 6px 0;
-  border-block-end: 3px solid var(--bn-accent);
+.bench-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: var(--surface); font: 600 12px/1.2 var(--font); color: var(--ink-2);
+  cursor: pointer; transition: .15s;
 }
+.bench-chip .bdot { width: 8px; height: 8px; border-radius: 50%; }
+.bench-chip[aria-pressed="false"] { opacity: 0.42; border-style: dashed; }
 
-/* Panels: no padding/border/margin on [role="tabpanel"] itself (hidden=until-found safe) */
-.panels { display: grid; }
-.panels > [role="tabpanel"] { grid-area: 1 / 1; min-width: 0; }
-.panel-inner { display: flex; flex-direction: column; gap: 14px; }
-
-/* Cards & Grids */
-.card {
-  background: var(--bn-surface); border: 1px solid var(--bn-line);
-  border-radius: var(--bn-r-lg, 14px); padding: 16px;
-  box-shadow: var(--bn-shadow-1);
+/* Interactive Chart */
+.chart-box {
+  position: relative; margin: 14px 0 8px; height: 174px;
+  touch-action: pan-y; user-select: none;
 }
-.card-hd {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-  padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--bn-line);
-}
-.card-hd h2, .card-hd h3 { margin: 0; font-size: 15px; font-weight: 800; }
-.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.three-col { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-@media (max-width: 760px) {
-  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .two-col, .three-col { grid-template-columns: 1fr; }
-}
-.kpi {
-  background: var(--bn-surface); border: 1px solid var(--bn-line);
-  border-radius: var(--bn-r-md, 12px); padding: 13px 14px;
-}
-.kpi .lbl { font-size: 12px; color: var(--bn-ink-2); font-weight: 600; }
-.kpi .val { font-size: 20px; font-weight: 800; margin-top: 4px; letter-spacing: -.02em; }
-.kpi .sub { font-size: 12px; color: var(--bn-ink-2); margin-top: 3px; }
-.up { color: #c9372c; }
-.dn { color: #1d64c2; }
-.muted { color: var(--bn-ink-2); }
-
-/* Bars */
-.stack-bar {
-  display: flex; height: 14px; border-radius: 999px; overflow: hidden;
-  background: var(--bn-track, #ecebe6); margin: 8px 0 12px;
-}
-.stack-seg { height: 100%; transition: width .25s ease; }
-.legend { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12.5px; }
-.legend-it { display: inline-flex; align-items: center; gap: 6px; }
-.dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
-.prog { height: 10px; border-radius: 999px; background: var(--bn-track, #ecebe6); overflow: hidden; margin: 6px 0; }
-.prog > i { display: block; height: 100%; background: var(--bn-accent); border-radius: 999px; }
-
-/* Hints & Lists */
-.hint-list { display: flex; flex-direction: column; gap: 8px; }
-.hint {
-  padding: 10px 12px; border-radius: var(--bn-r-md, 10px);
-  border: 1px solid var(--bn-line); background: var(--bn-bg);
-}
-.hint.warn { background: var(--bn-warn-soft); border-color: var(--bn-warn-line, #edd38b); }
-.hint.info { background: #edf4fc; border-color: #c5daf4; }
-.hint .t { font-weight: 700; font-size: 13.5px; }
-.hint .d { font-size: 12.5px; color: var(--bn-ink-2); margin-top: 3px; }
-
-.check-row {
-  display: flex; align-items: flex-start; gap: 10px;
-  padding: 10px 0; border-top: 1px dashed var(--bn-line);
-}
-.check-row:first-child { border-top: 0; padding-top: 0; }
-.check-row.done { opacity: .65; }
-
-/* Details / Accounts */
-details.acc {
-  background: var(--bn-surface); border: 1px solid var(--bn-line);
-  border-radius: var(--bn-r-lg, 14px); padding: 12px 14px;
-}
-details.acc summary {
-  cursor: pointer; list-style: none; display: flex; flex-wrap: wrap;
-  align-items: center; justify-content: space-between; gap: 8px;
-}
-details.acc summary::-webkit-details-marker { display: none; }
-.acc-body { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--bn-line); }
-
-/* Responsive Data Table (container query stacked cards on narrow screens) */
-.table-wrapper {
-  overflow: auto; max-inline-size: 100%; max-block-size: min(520px, 75vh);
-  container-type: inline-size;
-}
-table.wtable {
-  width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px;
-}
-table.wtable thead { position: sticky; inset-block-start: 0; z-index: 2; }
-table.wtable th, table.wtable td {
-  padding: 8px 10px; border-bottom: 1px solid var(--bn-line);
-  text-align: right; white-space: nowrap;
-}
-table.wtable thead th {
-  background: var(--bn-bg); color: var(--bn-ink-2); font-size: 12px; font-weight: 700;
-}
-table.wtable tbody th {
-  position: sticky; inset-inline-start: 0; z-index: 1;
-  background: var(--bn-surface); text-align: left; font-weight: 700;
-}
-table.wtable thead th:first-child { text-align: left; }
-
-@container (width < 560px) {
-  table.wtable, table.wtable thead, table.wtable tbody, table.wtable tr, table.wtable th, table.wtable td {
-    display: block;
-  }
-  table.wtable thead { display: none; }
-  table.wtable tr {
-    margin-block-end: 10px; border: 1px solid var(--bn-line);
-    border-radius: 10px; overflow: hidden; background: var(--bn-surface);
-  }
-  table.wtable tbody th {
-    position: sticky; inset-block-start: 0; z-index: 2;
-    background: var(--bn-bg); padding: 8px 12px; border-bottom: 1px solid var(--bn-line);
-  }
-  table.wtable td {
-    display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    padding: 6px 12px; border-bottom: 1px dashed var(--bn-line); text-align: right;
-  }
-  table.wtable td:last-child { border-bottom: 0; }
-  table.wtable td::before {
-    content: attr(data-label); color: var(--bn-ink-2); font-size: 12px; font-weight: 600;
-  }
+.chart-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.chart-tip {
+  position: absolute; top: 0; left: 8px; pointer-events: none;
+  font-size: 12px; font-weight: 600; color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.92); padding: 3px 8px; border-radius: 8px;
 }
 
-.sim-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
-.sim-row input[type="number"] {
-  width: 150px; min-height: 38px; padding: 6px 10px;
-  border: 1px solid var(--bn-line); border-radius: 8px; font: 700 14px var(--bn-font);
+/* Period Selector Pills (Toss / Robinhood Style) */
+.period-bar {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px;
+  margin-top: 6px;
 }
-.perm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-@media (max-width: 600px) { .perm-grid { grid-template-columns: 1fr; } }
-.perm-item { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--bn-line); background: var(--bn-bg); font-size: 12.5px; }
-.perm-item.active { border-color: var(--bn-accent); background: var(--bn-ok-soft); }
-footer { margin-top: 24px; font-size: 12px; color: var(--bn-ink-2); text-align: center; }
+.pbtn {
+  height: 34px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--ink-3);
+  font: 700 13px var(--font); cursor: pointer; transition: .15s;
+}
+.pbtn:hover { background: #f2f4f6; color: var(--ink-2); }
+.pbtn[aria-pressed="true"] { background: #f2f4f6; color: var(--ink); }
+
+/* Toss Thick Segmented Allocation Bar */
+.alloc-bar {
+  display: flex; height: 22px; gap: 3px;
+  border-radius: 7px; overflow: hidden; margin: 14px 0 18px;
+}
+.alloc-seg { height: 100%; transition: width .25s ease, opacity .15s; cursor: pointer; min-width: 4px; }
+.alloc-seg:first-child { border-top-left-radius: 7px; border-bottom-left-radius: 7px; }
+.alloc-seg:last-child { border-top-right-radius: 7px; border-bottom-right-radius: 7px; }
+
+/* Toss Category Rows (Left 4px Rounded Color Bar) */
+.cat-list { display: flex; flex-direction: column; }
+.cat-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 6px; margin: 0 -6px; border-radius: 12px;
+  border: 0; background: transparent; width: calc(100% + 12px); text-align: left;
+  cursor: pointer; transition: background .12s;
+}
+.cat-row:hover { background: #f9fafb; }
+.cat-row.active { background: #f2f4f6; }
+.cat-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.cat-bar { width: 4px; height: 34px; border-radius: 99px; flex-shrink: 0; }
+.cat-name { font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.cat-pct { font-size: 13px; color: var(--ink-3); margin-top: 2px; font-weight: 500; }
+.cat-right { text-align: right; flex-shrink: 0; }
+.cat-val { font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.cat-pnl { font-size: 13px; font-weight: 600; margin-top: 2px; }
+
+.sub-link-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 12px; padding: 14px 2px 2px;
+  border-top: 1px solid var(--line);
+  font-size: 14.5px; font-weight: 600; color: var(--ink-2);
+  cursor: pointer; background: transparent; border-left: 0; border-right: 0; border-bottom: 0; width: 100%;
+}
+
+/* Toss Stock List Rows */
+.list-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 18px 0 8px;
+}
+.list-head h2 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+.mini-toggles { display: inline-flex; gap: 6px; }
+.mini-btn {
+  border: 0; background: #f2f4f6; color: var(--ink-2);
+  padding: 6px 10px; border-radius: 8px; font: 600 12px var(--font); cursor: pointer;
+}
+.mini-btn[aria-pressed="true"] { background: #191f28; color: #fff; }
+
+.group-hd {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--ink-3);
+}
+.stock-item { border-radius: 14px; transition: background .12s; }
+.stock-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; padding: 12px 4px; border: 0; background: transparent; text-align: left; cursor: pointer;
+}
+.stock-item:hover { background: #f9fafb; }
+.stock-left { display: flex; align-items: center; gap: 13px; min-width: 0; flex: 1; }
+.s-ava {
+  width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800; color: #fff; letter-spacing: -.03em;
+}
+.s-meta { min-width: 0; }
+.s-name {
+  font-size: 15.5px; font-weight: 700; color: var(--ink); line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.s-sub { font-size: 13px; color: var(--ink-3); margin-top: 2px; font-weight: 500; }
+.stock-right { text-align: right; flex-shrink: 0; }
+.s-val { font-size: 15.5px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.s-pnl { font-size: 13px; font-weight: 600; margin-top: 2px; }
+
+/* Expanded Stock Detail — Period Return Mini Strip (Toss+ Upgrade!) */
+.stock-detail {
+  padding: 4px 10px 14px 56px;
+}
+.pstrip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+  background: #f9fafb; border-radius: 12px; padding: 10px;
+}
+@media (max-width: 480px) { .stock-detail { padding-left: 10px; } }
+.pcell { text-align: center; }
+.pcell .pk { font-size: 11px; color: var(--ink-3); font-weight: 600; }
+.pcell .pv { font-size: 12.5px; font-weight: 700; margin-top: 2px; }
+.s-extra { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+
+/* Clean Info / Progress / Checklist for Tab 2 & 3 */
+.sec-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.sec-title h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: #f2f4f6; color: var(--ink-2);
+}
+.badge.ok { background: var(--green-bg); color: #008a68; }
+.badge.warn { background: var(--warn-bg); color: #b45309; }
+.badge.up { background: var(--up-bg); color: var(--up); }
+.badge.dn { background: var(--dn-bg); color: var(--dn); }
+
+.prog-track { height: 10px; border-radius: 999px; background: #f2f4f6; overflow: hidden; margin: 10px 0 8px; }
+.prog-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+
+.gauge-row { padding: 12px 0; border-top: 1px solid var(--line); }
+.gauge-row:first-of-type { border-top: 0; padding-top: 4px; }
+.gauge-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 14.5px; font-weight: 700; }
+.gauge-sub { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+
+.clean-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 13px 0; border-top: 1px solid var(--line);
+}
+.clean-row:first-of-type { border-top: 0; padding-top: 4px; }
+
+.hint-card {
+  padding: 14px 16px; border-radius: 16px; background: #f9fafb; margin-top: 10px;
+}
+.hint-card.warn { background: #fff8eb; }
+.hint-card.info { background: #f0f6ff; }
+.hint-card .ht { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+.hint-card .hd { font-size: 13px; color: var(--ink-2); margin-top: 4px; line-height: 1.5; }
+
+.sim-box {
+  background: #f9fafb; border-radius: 16px; padding: 16px; margin-top: 12px;
+}
+.sim-input-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.sim-input-row input {
+  width: 140px; height: 40px; padding: 0 12px; border-radius: 10px;
+  border: 1.5px solid var(--line-strong); font: 700 15px var(--font); background: #fff;
+}
+
+.perm-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 14px; border-radius: 14px; background: #f9fafb; margin-top: 8px;
+}
+.perm-row.on { background: var(--green-bg); }
+
+.panels { display: block; width: 100%; overflow-x: hidden; }
+.panels > [role="tabpanel"] { width: 100%; min-width: 0; }
+.panels > [role="tabpanel"][hidden] { display: none !important; }
+@media (max-width: 420px) {
+  .sec { padding: 18px 15px 20px; }
+  .seg-nav [role="tab"] { padding: 6px 10px; font-size: 12.5px; }
+  .icon-chip { padding: 6px 8px; font-size: 11px; }
+  .hero-val { font-size: 27px; }
+  .cat-name, .cat-val { font-size: 15px; }
+  .s-name, .s-val { font-size: 14.5px; }
+}
+footer { padding: 24px 16px 8px; text-align: center; font-size: 12px; color: var(--ink-3); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <a class="mark" href="../" aria-label="Benny 메인 포털로 이동">💰</a>
-    <div class="hdr-ttl">
-      <h1>자산 · 투자 관리</h1>
-      <p class="hdr-sub" id="hdrSub">종단간 암호화(E2EE) · 영구 등록 관리자 전용</p>
-    </div>
-    <div class="hdr-badges" id="hdrBadges" hidden>
-      <span class="pill ok" id="permBadge">🔒 1단계: 나만</span>
-      <span class="pill" id="fxBadge">USD/KRW —</span>
-      <button type="button" class="btn primary" id="btnSyncNow" data-owner-only="1" title="집 PC에서 토스 시세 동기화 및 배포 실행">🔄 지금 동기화</button>
-      <button type="button" class="btn" id="btnPreviewFamily" aria-pressed="false">2단계 미리보기</button>
+<div class="shell">
+  <header class="topbar">
+    <a class="back-btn" href="../" aria-label="메인 포털로 돌아가기">←</a>
+    <nav class="seg-nav" id="mainTabs" role="tablist" aria-label="자산 관리 뷰" hidden>
+      <button type="button" role="tab" id="t-invest" data-tab="invest" aria-selected="true" tabindex="0">내 투자</button>
+      <button type="button" role="tab" id="t-plan" data-tab="plan" aria-selected="false" tabindex="-1">연금 · 주택</button>
+      <button type="button" role="tab" id="t-advisor" data-tab="advisor" aria-selected="false" tabindex="-1" data-owner-only="1">비서</button>
+    </nav>
+    <div class="top-actions" id="topActions" hidden>
+      <button type="button" class="sync-btn" id="btnSyncNow" data-owner-only="1" aria-label="집 PC 시세 지금 동기화" title="집 PC에서 토스 시세 동기화 및 배포 실행">↻</button>
+      <button type="button" class="icon-chip" id="btnFamPreview" aria-pressed="false">🔒 나만</button>
     </div>
   </header>
 
   <section id="gate" class="gate" aria-label="관리자 인증">
-    <h2 id="gateTitle">🔒 관리자 인증 확인 중…</h2>
-    <p id="gateDesc">메인 포털에 이미 로그인된 등록 기기라면 자동으로 열립니다.</p>
+    <h1 id="gateTitle">자산 데이터를 불러오고 있어요</h1>
+    <p id="gateDesc">등록된 관리자 기기라면 암호화된 최신 자산 현황이 바로 열립니다.</p>
     <form id="loginForm" hidden>
-      <label for="pwInput" style="display:block;font-size:12.5px;font-weight:700;margin-bottom:6px;">관리자 비밀번호</label>
-      <input id="pwInput" type="password" autocomplete="current-password" placeholder="관리자 비밀번호 입력" required>
-      <div style="margin-top:10px;display:flex;gap:8px;align-items:center;">
-        <button type="submit" class="btn primary" id="loginBtn">들어가기</button>
-      </div>
+      <input id="pwInput" type="password" autocomplete="current-password" placeholder="관리자 비밀번호" required aria-label="관리자 비밀번호">
+      <button type="submit" class="primary-btn" id="loginBtn">들어가기</button>
       <p class="msg" id="loginMsg" role="status" aria-live="polite"></p>
     </form>
   </section>
 
   <main id="app" hidden>
-    <div id="syncNote" class="hint info" role="status" aria-live="polite" style="margin-bottom:12px;" hidden></div>
-    <div id="familyBanner" class="hint info" style="margin-bottom:12px;" hidden>
-      <div class="t">👨‍👩‍👧 2단계(부부 공유) 미리보기 모드</div>
-      <div class="d">향후 2단계 권한을 켤 때 와이프에게 보이는 화면입니다. 개별 계좌 상세·종목 손익·투자 비서 탭은 숨겨지고 가계 총괄·주택 자금·연금 요약만 표시됩니다.</div>
-    </div>
-
-    <div class="tablist" id="tablist" role="tablist" aria-label="자산 관리 탭">
-      <button type="button" role="tab" id="tab-overview" data-tab="overview" aria-selected="true" tabindex="0">총괄</button>
-      <button type="button" role="tab" id="tab-pension" data-tab="pension" aria-selected="false" tabindex="-1">연금 · 버핏v3</button>
-      <button type="button" role="tab" id="tab-house" data-tab="house" aria-selected="false" tabindex="-1">주택 · 현금</button>
-      <button type="button" role="tab" id="tab-accounts" data-tab="accounts" aria-selected="false" tabindex="-1" data-owner-only="1">계좌 · 종목</button>
-      <button type="button" role="tab" id="tab-signals" data-tab="signals" aria-selected="false" tabindex="-1" data-owner-only="1">투자 비서 · 권한</button>
+    <div id="syncNote" class="sync-note info" role="status" aria-live="polite" hidden></div>
+    <div id="famBanner" class="sec sec-tight" style="background:#f0f6ff;" hidden>
+      <div style="font-size:13.5px;font-weight:700;color:#1b64da;">👨‍👩‍👧 2단계(부부 공유) 미리보기</div>
+      <div style="font-size:12.5px;color:#4e5968;margin-top:3px;">향후 와이프 공유 시 개별 종목·비서 탭은 가려지고 가계 총자산·주택자금·연금 요약만 보입니다.</div>
     </div>
 
     <div class="panels" id="panels">
-      <section role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
-        <div class="panel-inner" id="body-overview"></div>
-      </section>
-      <section role="tabpanel" id="panel-pension" aria-labelledby="tab-pension" hidden="until-found">
-        <div class="panel-inner" id="body-pension"></div>
-      </section>
-      <section role="tabpanel" id="panel-house" aria-labelledby="tab-house" hidden="until-found">
-        <div class="panel-inner" id="body-house"></div>
-      </section>
-      <section role="tabpanel" id="panel-accounts" aria-labelledby="tab-accounts" hidden="until-found" data-owner-only="1">
-        <div class="panel-inner" id="body-accounts"></div>
-      </section>
-      <section role="tabpanel" id="panel-signals" aria-labelledby="tab-signals" hidden="until-found" data-owner-only="1">
-        <div class="panel-inner" id="body-signals"></div>
-      </section>
+      <section role="tabpanel" id="p-invest" aria-labelledby="t-invest"></section>
+      <section role="tabpanel" id="p-plan" aria-labelledby="t-plan" hidden></section>
+      <section role="tabpanel" id="p-advisor" aria-labelledby="t-advisor" hidden></section>
     </div>
 
-    <footer>
-      집 PC가 꺼져 있어도 암호화된 최신 스냅샷으로 24시간 조회됩니다 · RSA-OAEP-256 + AES-256-GCM
-    </footer>
+    <footer id="footInfo">종단간 암호화(E2EE) · 집 PC가 꺼져 있어도 24시간 조회</footer>
   </main>
 </div>
 
@@ -340,20 +389,70 @@ footer { margin-top: 24px; font-size: 12px; color: var(--bn-ink-2); text-align: 
   };
   const SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
   const OAEP = { name: "RSA-OAEP", hash: "SHA-256" };
+
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const krw = n => Math.round(Number(n || 0)).toLocaleString("ko-KR") + "원";
+  const usd = n => "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const man = n => (Number(n || 0) / 10000).toLocaleString("ko-KR", { maximumFractionDigits: 0 }) + "만 원";
   const signKrw = n => (n > 0 ? "+" : "") + krw(n);
   const signPct = n => (n > 0 ? "+" : "") + Number(n || 0).toFixed(2) + "%";
   const pnlCls = n => n > 0 ? "up" : (n < 0 ? "dn" : "muted");
 
-  let fb = null, SNAP = null, PRIV_KEY = null, previewFamily = false, simDcMan = 0, syncBusy = false;
+  const PERIODS = [
+    { k: "1D", lbl: "1일", desc: "어제보다" },
+    { k: "1W", lbl: "1주", desc: "1주 전보다" },
+    { k: "1M", lbl: "1달", desc: "1달 전보다" },
+    { k: "3M", lbl: "3달", desc: "3달 전보다" },
+    { k: "YTD", lbl: "올해", desc: "연초보다" },
+    { k: "1Y", lbl: "1년", desc: "1년 전보다" },
+    { k: "ALL", lbl: "누적", desc: "매입가보다" }
+  ];
+
+  // Brand avatar colors & initials (Toss clean circular badges)
+  function brandBadge(sym, name) {
+    const map = {
+      "005930": ["#1428a0", "삼성"],
+      "000660": ["#ea002c", "SK"],
+      "005380": ["#002c5f", "현대"],
+      "035420": ["#03c75a", "N"],
+      "SPY": ["#0f4c3a", "S&P"],
+      "QQQ": ["#1d4ed8", "QQQ"],
+      "GOOGL": ["#202124", "G"],
+      "TSLA": ["#e31937", "T"],
+      "360750": ["#f37321", "S&P"],
+      "277630": ["#f37321", "코스피"],
+      "232080": ["#f37321", "코150"],
+      "438080": ["#2563eb", "ACE"],
+      "488770": ["#0284c7", "MMF"],
+      "237350": ["#2563eb", "100"],
+      "KRX_GOLD": ["#d97706", "Au"],
+      "FUND_KCGI_KR": ["#6d28d9", "KCGI"],
+      "FUND_KCGI_SAL": ["#7c3aed", "KCGI"]
+    };
+    if (map[sym]) return map[sym];
+    return ["#4e5968", (name || sym || "?").slice(0, 2)];
+  }
+
+  let fb = null, SNAP = null, PRIV_KEY = null, syncBusy = false;
+  let state = {
+    tab: "invest",
+    period: "1M",
+    showSpy: true,
+    showKospi: false,
+    catFilter: null,
+    viewPrice: false,
+    viewUsd: false,
+    groupByAcc: false,
+    expandedKey: null,
+    famPreview: false,
+    simDcMan: 0
+  };
 
   function loadScript(src) {
     return new Promise((ok, bad) => {
       const s = document.createElement("script");
-      s.src = src; s.onload = ok; s.onerror = () => bad(new Error("스크립트 로드 실패: " + src));
+      s.src = src; s.onload = ok; s.onerror = () => bad(new Error("스크립트 로드 실패"));
       document.head.appendChild(s);
     });
   }
@@ -389,11 +488,11 @@ footer { margin-top: 24px; font-size: 12px; color: var(--bn-ink-2); text-align: 
     if (!PRIV_KEY) {
       const db = (await ensureFirebase()).firestore();
       const keySnap = await db.doc("radar/key").get();
-      if (!keySnap.exists) throw new Error("암호화 개인키(radar/key)를 찾을 수 없습니다. 영구 등록 기기인지 확인해 주세요.");
+      if (!keySnap.exists) throw new Error("암호화 개인키(radar/key)를 찾을 수 없어요.");
       PRIV_KEY = await crypto.subtle.importKey("jwk", JSON.parse(keySnap.data().jwk), OAEP, false, ["decrypt"]);
     }
     const resp = await fetch("data/owner.enc.json?t=" + Date.now(), { cache: "no-store" });
-    if (!resp.ok) throw new Error("암호화 데이터 파일이 아직 없습니다 (" + resp.status + ")");
+    if (!resp.ok) throw new Error("암호화 자산 파일이 아직 없어요 (" + resp.status + ")");
     const box = await resp.json();
     const rawKey = await crypto.subtle.decrypt(OAEP, PRIV_KEY, ub64(box.k));
     const aes = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["decrypt"]);
@@ -401,367 +500,535 @@ footer { margin-top: 24px; font-size: 12px; color: var(--bn-ink-2); text-align: 
     return JSON.parse(new TextDecoder().decode(pt));
   }
 
-  // Tab controller
-  const tabs = () => Array.from(document.querySelectorAll('#tablist [role="tab"]'));
+  // Tab navigation
   function selectTab(name, focusIt) {
-    const allTabs = tabs();
-    allTabs.forEach(t => {
+    state.tab = name;
+    const tabs = Array.from(document.querySelectorAll('#mainTabs [role="tab"]'));
+    tabs.forEach(t => {
       const on = t.dataset.tab === name;
       t.setAttribute("aria-selected", String(on));
       t.tabIndex = on ? 0 : -1;
-      const p = $("panel-" + t.dataset.tab);
-      if (p) {
-        if (on) { p.removeAttribute("hidden"); }
-        else { p.setAttribute("hidden", "until-found"); }
-      }
-      if (on) {
-        t.scrollIntoView({ block: "nearest", inline: "nearest" });
-        if (focusIt) t.focus();
-      }
+      const p = $("p-" + t.dataset.tab);
+      if (p) { p.hidden = !on; }
+      if (on && focusIt) t.focus();
     });
   }
-
-  $("tablist").addEventListener("click", e => {
+  $("mainTabs").addEventListener("click", e => {
     const b = e.target.closest('[role="tab"]');
     if (b && !b.hidden) selectTab(b.dataset.tab, false);
   });
-  $("tablist").addEventListener("keydown", e => {
-    const vis = tabs().filter(t => !t.hidden);
-    const idx = vis.indexOf(document.activeElement);
-    if (idx < 0) return;
-    let next = idx;
-    if (e.key === "ArrowRight") next = (idx + 1) % vis.length;
-    else if (e.key === "ArrowLeft") next = (idx - 1 + vis.length) % vis.length;
-    else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = vis.length - 1;
+  $("mainTabs").addEventListener("keydown", e => {
+    const vis = Array.from(document.querySelectorAll('#mainTabs [role="tab"]')).filter(t => !t.hidden);
+    const i = vis.indexOf(document.activeElement);
+    if (i < 0) return;
+    let n = i;
+    if (e.key === "ArrowRight") n = (i + 1) % vis.length;
+    else if (e.key === "ArrowLeft") n = (i - 1 + vis.length) % vis.length;
     else return;
     e.preventDefault();
-    selectTab(vis[next].dataset.tab, true);
+    selectTab(vis[n].dataset.tab, true);
   });
   document.querySelectorAll('#panels [role="tabpanel"]').forEach(p => {
-    p.addEventListener("beforematch", () => {
-      const nm = p.id.replace("panel-", "");
-      selectTab(nm, false);
-    });
+    p.addEventListener("beforematch", () => selectTab(p.id.replace("p-", ""), false));
   });
 
-  function renderAll() {
-    if (!SNAP) return;
-    const s = SNAP.summary, al = SNAP.allocation, bk = SNAP.buckets, pn = SNAP.pension;
+  // Slice daily series for selected period
+  function getSlicedSeries(periodKey) {
+    const ds = SNAP.dailySeries || { dates: [], portfolioVal: [], spy: [], kospi: [] };
+    const n = ds.dates.length;
+    if (n < 2) return null;
+    const lastDate = new Date(ds.dates[n - 1] + "T00:00:00");
+    let startIdx = 0;
+    if (periodKey === "1D") startIdx = Math.max(0, n - 5);
+    else if (periodKey === "1W") startIdx = Math.max(0, n - 7);
+    else if (periodKey === "1M") startIdx = findDateIdx(ds.dates, offsetDays(lastDate, -30));
+    else if (periodKey === "3M") startIdx = findDateIdx(ds.dates, offsetDays(lastDate, -91));
+    else if (periodKey === "YTD") startIdx = findDateIdx(ds.dates, (lastDate.getFullYear() - 1) + "-12-31");
+    else startIdx = 0; // 1Y or ALL -> show full 1Y curve
 
-    $("hdrSub").textContent = "기준: " + SNAP.updated + (SNAP.liveSyncOk ? " · 토스 MCP 실시간 반영" : " · 기준 스냅샷");
-    $("fxBadge").textContent = "USD/KRW " + Number(SNAP.usdkrw).toLocaleString("ko-KR");
-    $("hdrBadges").hidden = false;
-    $("familyBanner").hidden = !previewFamily;
-    $("permBadge").textContent = previewFamily ? "👁️ 2단계 미리보기(부부)" : "🔒 1단계: 나만";
-    $("permBadge").className = "pill " + (previewFamily ? "info" : "ok");
+    const dates = ds.dates.slice(startIdx);
+    const pBase = ds.portfolioVal[startIdx] || 1;
+    const sBase = ds.spy[startIdx] || 1;
+    const kBase = ds.kospi[startIdx] || 1;
+    return {
+      dates,
+      vals: ds.portfolioVal.slice(startIdx),
+      portPct: ds.portfolioVal.slice(startIdx).map(v => (v / pBase - 1) * 100),
+      spyPct: ds.spy.slice(startIdx).map(v => sBase > 0 ? (v / sBase - 1) * 100 : 0),
+      kospiPct: ds.kospi.slice(startIdx).map(v => kBase > 0 ? (v / kBase - 1) * 100 : 0)
+    };
+  }
+  function offsetDays(d, delta) {
+    const c = new Date(d.getTime()); c.setDate(c.getDate() + delta);
+    return c.toISOString().slice(0, 10);
+  }
+  function findDateIdx(dates, target) {
+    let idx = 0;
+    for (let i = 0; i < dates.length; i++) { if (dates[i] <= target) idx = i; else break; }
+    return idx;
+  }
 
-    document.querySelectorAll('[data-owner-only="1"]').forEach(el => {
-      el.hidden = previewFamily;
-    });
-    const activeTab = document.querySelector('#tablist [aria-selected="true"]');
-    if (activeTab && activeTab.hidden) selectTab("overview", false);
+  function renderChart(containerId) {
+    const box = $(containerId);
+    if (!box) return;
+    const sl = getSlicedSeries(state.period);
+    if (!sl || sl.dates.length < 2) {
+      box.innerHTML = `<div class="muted" style="padding:50px 0;text-align:center;font-size:13px;">일별 시계열 데이터가 아직 없어요</div>`;
+      return;
+    }
+    const W = 620, H = 164, padT = 16, padB = 14, padL = 6, padR = 6;
+    const allPts = [...sl.portPct];
+    if (state.showSpy) allPts.push(...sl.spyPct);
+    if (state.showKospi) allPts.push(...sl.kospiPct);
+    let minY = Math.min(...allPts, 0), maxY = Math.max(...allPts, 0);
+    if (maxY - minY < 0.5) { maxY += 1; minY -= 1; }
+    const rngY = maxY - minY;
+    const xOf = i => padL + (i / (sl.dates.length - 1)) * (W - padL - padR);
+    const yOf = v => padT + (1 - (v - minY) / rngY) * (H - padT - padB);
+    const zeroY = yOf(0);
 
-    // 1. 총괄 탭
-    const totalFin = Math.max(s.totalFinancialKrw, 1);
-    const bHousePct = (bk.house / totalFin * 100).toFixed(1);
-    const bPenPct = (bk.pension / totalFin * 100).toFixed(1);
-    const bGenPct = (bk.general / totalFin * 100).toFixed(1);
+    const lastPct = sl.portPct[sl.portPct.length - 1];
+    const lineColor = lastPct >= 0 ? "#f04452" : "#3182f6";
+    const pathOf = arr => arr.map((v, i) => (i === 0 ? "M" : "L") + xOf(i).toFixed(1) + "," + yOf(v).toFixed(1)).join(" ");
+    const portD = pathOf(sl.portPct);
+    const areaD = portD + ` L${xOf(sl.dates.length - 1).toFixed(1)},${H - padB} L${xOf(0).toFixed(1)},${H - padB} Z`;
 
-    $("body-overview").innerHTML = `
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="lbl">총 금융자산</div>
-          <div class="val num">${esc(krw(s.totalFinancialKrw))}</div>
-          <div class="sub">투자 ${esc(man(s.totalInvestKrw))} + 예금 ${esc(man(s.totalBankKrw))}</div>
-        </div>
-        <div class="kpi">
-          <div class="lbl">총 투자자산</div>
-          <div class="val num">${esc(krw(s.totalInvestKrw))}</div>
-          <div class="sub num ${pnlCls(s.totalInvestPnlKrw)}">${esc(signKrw(s.totalInvestPnlKrw))} (${esc(signPct(s.totalInvestPnlPct))})</div>
-        </div>
-        <div class="kpi">
-          <div class="lbl">은행 예금 (유동)</div>
-          <div class="val num">${esc(krw(s.totalBankKrw))}</div>
-          <div class="sub">새마을금고 · 우리 · 토스뱅크</div>
-        </div>
-        <div class="kpi">
-          <div class="lbl">주택담보대출 / 순금융</div>
-          <div class="val num">${esc(man(s.totalDebtKrw))}</div>
-          <div class="sub num">순금융 ${esc(man(s.netFinancialKrw))}</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-hd">
-          <h2>🎯 목적별 3대 자금 버킷</h2>
-          <span class="pill">단기 주택 vs 초장기 연금 분리</span>
-        </div>
-        <div class="stack-bar" aria-label="목적별 버킷 비중">
-          <div class="stack-seg" style="width:${bHousePct}%;background:#2b6cb0" title="주택·유동 ${bHousePct}%"></div>
-          <div class="stack-seg" style="width:${bPenPct}%;background:#287047" title="초장기 연금 ${bPenPct}%"></div>
-          <div class="stack-seg" style="width:${bGenPct}%;background:#d69e2e" title="일반 투자 ${bGenPct}%"></div>
-        </div>
-        <div class="three-col">
-          <div class="kpi"><div class="lbl">🏠 주택 · 유동 (${bHousePct}%)</div><div class="val num" style="font-size:17px">${esc(krw(bk.house))}</div><div class="sub">예금 + DC 전환금(입금 예정)</div></div>
-          <div class="kpi"><div class="lbl">🌱 초장기 연금 (${bPenPct}%)</div><div class="val num" style="font-size:17px">${esc(krw(bk.pension))}</div><div class="sub">삼성 IRP · 연금저축 · 메리츠</div></div>
-          <div class="kpi"><div class="lbl">⚡ 일반 투자 (${bGenPct}%)</div><div class="val num" style="font-size:17px">${esc(krw(bk.general))}</div><div class="sub">미래에셋 · 자사주 · 토스증권</div></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-hd">
-          <h2>🧭 실질 자산배분 (혼합형 ETF 내부 분해 기준)</h2>
-          <span class="pill ${al.pct.krStock >= al.krStockWarnPct ? "warn" : "ok"}">한국주식 ${al.pct.krStock}% ${al.pct.krStock >= al.krStockWarnPct ? "⚠ 편중" : "정상"}</span>
-        </div>
-        <div class="stack-bar" aria-label="실질 자산배분">
-          <div class="stack-seg" style="width:${al.pct.krStock}%;background:#c53030"></div>
-          <div class="stack-seg" style="width:${al.pct.usStock}%;background:#2b6cb0"></div>
-          <div class="stack-seg" style="width:${al.pct.gold}%;background:#d69e2e"></div>
-          <div class="stack-seg" style="width:${al.pct.bondCash}%;background:#2f855a"></div>
-        </div>
-        <div class="legend num">
-          <span class="legend-it"><i class="dot" style="background:#c53030"></i>한국주식 <b>${al.pct.krStock}%</b> (${esc(man(al.krw.krStock))})</span>
-          <span class="legend-it"><i class="dot" style="background:#2b6cb0"></i>미국주식 <b>${al.pct.usStock}%</b> (${esc(man(al.krw.usStock))})</span>
-          <span class="legend-it"><i class="dot" style="background:#d69e2e"></i>금 현물 <b>${al.pct.gold}%</b> (${esc(man(al.krw.gold))})</span>
-          <span class="legend-it"><i class="dot" style="background:#2f855a"></i>채권·현금 <b>${al.pct.bondCash}%</b> (${esc(man(al.krw.bondCash))})</span>
-        </div>
-      </div>
-
-      ${previewFamily ? "" : `
-      <div class="card">
-        <div class="card-hd"><h2>💡 자동 관리 진단</h2><span class="pill">${SNAP.hints.length}건</span></div>
-        <div class="hint-list">
-          ${SNAP.hints.map(h => `<div class="hint ${esc(h.level)}"><div class="t">${esc(h.title)}</div><div class="d">${esc(h.detail)}</div></div>`).join("")}
-        </div>
-      </div>`}
+    box.innerHTML = `
+      <div class="chart-tip num" id="chartTip" hidden></div>
+      <svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="기간별 수익률 비교 차트">
+        <defs>
+          <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${lineColor}" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="${lineColor}" stop-opacity="0.0"/>
+          </linearGradient>
+        </defs>
+        <line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="#e5e8eb" stroke-dasharray="3 3" stroke-width="1"/>
+        ${state.showKospi ? `<path d="${pathOf(sl.kospiPct)}" fill="none" stroke="#8b95a1" stroke-width="1.5" stroke-dasharray="4 4"/>` : ""}
+        ${state.showSpy ? `<path d="${pathOf(sl.spyPct)}" fill="none" stroke="#8b5cf6" stroke-width="1.7" stroke-dasharray="4 3"/>` : ""}
+        <path d="${areaD}" fill="url(#areaGrad)"/>
+        <path d="${portD}" fill="none" stroke="${lineColor}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <line id="scrubLine" x1="0" y1="${padT}" x2="0" y2="${H - padB}" stroke="#191f28" stroke-opacity="0.25" stroke-width="1" style="display:none"/>
+        <circle id="scrubDot" cx="0" cy="0" r="4.5" fill="${lineColor}" stroke="#fff" stroke-width="2" style="display:none"/>
+      </svg>
     `;
 
-    // 2. 연금·버핏v3 탭
-    const taxPct = Math.min(100, Math.round(pn.contributed2026Krw / Math.max(pn.taxLimitKrw, 1) * 100));
-    const taxRem = Math.max(0, pn.taxLimitKrw - pn.contributed2026Krw);
-    const maxRefund = Math.round(taxRem * pn.taxRate);
-    const bItems = [
-      { key: "sp500", label: "TIGER 미국S&P500 (위험자산 코어)", target: pn.buffettTargetPct.sp500, actual: pn.buffettActualPct.sp500 || 0, val: pn.buffettActualKrw.sp500 || 0 },
-      { key: "sp500Bond50", label: "ACE S&P500·미국채혼합50 (안전자산 ①)", target: pn.buffettTargetPct.sp500Bond50, actual: pn.buffettActualPct.sp500Bond50 || 0, val: pn.buffettActualKrw.sp500Bond50 || 0 },
-      { key: "moneyMarket", label: "KODEX 머니마켓액티브 (안전자산 ② · 버핏 총알)", target: pn.buffettTargetPct.moneyMarket, actual: pn.buffettActualPct.moneyMarket || 0, val: pn.buffettActualKrw.moneyMarket || 0 }
-    ];
-    const pensionAccs = SNAP.accounts.filter(a => a.bucket === "pension" || a.id === "samsung_dc");
+    // Interactive touch/mouse scrubbing
+    const svg = box.querySelector("svg");
+    const tip = $("chartTip");
+    const sLine = box.querySelector("#scrubLine");
+    const sDot = box.querySelector("#scrubDot");
+    const onMove = clientX => {
+      const rect = svg.getBoundingClientRect();
+      const rel = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const idx = Math.round(rel * (sl.dates.length - 1));
+      const x = xOf(idx), y = yOf(sl.portPct[idx]);
+      sLine.setAttribute("x1", x); sLine.setAttribute("x2", x); sLine.style.display = "";
+      sDot.setAttribute("cx", x); sDot.setAttribute("cy", y); sDot.style.display = "";
+      const pPct = sl.portPct[idx], sPct = sl.spyPct[idx], kPct = sl.kospiPct[idx];
+      let txt = `${sl.dates[idx]} · 내 계좌 ${signPct(pPct)} (${man(sl.vals[idx])})`;
+      if (state.showSpy) txt += ` · S&P ${signPct(sPct)}`;
+      if (state.showKospi) txt += ` · 코스피 ${signPct(kPct)}`;
+      tip.textContent = txt;
+      tip.hidden = false;
+    };
+    const onEnd = () => {
+      sLine.style.display = "none"; sDot.style.display = "none"; tip.hidden = true;
+    };
+    box.onpointermove = e => onMove(e.clientX);
+    box.onpointerdown = e => onMove(e.clientX);
+    box.onpointerleave = onEnd;
+    box.onpointerup = onEnd;
+  }
 
-    $("body-pension").innerHTML = `
-      <div class="card">
-        <div class="card-hd">
-          <h2>🧾 2026 연말정산 세액공제 한도 (마감 12/30 권장)</h2>
-          <span class="pill warn">잔여 ${esc(man(taxRem))}</span>
-        </div>
-        <div style="display:flex;justify-content:space-between;font-size:13px;" class="num">
-          <span>현재 납입: <b>${esc(krw(pn.contributed2026Krw))}</b></span>
-          <span>법정 한도: <b>${esc(krw(pn.taxLimitKrw))}</b></span>
-        </div>
-        <div class="prog"><i style="width:${taxPct}%"></i></div>
-        <p class="muted" style="margin:6px 0 0;font-size:12.5px;">잔여 한도 전액 납입 시 최대 <b>${esc(krw(maxRefund))}</b> 환급(13.2% 기준). 내년 봄 주택구입 자금은 빼고 <b>장기 여유자금 범위 내</b>에서만 납입하세요.</p>
-      </div>
+  function renderInvestTab() {
+    const s = SNAP.summary;
+    const ps = SNAP.periodSummary[state.period] || SNAP.periodSummary.ALL;
+    const pMeta = PERIODS.find(x => x.k === state.period) || PERIODS[2];
+    const cats = SNAP.tossCategories || [];
+    const totalInv = Math.max(s.totalInvestKrw, 1);
 
-      <div class="card">
-        <div class="card-hd">
-          <h2>🛡️ 삼성 다이렉트 IRP — 버핏 v3 리밸런싱 보드</h2>
-          <span class="pill ${pn.rebalanceAlert ? "warn" : "ok"}">${pn.rebalanceAlert ? "⚠ 리밸런싱 검토 (±5%p 이탈)" : "✅ 목표 비중 정상"}</span>
-        </div>
-        <p class="muted" style="margin:0 0 10px;font-size:12.5px;">실질 목표 비중: <b>미국 S&P500 76% + 미국국채 8% + 현금 총알 16%</b> (계좌 평가액 ${esc(krw(pn.irpTotalKrw))})</p>
-        <div class="table-wrapper" tabindex="0" role="region" aria-label="버핏 v3 목표 대비 실제 비중">
-          <table class="wtable">
-            <thead>
-              <tr><th>구성 항목</th><th>평가금액</th><th>목표</th><th>실제</th><th>괴리</th></tr>
-            </thead>
-            <tbody>
-              ${bItems.map(it => {
-                const diff = (it.actual - it.target).toFixed(1);
-                return `<tr>
-                  <th>${esc(it.label)}</th>
-                  <td class="num" data-label="평가금액">${esc(krw(it.val))}</td>
-                  <td class="num" data-label="목표">${it.target}%</td>
-                  <td class="num" data-label="실제"><b>${it.actual}%</b></td>
-                  <td class="num ${Math.abs(Number(diff)) >= pn.rebalanceThresholdPct ? "up" : "muted"}" data-label="괴리">${Number(diff) > 0 ? "+" : ""}${diff}%p</td>
-                </tr>`;
-              }).join("")}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-hd"><h2>🏦 연금 계좌 현황</h2></div>
-        <div class="two-col">
-          ${pensionAccs.map(a => `
-            <div class="kpi">
-              <div class="lbl">${esc(a.broker)} · ${esc(a.name)}</div>
-              <div class="val num" style="font-size:17px">${esc(krw(a.totalValueKrw))}</div>
-              <div class="sub">${a.tags.map(t => `<span class="pill" style="margin:2px 4px 0 0">${esc(t)}</span>`).join("")}</div>
-            </div>
-          `).join("")}
-        </div>
-      </div>
-    `;
-
-    // 3. 주택·현금 탭
-    const readyCash = s.totalBankKrw + simDcMan * 10000;
-    $("body-house").innerHTML = `
-      <div class="card">
-        <div class="card-hd">
-          <h2>🏠 2027년 봄 주택구입 자금 계획</h2>
-          <span class="pill info">목표 ${esc(SNAP.housePlan.targetDate || "2027-04")}</span>
-        </div>
-        <p class="muted" style="margin:0 0 10px;font-size:13px;">${esc(SNAP.housePlan.note || "")}</p>
-        <div class="three-col">
-          <div class="kpi"><div class="lbl">확보 유동 예금</div><div class="val num" style="font-size:17px">${esc(krw(s.totalBankKrw))}</div><div class="sub">은행 3곳 합계</div></div>
-          <div class="kpi"><div class="lbl">DC 중도인출 예정 (시뮬레이션)</div><div class="val num" style="font-size:17px" id="simDcVal">${esc(man(simDcMan * 10000))}</div><div class="sub">원금 보전 대상</div></div>
-          <div class="kpi"><div class="lbl">합산 가용 현금</div><div class="val num" style="font-size:17px;color:var(--bn-accent)" id="simTotalVal">${esc(krw(readyCash))}</div><div class="sub">기존 주담대 ${esc(man(s.totalDebtKrw))}</div></div>
-        </div>
-        <div class="sim-row">
-          <label for="simDcInput" style="font-size:12.5px;font-weight:700;">DC 전환금 예상액 (만 원):</label>
-          <input id="simDcInput" type="number" min="0" step="100" value="${simDcMan}" placeholder="예: 5000">
-          <span class="muted" style="font-size:12px;">입력하면 합산 가용 현금이 바로 계산됩니다 (저장 안 됨).</span>
-        </div>
-      </div>
-
-      <div class="two-col">
-        <div class="card">
-          <div class="card-hd"><h3>🏦 은행 예금 (유동 현금)</h3><span class="pill ok">${esc(krw(s.totalBankKrw))}</span></div>
-          ${SNAP.banks.map(b => `<div class="check-row"><div style="flex:1"><b>${esc(b.bank)}</b> <span class="muted">${esc(b.name)}</span></div><div class="num"><b>${esc(krw(b.balanceKrw))}</b></div></div>`).join("")}
-        </div>
-        <div class="card">
-          <div class="card-hd"><h3>📉 부채 (대출)</h3><span class="pill bad">${esc(krw(s.totalDebtKrw))}</span></div>
-          ${SNAP.debts.map(d => `<div class="check-row"><div style="flex:1"><b>${esc(d.bank)}</b> <span class="muted">${esc(d.name)}</span></div><div class="num"><b>${esc(krw(d.balanceKrw))}</b></div></div>`).join("")}
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-hd"><h2>📅 핵심 일정 · 체크리스트</h2></div>
-        ${SNAP.deadlines.map(d => `
-          <div class="check-row ${d.done ? "done" : ""}">
-            <span class="pill ${d.done ? "ok" : "warn"}">${d.done ? "✅ 완료" : esc(d.date)}</span>
-            <div style="flex:1;min-width:0">
-              <div style="font-weight:700;font-size:13.5px;">${esc(d.title)}</div>
-              <div class="muted" style="font-size:12px;margin-top:2px;">${esc(d.note)}</div>
-            </div>
-          </div>
-        `).join("")}
-      </div>
-    `;
-    const simIn = $("simDcInput");
-    if (simIn) {
-      simIn.oninput = () => {
-        simDcMan = Math.max(0, Number(simIn.value) || 0);
-        $("simDcVal").textContent = man(simDcMan * 10000);
-        $("simTotalVal").textContent = krw(s.totalBankKrw + simDcMan * 10000);
-      };
+    // Filter holdings
+    let holdings = (SNAP.holdingsFlat || []).slice();
+    if (state.catFilter) {
+      holdings = holdings.filter(h => {
+        if (state.catFilter === "pension") return h.bucket === "pension";
+        if (state.catFilter === "gold") return h.assetClass === "gold";
+        if (state.catFilter === "us") return h.bucket !== "pension" && h.market === "US";
+        if (state.catFilter === "kr") return h.bucket !== "pension" && h.assetClass !== "gold" && h.market !== "US";
+        return false;
+      });
     }
 
-    // 4. 계좌·종목 탭 (1단계 Owner 전용)
-    $("body-accounts").innerHTML = SNAP.accounts.map(a => `
-      <details class="acc" ${a.totalValueKrw > 0 ? "open" : ""}>
-        <summary>
-          <div>
-            <b>${esc(a.broker)} · ${esc(a.name)}</b>
-            <span class="muted" style="font-size:12px;margin-left:6px;">${esc(a.maskedNo)}</span>
-          </div>
-          <div class="num" style="display:flex;align-items:center;gap:8px;">
-            <b>${esc(krw(a.totalValueKrw))}</b>
-            ${a.stockValueKrw > 0 ? `<span class="pill ${a.pnlKrw >= 0 ? "ok" : "bad"}">${esc(signPct(a.pnlPct))}</span>` : ""}
-          </div>
-        </summary>
-        <div class="acc-body">
-          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center;">
-            ${a.tags.map(t => `<span class="pill">${esc(t)}</span>`).join("")}
-            <span class="pill info num">예수금 ${esc(krw(a.cashKrw))}</span>
-          </div>
-          ${a.holdings.length ? `
-          <div class="table-wrapper" tabindex="0" role="region" aria-label="${esc(a.broker)} ${esc(a.name)} 보유 종목">
-            <table class="wtable">
-              <thead>
-                <tr><th>종목명</th><th>수량</th><th>현재가</th><th>평가금액</th><th>손익 (수익률)</th><th>출처</th></tr>
-              </thead>
-              <tbody>
-                ${a.holdings.map(h => `
-                  <tr>
-                    <th>${esc(h.name)} <span class="muted" style="font-weight:400;font-size:11.5px;">${esc(h.symbol)}</span></th>
-                    <td class="num" data-label="수량">${h.market === "MANUAL" ? "-" : esc(h.qty) + "주"}</td>
-                    <td class="num" data-label="현재가">${h.market === "MANUAL" ? "-" : (h.currency === "USD" ? "$" + Number(h.lastPrice).toFixed(2) : krw(h.lastPrice))}</td>
-                    <td class="num" data-label="평가금액"><b>${esc(krw(h.valueKrw))}</b></td>
-                    <td class="num ${pnlCls(h.pnlKrw)}" data-label="손익">${esc(signKrw(h.pnlKrw))} (${esc(signPct(h.pnlPct))})</td>
-                    <td data-label="출처"><span class="pill ${h.priceSource === "toss_live" ? "ok" : ""}">${h.priceSource === "toss_live" ? "토스 실시간" : "기준 스캔"}</span></td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>` : `<p class="muted" style="margin:0;font-size:12.5px;">보유 종목 없음</p>`}
-        </div>
-      </details>
-    `).join("");
+    // Group holdings like Toss (국내 / 해외 / 연금 / 금) or by Account
+    const groups = [];
+    if (state.groupByAcc) {
+      const byAcc = new Map();
+      holdings.forEach(h => {
+        const key = h.broker + " · " + h.accountName;
+        if (!byAcc.has(key)) byAcc.set(key, []);
+        byAcc.get(key).push(h);
+      });
+      byAcc.forEach((items, title) => groups.push({ title, items }));
+    } else {
+      const gKr = holdings.filter(h => h.bucket !== "pension" && h.assetClass !== "gold" && h.market !== "US");
+      const gUs = holdings.filter(h => h.bucket !== "pension" && h.market === "US");
+      const gPen = holdings.filter(h => h.bucket === "pension");
+      const gGold = holdings.filter(h => h.assetClass === "gold");
+      if (gKr.length) groups.push({ title: "국내", items: gKr });
+      if (gUs.length) groups.push({ title: "해외", items: gUs });
+      if (gPen.length) groups.push({ title: "퇴직 · 개인연금", items: gPen });
+      if (gGold.length) groups.push({ title: "금 · 원자재", items: gGold });
+    }
 
-    // 5. 투자 비서 · 권한 탭 (1단계 Owner 전용)
-    const sig = SNAP.investSignal || {};
-    const lv = SNAP.accessControl.levels || {};
-    $("body-signals").innerHTML = `
-      <div class="card">
-        <div class="card-hd">
-          <h2>🧭 투자 비서 v3 · 버핏 행동 지침</h2>
-          <span class="pill warn">${esc(sig.regimeLabel || "점검 중")}</span>
+    const renderStockRow = h => {
+      const rowKey = h.accountId + ":" + h.symbol;
+      const open = state.expandedKey === rowKey;
+      const [bg, abbr] = brandBadge(h.symbol, h.name);
+      const hp = (h.periods && h.periods[state.period]) || { pnlKrw: h.pnlKrw, pct: h.pnlPct };
+      let mainVal = krw(h.valueKrw);
+      if (state.viewPrice) {
+        mainVal = h.market === "MANUAL" ? krw(h.valueKrw) : (h.currency === "USD" ? usd(h.lastPrice) : krw(h.lastPrice));
+      } else if (state.viewUsd) {
+        mainVal = usd(h.valueUsd);
+      }
+      const qtyTxt = h.market === "MANUAL" || h.market === "PROXY" ? h.broker : `${h.qty}주 · ${h.broker}`;
+      return `
+        <div class="stock-item">
+          <button type="button" class="stock-btn" data-expand="${esc(rowKey)}" aria-expanded="${open}">
+            <div class="stock-left">
+              <div class="s-ava" style="background:${bg}">${esc(abbr)}</div>
+              <div class="s-meta">
+                <div class="s-name">${esc(h.name)}</div>
+                <div class="s-sub">${esc(qtyTxt)}</div>
+              </div>
+            </div>
+            <div class="stock-right num">
+              <div class="s-val">${esc(mainVal)}</div>
+              <div class="s-pnl ${pnlCls(hp.pnlKrw)}">${esc(signKrw(hp.pnlKrw))} (${esc(signPct(hp.pct))})</div>
+            </div>
+          </button>
+          ${open ? `
+          <div class="stock-detail">
+            <div class="pstrip num">
+              ${["1D", "1W", "1M", "3M", "YTD", "1Y", "ALL"].map(pk => {
+                const pm = PERIODS.find(x => x.k === pk);
+                const d = (h.periods && h.periods[pk]) || { pct: 0 };
+                return `<div class="pcell"><div class="pk">${pm.lbl}</div><div class="pv ${pnlCls(d.pct)}">${esc(signPct(d.pct))}</div></div>`;
+              }).join("")}
+              <div class="pcell"><div class="pk">비중</div><div class="pv">${(h.valueKrw / totalInv * 100).toFixed(1)}%</div></div>
+            </div>
+            <div class="s-extra num">
+              <span>매입금액 ${esc(krw(h.costKrw))}</span>
+              <span>누적손익 <b class="${pnlCls(h.pnlKrw)}">${esc(signKrw(h.pnlKrw))}</b></span>
+              <span>계좌: ${esc(h.accountName)}</span>
+            </div>
+          </div>` : ""}
         </div>
-        <p style="margin:0 0 8px;font-weight:700;font-size:14px;">${esc(sig.action || "")}</p>
-        <p class="muted" style="margin:0 0 10px;font-size:12px;">최신 리포트: ${esc(sig.reportFile || "없음")} (${esc(sig.reportDate || "-")})</p>
-        ${(sig.highlights || []).length ? `<ul style="margin:0;padding-left:18px;font-size:13px;">${sig.highlights.map(x => `<li style="margin:4px 0">${esc(x)}</li>`).join("")}</ul>` : ""}
-      </div>
+      `;
+    };
 
-      <div class="card">
-        <div class="card-hd">
-          <h2>📡 실시간 시세 보드 (토스증권 MCP · 읽기 전용)</h2>
-          <span class="pill ok">USD/KRW ${esc(SNAP.usdkrw)}원</span>
+    $("p-invest").innerHTML = `
+      <section class="sec">
+        <div class="hero-label">
+          <span>총 투자 자산</span>
+          <span class="hero-date num">${esc(SNAP.updated)} · $${esc(SNAP.usdkrw)}</span>
         </div>
-        <div class="table-wrapper" tabindex="0" role="region" aria-label="실시간 관심종목 시세">
-          <table class="wtable">
-            <thead><tr><th>종목</th><th>심볼</th><th>현재가</th><th>기준 시각</th></tr></thead>
-            <tbody>
-              ${(SNAP.marketWatch || []).map(w => `
-                <tr>
-                  <th>${esc(w.name)}</th>
-                  <td class="num muted" data-label="심볼">${esc(w.symbol)}</td>
-                  <td class="num" data-label="현재가"><b>${w.currency === "USD" ? "$" + Number(w.price).toFixed(2) : krw(w.price)}</b></td>
-                  <td class="num muted" data-label="기준 시각">${esc((w.timestamp || "").slice(5, 16).replace("T", " "))}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
+        <div class="hero-val num">${esc(krw(s.totalInvestKrw))}</div>
+        <div class="hero-pnl num">
+          <span class="${pnlCls(ps.pnlKrw)}">${esc(pMeta.desc)} ${esc(signKrw(ps.pnlKrw))} (${esc(signPct(ps.pct))})</span>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-hd">
-          <h2>🔐 접근 권한 구조 (4단계 설계 · 현재 1단계 활성)</h2>
-          <span class="pill ok">E2EE 활성화</span>
+        ${state.period !== "ALL" ? `
+        <div class="bench-strip num">
+          <button type="button" class="bench-chip" id="togSpy" aria-pressed="${state.showSpy}">
+            <i class="bdot" style="background:#8b5cf6"></i>
+            S&amp;P500 ${ps.spyPct != null ? esc(signPct(ps.spyPct)) : "-"}
+            ${ps.alphaSpy != null ? `<b class="${pnlCls(ps.alphaSpy)}">(α ${esc(signPct(ps.alphaSpy))})</b>` : ""}
+          </button>
+          <button type="button" class="bench-chip" id="togKospi" aria-pressed="${state.showKospi}">
+            <i class="bdot" style="background:#8b95a1"></i>
+            코스피 ${ps.kospiPct != null ? esc(signPct(ps.kospiPct)) : "-"}
+            ${ps.alphaKospi != null ? `<b class="${pnlCls(ps.alphaKospi)}">(α ${esc(signPct(ps.alphaKospi))})</b>` : ""}
+          </button>
+        </div>` : `<div class="hero-date" style="margin-top:8px;">최초 매입 평단가 대비 누적 손익 기준 (차트는 최근 1년 추이)</div>`}
+
+        <div class="chart-box" id="perfChart"></div>
+
+        <div class="period-bar" role="group" aria-label="수익률 기간 선택">
+          ${PERIODS.map(p => `<button type="button" class="pbtn" data-period="${p.k}" aria-pressed="${state.period === p.k}">${p.lbl}</button>`).join("")}
         </div>
-        <div class="perm-grid">
-          <div class="perm-item active"><b>1단계 (현재 활성)</b><br>${esc(lv.level1 || "owner — 나만")}</div>
-          <div class="perm-item"><b>2단계 (준비됨 · 비활성)</b><br>${esc(lv.level2 || "family_admin — 부부 5대")}</div>
-          <div class="perm-item"><b>3단계 (포털 공용)</b><br>${esc(lv.level3 || "approved — 승인된 지인")}</div>
-          <div class="perm-item"><b>4단계 (포털 공용)</b><br>${esc(lv.level4 || "public — 전체 공개")}</div>
+      </section>
+
+      <section class="sec">
+        <div class="alloc-bar" aria-label="투자 자산 구성">
+          ${cats.map(c => `<div class="alloc-seg" data-cat="${c.id}" style="width:${Math.max(c.weightPct, 1.5)}%;background:${c.color};opacity:${state.catFilter && state.catFilter !== c.id ? 0.28 : 1}" title="${esc(c.label)} ${c.weightPct}%"></div>`).join("")}
         </div>
-        <p class="muted" style="margin:10px 0 0;font-size:12px;">데이터는 GitHub에 RSA-OAEP-256 + AES-256-GCM으로 암호화 저장되며, 영구 등록 관리자 기기(isFullAdmin)만 Firestore 개인키로 복호화합니다.</p>
-      </div>
+        <div class="cat-list">
+          ${cats.map(c => {
+            const cp = (c.periods && c.periods[state.period]) || { pnlKrw: 0, pct: 0 };
+            const isCash = c.id === "cash";
+            return `
+              <button type="button" class="cat-row ${state.catFilter === c.id ? "active" : ""}" data-cat="${c.id}">
+                <div class="cat-left">
+                  <i class="cat-bar" style="background:${c.color}"></i>
+                  <div>
+                    <div class="cat-name">${esc(c.label)}</div>
+                    <div class="cat-pct num">${c.weightPct}%</div>
+                  </div>
+                </div>
+                <div class="cat-right num">
+                  <div class="cat-val">${esc(krw(c.valueKrw))}</div>
+                  <div class="cat-pnl ${isCash ? "muted" : pnlCls(cp.pnlKrw)}">${isCash ? "원화 · 달러" : `${esc(signKrw(cp.pnlKrw))} (${esc(signPct(cp.pct))})`}</div>
+                </div>
+              </button>
+            `;
+          }).join("")}
+        </div>
+        <button type="button" class="sub-link-row" id="btnToggleGroup">
+          <span>${state.groupByAcc ? "📂 계좌별로 모아보는 중 (국내·해외로 보기)" : "🏦 증권사 계좌별로 묶어 보기"}</span>
+          <span>›</span>
+        </button>
+      </section>
+
+      ${state.famPreview ? `
+      <section class="sec">
+        <div class="hero-label"><span>가계 금융자산 요약 (2단계 부부 공유)</span></div>
+        <div class="hero-val num" style="font-size:26px">${esc(krw(s.totalFinancialKrw))}</div>
+        <div class="clean-row"><span>유동 은행 예금</span><b class="num">${esc(krw(s.totalBankKrw))}</b></div>
+        <div class="clean-row"><span>주택담보대출</span><b class="num dn">-${esc(krw(s.totalDebtKrw))}</b></div>
+      </section>` : `
+      <section class="sec">
+        <div class="hero-label">
+          <span>총 평가액 ${state.catFilter ? "(필터 적용 중)" : "(예수금 제외)"}</span>
+          ${state.catFilter ? `<button type="button" class="mini-btn" id="btnClearCat">전체 보기</button>` : ""}
+        </div>
+        <div class="hero-val num" style="font-size:25px;margin-bottom:2px;">${esc(krw(s.totalStockKrw))}</div>
+        <div class="num ${pnlCls(ps.pnlKrw)}" style="font-size:13.5px;font-weight:700;">${esc(pMeta.lbl)} ${esc(signKrw(ps.pnlKrw))} (${esc(signPct(ps.pct))})</div>
+
+        <div class="list-head">
+          <h2>내 주식 · 상품</h2>
+          <div class="mini-toggles">
+            <button type="button" class="mini-btn" id="togPrice" aria-pressed="${state.viewPrice}">현재가</button>
+            <button type="button" class="mini-btn" id="togUsd" aria-pressed="${state.viewUsd}">달러</button>
+          </div>
+        </div>
+
+        ${groups.length ? groups.map(g => `
+          <div class="group-hd"><span>${esc(g.title)}</span><span class="num">${g.items.length}개</span></div>
+          ${g.items.map(renderStockRow).join("")}
+        `).join("") : `<div class="muted" style="padding:24px 0;text-align:center;font-size:14px;">선택한 카테고리에 표시할 보유 종목이 없어요 (예수금 ${esc(krw(s.totalInvestCashKrw))})</div>`}
+      </section>`}
+    `;
+
+    renderChart("perfChart");
+
+    // Bind events
+    $("p-invest").querySelectorAll("[data-period]").forEach(b => b.onclick = () => { state.period = b.dataset.period; renderInvestTab(); });
+    $("p-invest").querySelectorAll("[data-cat]").forEach(b => b.onclick = () => {
+      const c = b.dataset.cat;
+      if (c === "cash") return;
+      state.catFilter = state.catFilter === c ? null : c;
+      renderInvestTab();
+    });
+    const ts = $("togSpy"); if (ts) ts.onclick = () => { state.showSpy = !state.showSpy; renderInvestTab(); };
+    const tk = $("togKospi"); if (tk) tk.onclick = () => { state.showKospi = !state.showKospi; renderInvestTab(); };
+    const tp = $("togPrice"); if (tp) tp.onclick = () => { state.viewPrice = !state.viewPrice; if (state.viewPrice) state.viewUsd = false; renderInvestTab(); };
+    const tu = $("togUsd"); if (tu) tu.onclick = () => { state.viewUsd = !state.viewUsd; if (state.viewUsd) state.viewPrice = false; renderInvestTab(); };
+    const tg = $("btnToggleGroup"); if (tg) tg.onclick = () => { state.groupByAcc = !state.groupByAcc; renderInvestTab(); };
+    const cc = $("btnClearCat"); if (cc) cc.onclick = () => { state.catFilter = null; renderInvestTab(); };
+    $("p-invest").querySelectorAll("[data-expand]").forEach(b => b.onclick = () => {
+      const k = b.dataset.expand;
+      state.expandedKey = state.expandedKey === k ? null : k;
+      renderInvestTab();
+    });
+  }
+
+  function renderPlanTab() {
+    const s = SNAP.summary, pn = SNAP.pension;
+    const taxRem = Math.max(0, pn.taxLimitKrw - pn.contributed2026Krw);
+    const taxPct = Math.min(100, Math.round(pn.contributed2026Krw / Math.max(pn.taxLimitKrw, 1) * 100));
+    const maxRefund = Math.round(taxRem * pn.taxRate);
+    const bRows = [
+      { lbl: "TIGER 미국S&P500", role: "장기 복리 코어", color: "#3182f6", tgt: pn.buffettTargetPct.sp500, act: pn.buffettActualPct.sp500 || 0, val: pn.buffettActualKrw.sp500 || 0 },
+      { lbl: "ACE S&P500·미국채혼합50", role: "안전자산 ① (주식50+채권50)", color: "#8b5cf6", tgt: pn.buffettTargetPct.sp500Bond50, act: pn.buffettActualPct.sp500Bond50 || 0, val: pn.buffettActualKrw.sp500Bond50 || 0 },
+      { lbl: "KODEX 머니마켓액티브", role: "안전자산 ② (버핏 현금 총알)", color: "#00b488", tgt: pn.buffettTargetPct.moneyMarket, act: pn.buffettActualPct.moneyMarket || 0, val: pn.buffettActualKrw.moneyMarket || 0 }
+    ];
+    const readyCash = s.totalBankKrw + state.simDcMan * 10000;
+
+    $("p-plan").innerHTML = `
+      <section class="sec">
+        <div class="sec-title">
+          <h2>🛡️ 다이렉트 IRP · 버핏 v3</h2>
+          <span class="badge ${pn.rebalanceAlert ? "warn" : "ok"}">${pn.rebalanceAlert ? "리밸런싱 필요" : "비중 정상"}</span>
+        </div>
+        <div class="hero-val num" style="font-size:26px">${esc(krw(pn.irpTotalKrw))}</div>
+        <div class="hero-date" style="margin-bottom:12px;">수수료 평생 0원 · 실질 미국 S&amp;P500 76% + 미국채 8% + 현금 총알 16%</div>
+        ${bRows.map(r => {
+          const diff = (r.act - r.tgt).toFixed(1);
+          return `
+            <div class="gauge-row">
+              <div class="gauge-top">
+                <span>${esc(r.lbl)}</span>
+                <span class="num">${esc(krw(r.val))}</span>
+              </div>
+              <div class="gauge-sub num">
+                <span>${esc(r.role)}</span>
+                <span>실제 <b>${r.act}%</b> / 목표 ${r.tgt}% (${Number(diff) > 0 ? "+" : ""}${diff}%p)</span>
+              </div>
+              <div class="prog-track" style="height:7px;margin-top:6px;"><div class="prog-fill" style="width:${Math.min(100, r.act)}%;background:${r.color}"></div></div>
+            </div>
+          `;
+        }).join("")}
+      </section>
+
+      <section class="sec">
+        <div class="sec-title">
+          <h2>🧾 2026 세액공제 한도</h2>
+          <span class="badge warn">12/30 마감</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;" class="num">
+          <span>올해 납입 <b>${esc(krw(pn.contributed2026Krw))}</b></span>
+          <span class="muted">한도 ${esc(man(pn.taxLimitKrw))}</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" style="width:${taxPct}%"></div></div>
+        <div style="font-size:13px;color:var(--ink-2);line-height:1.5;">
+          잔여 <b>${esc(man(taxRem))}</b> 입금 시 최대 <b>${esc(krw(maxRefund))}</b> 환급 (13.2%). 내년 봄 주택구입 자금을 제외한 장기 여유자금 내에서만 납입하세요.
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="sec-title">
+          <h2>🏠 2027 봄 주택구입 자금</h2>
+          <span class="badge dn">목표 ${esc(SNAP.housePlan.targetDate || "2027-04")}</span>
+        </div>
+        <div style="font-size:13.5px;color:var(--ink-2);line-height:1.5;">${esc(SNAP.housePlan.note || "")}</div>
+        <div class="sim-box">
+          <div class="hero-label"><span>합산 가용 현금 (예금 + DC 예상)</span></div>
+          <div class="hero-val num" style="font-size:26px;color:var(--accent);" id="simTotal">${esc(krw(readyCash))}</div>
+          <div class="sim-input-row">
+            <label for="simDc" style="font-size:13px;font-weight:700;color:var(--ink-2);">DC 전환금 예상 (만 원)</label>
+            <input id="simDc" type="number" min="0" step="100" value="${state.simDcMan}" placeholder="예: 5000">
+          </div>
+        </div>
+        <div style="margin-top:16px;">
+          ${SNAP.banks.map(b => `<div class="clean-row"><div><b>${esc(b.bank)}</b> <span class="muted" style="font-size:13px;">${esc(b.name)}</span></div><b class="num">${esc(krw(b.balanceKrw))}</b></div>`).join("")}
+          ${SNAP.debts.map(d => `<div class="clean-row"><div><b>${esc(d.bank)}</b> <span class="muted" style="font-size:13px;">${esc(d.name)}</span></div><b class="num dn">-${esc(krw(d.balanceKrw))}</b></div>`).join("")}
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="sec-title"><h2>📅 주요 일정 체크</h2></div>
+        ${SNAP.deadlines.map(d => `
+          <div class="clean-row" style="align-items:flex-start;opacity:${d.done ? 0.55 : 1}">
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;font-size:14.5px;">${d.done ? "✅ " : ""}${esc(d.title)}</div>
+              <div class="muted" style="font-size:12.5px;margin-top:3px;">${esc(d.note)}</div>
+            </div>
+            <span class="badge ${d.done ? "ok" : "warn"}">${esc(d.date)}</span>
+          </div>
+        `).join("")}
+      </section>
+    `;
+
+    const sim = $("simDc");
+    if (sim) {
+      sim.oninput = () => {
+        state.simDcMan = Math.max(0, Number(sim.value) || 0);
+        $("simTotal").textContent = krw(s.totalBankKrw + state.simDcMan * 10000);
+      };
+    }
+  }
+
+  function renderAdvisorTab() {
+    const al = SNAP.allocation, sig = SNAP.investSignal || {}, lv = SNAP.accessControl.levels || {};
+    $("p-advisor").innerHTML = `
+      <section class="sec">
+        <div class="sec-title">
+          <h2>🧭 실질 자산배분 진단</h2>
+          <span class="badge ${al.pct.krStock >= al.krStockWarnPct ? "warn" : "ok"}">한국 ${al.pct.krStock}%</span>
+        </div>
+        <div class="alloc-bar">
+          <div class="alloc-seg" style="width:${al.pct.krStock}%;background:#f04452"></div>
+          <div class="alloc-seg" style="width:${al.pct.usStock}%;background:#3182f6"></div>
+          <div class="alloc-seg" style="width:${al.pct.gold}%;background:#f59e0b"></div>
+          <div class="alloc-seg" style="width:${al.pct.bondCash}%;background:#00b488"></div>
+        </div>
+        <div class="clean-row"><span>한국 주식 (혼합형 내부 포함)</span><b class="num">${al.pct.krStock}% (${esc(man(al.krw.krStock))})</b></div>
+        <div class="clean-row"><span>미국 주식 (혼합형 내부 포함)</span><b class="num">${al.pct.usStock}% (${esc(man(al.krw.usStock))})</b></div>
+        <div class="clean-row"><span>KRX 금 현물</span><b class="num">${al.pct.gold}% (${esc(man(al.krw.gold))})</b></div>
+        <div class="clean-row"><span>미국채 · 머니마켓 · 예수금</span><b class="num">${al.pct.bondCash}% (${esc(man(al.krw.bondCash))})</b></div>
+        ${SNAP.hints.map(h => `<div class="hint-card ${esc(h.level)}"><div class="ht">${esc(h.title)}</div><div class="hd">${esc(h.detail)}</div></div>`).join("")}
+      </section>
+
+      <section class="sec">
+        <div class="sec-title">
+          <h2>🤖 투자 비서 v3 · 행동 지침</h2>
+          <span class="badge warn">${esc(sig.reportDate || "최신")}</span>
+        </div>
+        <div style="font-size:15px;font-weight:700;line-height:1.5;">${esc(sig.action || "")}</div>
+        ${(sig.highlights || []).length ? `<ul style="margin:10px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink-2);line-height:1.6;">${sig.highlights.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      </section>
+
+      <section class="sec">
+        <div class="sec-title">
+          <h2>📡 관심 종목 실시간 (토스 MCP)</h2>
+          <span class="badge ok">USD/KRW ${esc(SNAP.usdkrw)}</span>
+        </div>
+        ${(SNAP.marketWatch || []).map(w => {
+          const [bg, abbr] = brandBadge(w.symbol, w.name);
+          return `
+            <div class="clean-row">
+              <div class="stock-left">
+                <div class="s-ava" style="width:34px;height:34px;font-size:11px;background:${bg}">${esc(abbr)}</div>
+                <div><div style="font-weight:700;font-size:14.5px;">${esc(w.name)}</div><div class="muted" style="font-size:12px;">${esc(w.symbol)}</div></div>
+              </div>
+              <div class="stock-right num">
+                <div style="font-weight:700;font-size:14.5px;">${w.currency === "USD" ? usd(w.price) : krw(w.price)}</div>
+                <div class="${pnlCls(w.chg1d)}" style="font-size:12.5px;font-weight:600;">${esc(signPct(w.chg1d))}</div>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </section>
+
+      <section class="sec">
+        <div class="sec-title">
+          <h2>🔐 접근 권한 (4단계 설계)</h2>
+          <span class="badge ok">E2EE 보호</span>
+        </div>
+        <div class="perm-row on"><div><b>1단계 · 나만 (활성)</b><div class="muted" style="font-size:12px;">${esc(lv.level1 || "영구 등록 기기 3대")}</div></div><span class="badge ok">ON</span></div>
+        <div class="perm-row"><div><b>2단계 · 부부 공유 (준비됨)</b><div class="muted" style="font-size:12px;">${esc(lv.level2 || "부부 5대 · 상단 버튼으로 미리보기")}</div></div><span class="badge">대기</span></div>
+        <div class="perm-row"><div><b>3단계 · 승인 회원 / 4단계 · 전체</b><div class="muted" style="font-size:12px;">자산 페이지 접근 불가 (차단)</div></div><span class="badge">차단</span></div>
+      </section>
     `;
   }
 
-  $("btnPreviewFamily").onclick = () => {
-    previewFamily = !previewFamily;
-    $("btnPreviewFamily").setAttribute("aria-pressed", String(previewFamily));
-    $("btnPreviewFamily").textContent = previewFamily ? "1단계(나만)로 돌아가기" : "2단계 미리보기";
+  function renderAll() {
+    if (!SNAP) return;
+    $("mainTabs").hidden = false;
+    $("topActions").hidden = false;
+    $("btnFamPreview").setAttribute("aria-pressed", String(state.famPreview));
+    $("btnFamPreview").textContent = state.famPreview ? "👁️ 2단계 보기" : "🔒 나만";
+    $("famBanner").hidden = !state.famPreview;
+    document.querySelectorAll('.topbar [data-owner-only="1"]').forEach(el => { el.hidden = state.famPreview; });
+    if (state.famPreview && state.tab === "advisor") state.tab = "invest";
+    selectTab(state.tab, false);
+    $("footInfo").textContent = `기준 ${SNAP.updated} · 종단간 암호화(E2EE) · 집 PC가 꺼져 있어도 24시간 조회`;
+    renderInvestTab();
+    renderPlanTab();
+    renderAdvisorTab();
+  }
+
+  $("btnFamPreview").onclick = () => {
+    state.famPreview = !state.famPreview;
     renderAll();
   };
 
   function showSyncNote(level, title, detail) {
     const el = $("syncNote");
-    el.className = "hint " + (level || "info");
-    el.innerHTML = `<div class="t">${esc(title)}</div>` + (detail ? `<div class="d">${esc(detail)}</div>` : "");
+    el.className = "sync-note " + (level || "info");
+    el.innerHTML = `<div><div class="st">${esc(title)}</div>${detail ? `<div class="sd">${esc(detail)}</div>` : ""}</div><button type="button" class="sx" aria-label="닫기">×</button>`;
+    el.querySelector(".sx").onclick = () => { el.hidden = true; };
     el.hidden = false;
   }
 
@@ -770,10 +1037,10 @@ footer { margin-top: 24px; font-size: 12px; color: var(--bn-ink-2); text-align: 
     syncBusy = true;
     const btn = $("btnSyncNow");
     btn.disabled = true;
-    btn.textContent = "⏳ 동기화 중…";
+    btn.classList.add("spin");
     const prevUpdated = SNAP ? SNAP.updated : "";
     const sleep = ms => new Promise(r => setTimeout(r, ms));
-    showSyncNote("info", "📡 집 PC에 시세 동기화 요청을 보냈어요", "집 PC가 켜져 있으면 5초 안에 실행을 시작합니다.");
+    showSyncNote("info", "📡 집 PC에 시세 동기화 요청을 보냈어요", "집 PC가 켜져 있으면 5초 안에 최신 시세·1년 차트를 갱신합니다.");
     try {
       const db = (await ensureFirebase()).firestore();
       const ref = await db.collection("pcJobs").add({ cmd: "wealth_sync" });
@@ -784,12 +1051,12 @@ footer { margin-top: 24px; font-size: 12px; color: var(--bn-ink-2); text-align: 
         const snapDoc = await ref.get();
         const d = snapDoc.data() || {};
         if (d.status === "running") {
-          showSyncNote("info", "⏳ 집 PC에서 토스 시세 동기화 · E2EE 배포 실행 중…", "보통 15~30초 정도 걸립니다.");
+          showSyncNote("info", "⏳ 집 PC에서 토스 시세 · 1년 일봉 동기화 중…", "보통 20~40초 정도 걸립니다.");
         } else if (d.status === "done" || d.status === "fail" || d.status === "expired" || d.status === "rejected") {
           doneDoc = d;
           break;
         } else if (Date.now() - t0 > 20000) {
-          showSyncNote("warn", "💤 집 PC가 응답하지 않아요 (꺼짐·절전 가능)", "기존 스냅샷은 그대로 조회할 수 있어요. PC가 켜져 있다면 잠시만 더 기다려 주세요.");
+          showSyncNote("warn", "💤 집 PC가 응답하지 않아요 (꺼짐·절전 가능)", "기존 스냅샷은 그대로 조회할 수 있어요.");
         }
       }
       if (!doneDoc) {
@@ -824,21 +1091,21 @@ footer { margin-top: 24px; font-size: 12px; color: var(--bn-ink-2); text-align: 
         } catch {}
       }
       if (!refreshed) {
-        showSyncNote("ok", "✅ 집 PC 푸시는 끝났어요", "GitHub Pages 캐시가 갱신되는 대로 1분 안에 새 숫자가 반영됩니다. 잠시 후 새로고침해 주세요.");
+        showSyncNote("ok", "✅ 집 PC 푸시는 끝났어요", "GitHub Pages 캐시가 갱신되는 대로 1분 안에 새 숫자가 반영됩니다.");
       }
     } catch (err) {
       showSyncNote("bad", "⚠️ 동기화 요청 실패", (err && err.message) || String(err));
     } finally {
       syncBusy = false;
       btn.disabled = false;
-      btn.textContent = "🔄 지금 동기화";
+      btn.classList.remove("spin");
     }
   }
   $("btnSyncNow").onclick = syncNow;
 
   async function unlock() {
-    $("gateTitle").textContent = "🔓 암호화 자산 데이터 복호화 중…";
-    $("gateDesc").textContent = "영구 등록 기기 개인키로 로컬 브라우저에서 복호화하고 있습니다.";
+    $("gateTitle").textContent = "암호화된 자산 정보를 열고 있어요";
+    $("gateDesc").textContent = "영구 등록 관리자 기기 개인키로 복호화 중입니다.";
     $("loginForm").hidden = true;
     try {
       SNAP = await loadAndDecrypt();
@@ -846,7 +1113,7 @@ footer { margin-top: 24px; font-size: 12px; color: var(--bn-ink-2); text-align: 
       $("app").hidden = false;
       renderAll();
     } catch (err) {
-      $("gateTitle").textContent = "⚠️ 데이터를 열지 못했어요";
+      $("gateTitle").textContent = "데이터를 열지 못했어요";
       $("gateDesc").textContent = (err && err.message) || String(err);
       $("loginForm").hidden = false;
     }
@@ -866,7 +1133,7 @@ footer { margin-top: 24px; font-size: 12px; color: var(--bn-ink-2); text-align: 
       $("pwInput").value = "";
       await unlock();
     } catch (err) {
-      $("loginMsg").textContent = (err && err.message) || "로그인에 실패했습니다.";
+      $("loginMsg").textContent = (err && err.message) || "로그인에 실패했어요.";
     } finally {
       $("loginBtn").disabled = false;
     }
@@ -877,14 +1144,14 @@ footer { margin-top: 24px; font-size: 12px; color: var(--bn-ink-2); text-align: 
       if (await checkFullAdmin()) {
         await unlock();
       } else {
-        $("gateTitle").textContent = "🔒 관리자 로그인 필요";
-        $("gateDesc").textContent = "베니 포털의 영구 등록 관리자 기기(1단계: 나만)에서만 복호화할 수 있습니다.";
+        $("gateTitle").textContent = "관리자 로그인이 필요해요";
+        $("gateDesc").textContent = "영구 등록된 관리자 기기(1단계: 나만)에서만 자산 정보를 복호화할 수 있어요.";
         $("loginForm").hidden = false;
         $("pwInput").focus();
       }
     } catch (err) {
-      $("gateTitle").textContent = "🔒 관리자 로그인";
-      $("gateDesc").textContent = (err && err.message) || "관리자 비밀번호로 로그인해 주세요.";
+      $("gateTitle").textContent = "관리자 로그인";
+      $("gateDesc").textContent = (err && err.message) || "관리자 비밀번호를 입력해 주세요.";
       $("loginForm").hidden = false;
     }
   }
