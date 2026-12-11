@@ -384,7 +384,8 @@ body.admin:not(.editing) #pcPanel{display:block}
 
 <dialog id="login" closedby="any" aria-labelledby="loginTitle">
   <form method="dialog" id="loginForm">
-    <h2 id="loginTitle">관리자</h2>
+    <h2 id="loginTitle">🔐 베니 관리자 로그인</h2>
+    <p style="margin:0 0 10px;font-size:12.5px;color:var(--bn-ink-2);">등록된 기기는 바로, 처음 보는 브라우저는 폰 <b>베니 비서앱</b> 승인 후 열립니다.</p>
     <input type="password" id="pw" autocomplete="current-password" placeholder="관리자 비밀번호" aria-label="관리자 비밀번호">
     <div class="msg" id="loginMsg"></div>
     <div class="dlg-acts">
@@ -950,7 +951,7 @@ function ensureFirebase() {
 }
 function loginKit() {   // 비번 로그인 · 믿을 기기 등록에만 — functions SDK + 공용 admin-login.js (관리자 새 기기 확인 2026-10-27)
   if (!kitP) {
-    kitP = ensureFirebase().then(a => Promise.all([loadOnce(SDK + "firebase-functions-compat.js"), loadOnce("/admin-login.js?v=20261118a")]).then(() => a));
+    kitP = ensureFirebase().then(a => Promise.all([loadOnce(SDK + "firebase-functions-compat.js"), loadOnce("/admin-login.js?v=20261211a")]).then(() => a));
     kitP.catch(() => { kitP = null; });
   }
   return kitP;

@@ -214,7 +214,7 @@
       kitP = ensureFirebase().then((app) =>
         Promise.all([
           loadOnce(SDK + "firebase-functions-compat.js"),
-          loadOnce("../admin-login.js?v=20261118a"),
+          loadOnce("../admin-login.js?v=20261211a"),
         ]).then(() => app)
       );
       kitP.catch(() => { kitP = null; });

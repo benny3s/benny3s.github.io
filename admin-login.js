@@ -1,8 +1,8 @@
-/* 관리자 로그인 공용 (포털·레이더) — 베니브릿지 adminLogin 의 '새 기기 확인' 방식 (2026-10-27, Benny: "새 기기면 내 폰으로 승인/거절")
-   bennyAdminLogin(app, pw) → 토큰. 이 브라우저가 등록된 관리자 기기면 바로, 처음 보는 기기면
-   베니 폰·PC 알림의 '허용' 또는 등록된 번호(베니·아내)로 받은 문자 6자리를 기다림.
-   bennyAdminEnroll(app) — 이미 관리자로 로그인돼 있는 이 기기를 '믿을 기기'로 등록(한 번).
-   기기 id 는 베니브릿지와 같은 localStorage 'bennyAdminDevice' (같은 주소라 함께 씀) */
+/* 관리자 로그인 공용 (포털·자산·레이더·비서·부동산) — 베니브릿지 adminLogin 의 '새 기기 확인' 방식
+   2026-12-11 UX 개편: 베니 비서앱 승인 안내 중심으로 정리 · 카운트다운/수동 확인 추가 · 비상 SMS 백업은 접이식(<details>)으로 숨김.
+   bennyAdminLogin(app, pw) → 토큰. 등록된 기기면 바로 통과, 처음 보는 기기면 베니 비서앱(✅ 승인 → 내 관리자) 허용을 기다림.
+   bennyAdminEnroll(app) — 이미 관리자로 로그인된 이 기기의 마지막 접속을 갱신.
+   기기 id/열쇠는 같은 주소라 localStorage 'bennyAdminDevice' / 'bennyAdminDeviceKey' 공용 */
 (function () {
   function devId() {
     try {
@@ -14,10 +14,8 @@
       return id;
     } catch (e) { return ""; }
   }
-  /* 기기 열쇠 (10-29): 믿을 기기가 될 때 서버가 이 기기에만 주는 값 — 기기 id 만으로는 믿을 기기로 안 봄. 베니브릿지와 같은 'bennyAdminDeviceKey' */
   function devKey() { try { return localStorage.getItem("bennyAdminDeviceKey") || ""; } catch (e) { return ""; } }
   function saveKey(k) { if (k) { try { localStorage.setItem("bennyAdminDeviceKey", String(k)); } catch (e) {} } }
-  /* 이미 열쇠 가진 기기 id 로 다시 승인받으면 서버가 새 id 를 줌 */
   function saveId(id) { if (/^[A-Za-z0-9_-]{16,64}$/.test(id || "")) { try { localStorage.setItem("bennyAdminDevice", id); } catch (e) {} } }
   function devName() {
     const ua = navigator.userAgent || "";
@@ -27,44 +25,114 @@
   }
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  function waitUi(first, dev, call) {
+  function waitUi(first, dev, name, call) {
     return new Promise((resolve, reject) => {
-      let done = false, timer = null, otpAc = null;
+      let done = false, timer = null, tickTimer = null, otpAc = null, checking = false;
+      const deadline = Date.now() + 10 * 60 * 1000;
       const stopOtp = () => { if (otpAc) { otpAc.abort(); otpAc = null; } };
       const box = document.createElement("div");
       box.setAttribute("role", "dialog");
       box.setAttribute("aria-modal", "true");
       box.setAttribute("aria-labelledby", "bnHoldTitle");
-      box.setAttribute("style", "position:fixed;inset:0;background:var(--bn-overlay,rgba(0,0,0,.45));display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px;");
+      box.setAttribute("style", "position:fixed;inset:0;background:var(--bn-overlay,rgba(0,0,0,.48));display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px;");
       const t = first.smsTargets || [];
-      const btnCss = "min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--bn-line,#ddd);background:var(--bn-surface,#fff);color:var(--bn-ink,#222);font:600 14px/1.4 inherit;cursor:pointer;";
-      box.innerHTML = '<div style="background:var(--bn-surface,#fff);color:var(--bn-ink,#222);max-width:420px;width:100%;border-radius:16px;padding:20px;font:15px/1.55 var(--bn-font,system-ui,sans-serif);box-shadow:0 10px 28px rgba(0,0,0,.18);">' +
-        '<h3 id="bnHoldTitle" style="margin:0 0 8px;font-size:17.5px;">🛂 새 기기 확인</h3>' +
-        '<p style="margin:0 0 10px;color:var(--bn-ink-2,#555);">처음 보는 기기라 확인이 필요해요. <b>베니 님 폰이나 등록된 PC</b>에 온 알림에서 <b>허용</b>을 눌러 주세요. (10분 안에)</p>' +
-        (t.length ? '<p style="margin:10px 0 6px;font-size:13px;color:var(--bn-ink-2,#666);">폰·PC를 못 쓰면 문자로 인증:</p><div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-          t.map((x, i) => '<button type="button" data-sms="' + i + '" style="' + btnCss + '">📱 ' + esc(x) + '로 받기</button>').join("") + '</div>' +
-          '<form data-otp-form method="post" action="#" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--bn-line,#eee);">' +
-          '<label for="bnOtpIn" style="display:block;font-weight:600;font-size:13px;margin-bottom:4px;">인증번호 6자리</label>' +
-          '<p id="bnOtpHint" style="margin:0 0 8px;font-size:12.5px;color:var(--bn-ink-2,#666);">문자로 받은 숫자 6자리를 입력해 주세요.</p>' +
-          '<div style="display:flex;gap:8px;align-items:center;">' +
-          '<input id="bnOtpIn" data-in type="text" name="otp" inputmode="numeric" autocomplete="one-time-code" pattern="\\d{6}" maxlength="6" aria-describedby="bnOtpHint" required placeholder="000000" style="width:150px;min-height:44px;padding:8px 12px;font:600 16px/1.3 ui-monospace,monospace;letter-spacing:.2em;border:1px solid var(--bn-line,#ccc);border-radius:8px;background:var(--bn-surface,#fff);color:var(--bn-ink,#222);">' +
-          '<button type="submit" data-ok style="' + btnCss + 'background:var(--bn-accent,#287047);border-color:var(--bn-accent,#287047);color:#fff;">확인</button>' +
-          '</div></form>' : "") +
-        '<p data-msg role="status" aria-live="polite" style="margin:10px 0 0;font-size:13px;color:var(--bn-ink-2,#666);">기다리는 중…</p>' +
-        '<div style="text-align:right;margin-top:12px;"><button type="button" data-cancel style="' + btnCss + '">취소</button></div></div>';
+      const btnCss = "min-height:42px;padding:8px 14px;border-radius:10px;border:1px solid var(--bn-line,#d8d8d4);background:var(--bn-surface,#fff);color:var(--bn-ink,#222);font:600 13.5px/1.35 inherit;cursor:pointer;";
+      const priCss = "min-height:42px;padding:8px 14px;border-radius:10px;border:1px solid var(--bn-accent,#287047);background:var(--bn-accent,#287047);color:#fff;font:600 13.5px/1.35 inherit;cursor:pointer;";
+      box.innerHTML =
+        '<div style="background:var(--bn-surface,#fff);color:var(--bn-ink,#222);max-width:440px;width:100%;border-radius:18px;padding:22px;font:14.5px/1.55 var(--bn-font,system-ui,sans-serif);box-shadow:0 14px 36px rgba(0,0,0,.22);">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">' +
+            '<h3 id="bnHoldTitle" style="margin:0;font-size:17.5px;font-weight:800;">🔐 새 기기 관리자 승인</h3>' +
+            '<span style="font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--bn-fill,#f2f2ef);color:var(--bn-ink-2,#555);">' + esc(name) + '</span>' +
+          '</div>' +
+          '<div style="background:var(--bn-bg,#f7f7f4);border:1px solid var(--bn-line,#e5e5e0);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:13.5px;color:var(--bn-ink,#222);">' +
+            '<div style="font-weight:700;margin-bottom:6px;">핸드폰에서 승인해 주세요</div>' +
+            '<ol style="margin:0;padding-left:18px;color:var(--bn-ink-2,#444);">' +
+              '<li style="margin-bottom:4px;"><b>베니 비서앱</b> 알림을 누르거나 <b>승인 · 기기 관리 → 내 관리자</b>로 들어가세요.</li>' +
+              '<li><b>[이 기기 허용]</b>을 누르면 이 화면이 <b>자동으로 로그인</b>됩니다.</li>' +
+            '</ol>' +
+            '<div style="margin-top:8px;font-size:12px;color:var(--bn-ink-3,#777);">한 번 허용하면 이 브라우저는 등록되어 다음부터는 바로 열려요.</div>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;background:var(--bn-ok-soft,#edf7f1);color:var(--bn-accent-strong,#1e5a38);font-size:13px;font-weight:600;margin-bottom:12px;">' +
+            '<span data-msg role="status" aria-live="polite">⏳ 승인 대기 중 · 남은 시간 10:00</span>' +
+            '<button type="button" data-check style="' + btnCss + 'min-height:34px;padding:4px 10px;font-size:12.5px;">지금 확인</button>' +
+          '</div>' +
+          (t.length
+            ? '<details style="margin-bottom:12px;border:1px solid var(--bn-line,#e5e5e0);border-radius:10px;padding:8px 12px;background:var(--bn-surface,#fff);">' +
+                '<summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--bn-ink-2,#555);user-select:none;">📱 폰 앱을 못 쓸 때 · 문자(SMS) 6자리로 비상 인증</summary>' +
+                '<p style="margin:8px 0 8px;font-size:12.5px;color:var(--bn-ink-3,#666);">집 PC가 꺼져 있거나 베니 비서앱 알림이 안 올 때만 비상용으로 사용하세요.</p>' +
+                '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+                  t.map((x, i) => '<button type="button" data-sms="' + i + '" style="' + btnCss + 'min-height:36px;padding:6px 10px;font-size:12.5px;">문자 받기 (' + esc(x) + ')</button>').join("") +
+                '</div>' +
+                '<form data-otp-form method="post" action="#" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--bn-line,#eee);">' +
+                  '<label for="bnOtpIn" style="display:block;font-weight:600;font-size:12.5px;margin-bottom:4px;">문자로 받은 숫자 6자리</label>' +
+                  '<div style="display:flex;gap:8px;align-items:center;">' +
+                    '<input id="bnOtpIn" data-in type="text" name="otp" inputmode="numeric" autocomplete="one-time-code" pattern="\\d{6}" maxlength="6" required placeholder="000000" style="width:140px;min-height:42px;padding:8px 12px;font:700 16px/1.3 ui-monospace,monospace;letter-spacing:.2em;border:1px solid var(--bn-line,#ccc);border-radius:8px;background:var(--bn-surface,#fff);color:var(--bn-ink,#222);">' +
+                    '<button type="submit" data-ok style="' + priCss + '">인증 확인</button>' +
+                  '</div>' +
+                '</form>' +
+                '<p data-sms-msg role="status" aria-live="polite" style="margin:8px 0 0;font-size:12.5px;color:var(--bn-ink-2,#555);"></p>' +
+              '</details>'
+            : "") +
+          '<div style="display:flex;justify-content:flex-end;gap:8px;">' +
+            '<button type="button" data-cancel style="' + btnCss + '">취소</button>' +
+          '</div>' +
+        '</div>';
       document.body.appendChild(box);
-      const msg = s => { box.querySelector("[data-msg]").textContent = s; };
-      const finish = (err, tok) => { if (done) return; done = true; clearTimeout(timer); stopOtp(); box.remove(); err ? reject(err) : resolve(tok); };
-      const ask = extra => call(Object.assign({ holdId: first.holdId, pollKey: first.pollKey, deviceId: dev }, extra || {})).then(x => { saveId(x.deviceId); saveKey(x.deviceKey); if (x.token) finish(null, x.token); return x; });
+      const msgEl = box.querySelector("[data-msg]");
+      const smsMsgEl = box.querySelector("[data-sms-msg]");
+      let statusNote = "";
+      const fmtRem = () => {
+        const s = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+        const m = Math.floor(s / 60), r = s % 60;
+        return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+      };
+      const paintStatus = () => {
+        if (done) return;
+        msgEl.textContent = statusNote || ("⏳ 승인 대기 중 · 남은 시간 " + fmtRem());
+      };
+      const msg = (s, isSms) => {
+        if (isSms && smsMsgEl) { smsMsgEl.textContent = s; return; }
+        statusNote = s;
+        paintStatus();
+      };
+      const finish = (err, tok) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        clearInterval(tickTimer);
+        stopOtp();
+        box.remove();
+        err ? reject(err) : resolve(tok);
+      };
+      const ask = extra => call(Object.assign({ holdId: first.holdId, pollKey: first.pollKey, deviceId: dev }, extra || {})).then(x => {
+        saveId(x.deviceId);
+        saveKey(x.deviceKey);
+        if (x.token) finish(null, x.token);
+        return x;
+      });
       const isTransient = e => {
         const c = String((e && e.code) || "");
         return !navigator.onLine || /unavailable|internal|network|fetch/i.test(c + " " + ((e && e.message) || ""));
       };
-      const poll = () => {
-        if (done) return;
-        ask().then(() => { if (!done) timer = setTimeout(poll, 3000); }).catch(e => {
+      const poll = (manual) => {
+        if (done || checking) return;
+        checking = true;
+        clearTimeout(timer);
+        if (manual) msg("🔄 승인 여부 확인 중…");
+        ask().then(() => {
+          checking = false;
+          if (!done) {
+            if (manual) { statusNote = ""; paintStatus(); }
+            timer = setTimeout(() => poll(false), 3000);
+          }
+        }).catch(e => {
+          checking = false;
           if (done) return;
-          if (isTransient(e)) { msg("연결이 잠깐 끊겼어요 — 다시 확인 중…"); timer = setTimeout(poll, 3000); return; }
+          if (isTransient(e)) {
+            msg("연결이 잠깐 끊겼어요 — 다시 확인 중…");
+            timer = setTimeout(() => poll(false), 3000);
+            return;
+          }
           finish(new Error((e && e.message) || "확인하지 못했어요."));
         });
       };
@@ -79,36 +147,39 @@
           if (otpForm) otpForm.requestSubmit();
         }).catch(() => {});
       };
+      box.querySelector("[data-check]").onclick = () => poll(true);
       box.querySelector("[data-cancel]").onclick = () => finish(new Error("취소했어요."));
       box.querySelectorAll("[data-sms]").forEach(b => b.onclick = () => {
-        msg("문자 보내는 중…");
+        msg("문자 보내는 중…", true);
         ask({ smsSend: Number(b.getAttribute("data-sms")) }).then(x => {
-          msg((x.smsSent || "") + " 번호로 인증번호를 보냈어요.");
+          msg((x.smsSent || "") + " 번호로 인증번호 6자리를 보냈어요.", true);
           if (otpForm) { otpForm.style.display = ""; otpIn.focus(); startOtp(); }
-        }).catch(e => msg((e && e.message) || "문자를 보내지 못했어요."));
+        }).catch(e => msg((e && e.message) || "문자를 보내지 못했어요.", true));
       });
       if (otpForm) otpForm.addEventListener("submit", e => {
         e.preventDefault();
         stopOtp();
         const v = (otpIn.value || "").replace(/\D/g, "");
-        if (v.length !== 6) return msg("6자리를 넣어 주세요.");
-        msg("확인 중…");
-        ask({ smsCode: v }).catch(err => msg((err && err.message) || "인증번호가 맞지 않아요."));
+        if (v.length !== 6) return msg("숫자 6자리를 입력해 주세요.", true);
+        msg("인증번호 확인 중…", true);
+        ask({ smsCode: v }).catch(err => msg((err && err.message) || "인증번호가 맞지 않아요.", true));
       });
-      const cancelBtn = box.querySelector("[data-cancel]");
-      if (cancelBtn) cancelBtn.focus();
-      timer = setTimeout(poll, 3000);
+      tickTimer = setInterval(paintStatus, 1000);
+      paintStatus();
+      box.querySelector("[data-check]").focus();
+      timer = setTimeout(() => poll(false), 2500);
     });
   }
   window.bennyAdminLogin = async function (app, pw) {
     const call = d => app.functions("asia-northeast3").httpsCallable("adminLogin")(d).then(r => (r && r.data) || {});
     const dev = devId();
+    const name = devName();
     /* keyOk: 열쇠를 저장할 수 있음. 이번만 허용(onceOk)은 안 받음 — 이 페이지는 12시간 끝을 챙기지 않아서 */
-    const r = await call({ password: pw, deviceId: dev, deviceKey: devKey(), deviceName: devName(), keyOk: 1 });
+    const r = await call({ password: pw, deviceId: dev, deviceKey: devKey(), deviceName: name, keyOk: 1 });
     saveId(r.deviceId); saveKey(r.deviceKey);
     if (r.token) return r.token;
     if (!r.pending) throw new Error("토큰을 받지 못했어요.");
-    return waitUi(r, dev, call);
+    return waitUi(r, dev, name, call);
   };
   let enrolled = false;
   window.bennyAdminEnroll = function (app) {
