@@ -610,6 +610,68 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
 .wr-guide{border:1px solid rgba(25,211,181,.28);background:rgba(25,211,181,.06);border-radius:10px;padding:8px 11px;margin:8px 0;font-size:13px;line-height:1.45}
 .lab-row label{display:inline-flex;align-items:center;gap:6px}
 @media (max-width:600px){.wr-steps{grid-template-columns:1fr;gap:6px}}
+/* 16분음표 리듬 체득 트레이너 (2026-12-12a) */
+.rt-wrap{display:grid;gap:10px}
+.rt-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.rt-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.rt-badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rt-badge{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--chip);border:1px solid var(--line);color:var(--mute)}
+.rt-badge.pri{background:var(--accent);color:#04241f;border-color:var(--accent)}
+.rt-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.rt-pbtn{text-align:left;padding:8px 9px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
+.rt-pbtn:hover,.rt-pbtn.on{border-color:var(--accent);background:#10302b}
+.rt-pbtn b{display:block;font-size:12.5px}
+.rt-pbtn span{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
+.rt-ctrl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.rt-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rt-togs{display:flex;flex-wrap:wrap;gap:5px}
+.rt-tog{font-size:12px;padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--mute)}
+.rt-tog.on{border-color:var(--accent);background:#10302b;color:var(--text);font-weight:600}
+.rt-live{display:grid;grid-template-columns:5fr 7fr;gap:10px}
+.rt-syls{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center;font-family:ui-monospace,monospace;font-size:12.5px}
+.rt-syl{padding:5px 2px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--mute)}
+.rt-syl.a{color:var(--warn);font-weight:700}
+.rt-syl.cur{background:var(--accent);border-color:var(--accent);color:#04241f;font-weight:800}
+.rt-tapbox{display:flex;gap:10px;align-items:center}
+.rt-tapbtn{min-width:136px;min-height:52px;padding:0 14px;border-radius:11px;border:0;background:var(--warn);color:#2a1e00;font-weight:800;font-size:14px;flex-shrink:0}
+.rt-tapbtn:active{transform:scale(.96)}
+.rt-needle-wrap{position:relative;height:24px;border-radius:7px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin-top:6px}
+.rt-zone{position:absolute;top:0;bottom:0;left:33.3%;width:33.4%;background:rgba(25,211,181,.18)}
+.rt-mid{position:absolute;top:0;bottom:0;left:50%;width:1px;background:var(--mute);opacity:.6}
+.rt-needle{position:absolute;top:2px;bottom:2px;width:7px;margin-left:-3.5px;border-radius:99px;background:var(--accent);opacity:0;transition:left .1s ease-out}
+.rt-needle-lbl{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 8px;font-size:11px;color:var(--mute);pointer-events:none}
+.rt-gridwrap{overflow-x:auto;padding-bottom:2px}
+.rt-grid{min-width:610px;display:grid;gap:5px}
+.rt-grow{display:grid;grid-template-columns:108px repeat(16,minmax(0,1fr));gap:3px;align-items:stretch}
+.rt-grow.dim{opacity:.32}
+.rt-glbl{display:flex;align-items:center;justify-content:space-between;padding:0 7px;border-radius:7px;background:var(--bg);border:1px solid var(--line);font-size:12px}
+.rt-glbl b{font-size:12.5px} .rt-glbl small{display:block;font-size:10.5px;color:var(--mute);line-height:1.15}
+.rt-glbl .cd{font-family:ui-monospace,monospace;font-weight:700;font-size:11.5px;color:var(--accent)}
+.rt-cell{position:relative;height:36px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--mute);font-family:ui-monospace,monospace;font-size:11.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;user-select:none;line-height:1.05}
+.rt-cell.beat0{border-color:#353d47}
+.rt-cell.bsep{margin-left:2px}
+.rt-cell.down{background:var(--accent);border-color:var(--accent);color:#04241f;font-weight:800}
+.rt-cell.sync{background:var(--warn);border-color:var(--warn);color:#2a1e00;font-weight:900}
+.rt-cell.build{background:#2d6cdf;border-color:#4b85f0;color:#fff;font-weight:700}
+.rt-cell.sus{background:rgba(45,108,223,.18);border-color:rgba(75,133,240,.35)}
+.rt-cell.empty1{border:1px dashed var(--err);color:var(--err);font-weight:700}
+.rt-cell.cur{outline:2px solid var(--text);transform:scale(1.06);z-index:2}
+.rt-cell.pulse{outline:2px solid #fff;box-shadow:0 0 10px var(--warn);transform:scale(1.12);z-index:3}
+.rt-cell.edit{cursor:pointer}
+.rt-sdot{position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:#c08bff;opacity:.25}
+.rt-sdot.on{opacity:.95}
+.rt-jdot{position:absolute;bottom:2px;right:2px;width:6px;height:6px;border-radius:50%;opacity:0}
+.rt-leg{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--mute)}
+.rt-leg span{display:inline-flex;align-items:center;gap:4px}
+.rt-leg i{display:inline-block;width:11px;height:11px;border-radius:3px}
+.rt-tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12.5px;color:var(--mute);line-height:1.5}
+.rt-tips b{display:block;color:var(--text);margin-bottom:2px}
+@media (max-width:760px){
+  .rt-presets{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rt-ctrl,.rt-live,.rt-tips{grid-template-columns:1fr}
+  .rt-tapbox{flex-direction:column;align-items:stretch}
+  .rt-tapbtn{min-width:0;width:100%}
+}
 </style>
 </head>
 <body>
@@ -620,9 +682,11 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
 </div></header>
 
 <main class="wrap">
-  <nav class="mainnav" id="mainnav"><button data-main="songs" class="on">🎸 곡</button><button data-main="book">📖 이론 책</button><button data-main="write">✍️ 작곡</button></nav>
+  <nav class="mainnav" id="mainnav"><button data-main="songs" class="on">🎸 곡</button><button data-main="book">📖 이론 책</button><button data-main="rhythm">🥁 리듬</button><button data-main="write">✍️ 작곡</button></nav>
   <!-- ============ 이론 책 ============ -->
   <section id="vBook" class="bk" hidden><div id="bookToc"></div><div id="bookPage" class="bkp" hidden></div></section>
+  <!-- ============ 리듬 체득 ============ -->
+  <section id="vRhythm" hidden></section>
   <!-- ============ 작곡 ============ -->
   <section id="vWrite" hidden><div id="writeBox" class="wr"></div></section>
   <!-- ============ HOME ============ -->
@@ -732,8 +796,10 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
           <button data-v="tab">악보</button>
           <button data-v="info">해설</button>
           <button data-v="arr">편곡</button>
+          <button data-v="rhythm">🥁 리듬</button>
           <button class="mixtog" id="mixTog" title="트랙 믹서 접기/펼치기">🎚 믹서 숨기기</button>
         </div>
+        <div id="pRhythm" hidden></div>
         <div id="pArr" hidden></div>
         <div id="pInfo" hidden><div id="lessonBox"></div><div id="infoBox" class="teach"></div></div>
         <div id="pChords" hidden>
@@ -862,7 +928,7 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
 
 <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.5.0/dist/alphaTab.min.js" defer></script>
 <script>
-const BUILD = "2026-12-06f";
+const BUILD = "2026-12-12a";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -1578,6 +1644,7 @@ function unlockPool() {
 }
 ["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, unlockPool, true));
 function stopAll() {
+  if (typeof rtStop === "function") rtStop();
   if (WAE) { WA.gen++; if (WA.srcs.length) waStopSrcs(); WA.playing = false; WA.bufs = {}; WA.stems = false; WA.off = 0; }
   P.abort?.abort(); P.ready = false; P.stems = false; P.pos = 0; P.pending = null;
   allEls().forEach(freeEl); P.metroEl = null; P.mixEl = null; P.audios = {}; P.master = null; P.playing = false; $("#play").textContent = "▶";
@@ -2732,7 +2799,7 @@ $("#lyrSave").onclick = async () => {
 /* ---------------- tab / score ---------------- */
 let tabLoaded = false, atApi = null, tabBars = [], tabMode = "auto", tabbarMenu = false;
 let VIEW = null; // 한 번에 하나만 열림, 연 탭을 다시 누르면 닫힘, 곡을 열면 다 닫힌 채로 시작 (2026-10-18 Benny)
-const VIEW_EL = () => ({ chords: $("#pChords"), lyrics: $("#pLyrics"), tab: $("#pTab"), info: $("#pInfo"), arr: $("#pArr") });
+const VIEW_EL = () => ({ chords: $("#pChords"), lyrics: $("#pLyrics"), tab: $("#pTab"), info: $("#pInfo"), arr: $("#pArr"), rhythm: $("#pRhythm") });
 function applyViews() {
   $$("#tabs [data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === VIEW));
   for (const [k, el] of Object.entries(VIEW_EL())) el.hidden = k !== VIEW;
@@ -2740,6 +2807,8 @@ function applyViews() {
   if ((VIEW === "lyrics" || VIEW === "tab" || VIEW === "chords") && P.song && (!LYR || LYR.busy)) loadLyrics(); // 코드 그리드·악보 화면에도 가사 한 줄
   if (VIEW === "chords" && P.song && CH_OPT.mode !== "compact" && CH_OPT.lyr && LYR?.lines?.length && !document.querySelector("#cgrid .blyr")) buildChords();
   if (VIEW === "info" && P.song && (!LESSON || LESSON.busy)) loadLesson();
+  if (VIEW === "rhythm" && P.song) rtMount($("#pRhythm"), P.song);
+  else if (MAIN !== "rhythm" && typeof rtStop === "function") rtStop();
   clearTimeout(ARRT); if (VIEW === "arr" && P.song) arrLoad();
   lastIdx = -2; lastBar = -2; lastBeat = -2; if (P.song) { CH_SCROLL_HOLD = 0; render(true); }
 }
@@ -3235,7 +3304,13 @@ $("#rew").onclick = () => goTo(cur() - 5); $("#fwd").onclick = () => goTo(cur() 
   };
 })();
 document.addEventListener("keydown", e => {
-  if ($("#vSong").hidden || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || document.querySelector("dialog[open]") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || document.querySelector("dialog[open]") || e.ctrlKey || e.metaKey || e.altKey) return;
+  const rtOn = !$("#vRhythm").hidden || (!$("#vSong").hidden && VIEW === "rhythm");
+  if (rtOn) {
+    if (e.code === "Space" && !e.repeat) { e.preventDefault(); rtIsPlaying() ? rtTap() : rtStart(); return; }
+    if (e.code === "Enter" && !e.repeat) { e.preventDefault(); rtIsPlaying() ? rtStop() : rtStart(); return; }
+  }
+  if ($("#vSong").hidden) return;
   if (e.code === "Space") { e.preventDefault(); $("#play").click(); }
   else if (e.code === "ArrowLeft") { e.preventDefault(); e.shiftKey ? goTo(cur() - 5) : stepBar(-1); }
   else if (e.code === "ArrowRight") { e.preventDefault(); e.shiftKey ? goTo(cur() + 5) : stepBar(1); }
@@ -3301,10 +3376,12 @@ function showMain(view, arg) {
     view = "songs"; arg = undefined;
   }
   if (view !== "write") { clearTimeout(WGEN); wSaveNow(); cpStop(); }
-  MAIN = view; $("#vHome").hidden = view !== "songs"; $("#vBook").hidden = view !== "book"; $("#vWrite").hidden = view !== "write"; $("#mainnav").hidden = false;
+  if (view !== "rhythm" && typeof rtStop === "function") rtStop();
+  MAIN = view; $("#vHome").hidden = view !== "songs"; $("#vBook").hidden = view !== "book"; $("#vRhythm").hidden = view !== "rhythm"; $("#vWrite").hidden = view !== "write"; $("#mainnav").hidden = false;
   $$("#mainnav button").forEach(b => b.classList.toggle("on", b.dataset.main === view));
   if (view === "songs") { location.hash = ""; loadLib(); loadJobs(); }
   if (view === "book") arg ? bookOpen(arg) : bookToc();
+  if (view === "rhythm") { location.hash = "#rhythm"; rtMount($("#vRhythm"), null); }
   if (view === "write") arg ? writeOpen(arg) : writeHome();
   window.scrollTo(0, 0);
 }
@@ -4677,6 +4754,410 @@ async function wGenPoll() { // 만드는 중이면 3초마다 · 끝나면 새 �
     try { const r = await api(`/api/write/${id}`); if (WN?.id === id) { WN.versions = r.versions; WN.updated = r.updated; LS.set("wn:" + id, r); wVersDraw(); toast(st.detail || "새 판이 나왔어요"); } } catch {}
   }
 }
+/* ---------------- 16분음표 리듬 체득 트레이너 (2026-12-12a) ---------------- */
+const RT_SLOTS = ["1", "e", "&", "a", "2", "e", "&", "a", "3", "e", "&", "a", "4", "e", "&", "a"];
+const RT_SYLS = ["원", "이", "앤", "아"];
+const RT_SYNTH_ACC = new Set([0, 3, 6, 9, 12]);
+const RT_SYNTH_FREQS = [293.66, 329.63, 587.33, 293.66, 329.63, 554.37, 329.63, 493.88, 739.99, 293.66, 329.63, 659.25, 293.66, 329.63, 587.33, 493.88];
+const RT_CHORDS = {
+  E5: [82.41, 123.47, 164.81, 246.94],
+  D5: [146.83, 220.0, 293.66, 440.0],
+  A5: [110.0, 164.81, 220.0, 329.63],
+  C5: [130.81, 196.0, 261.63, 392.0],
+};
+const RT_ALIVE_BARS = [
+  { id: 0, label: "M1", sub: "브레이크 1", chord: "E5", hint: "1박에 딱 한 방! 2·3·4박은 신스만 흘러갑니다", hits: { 0: { dur: 1.7, type: "down" } }, sus: [1], drums: { 0: "crash" }, synth: true, taps: [0] },
+  { id: 1, label: "M2", sub: "브레이크 2", chord: "E5", hint: "1박 치고 → 4박 바로 앞 [3a]에서 16분음표 1칸 당김!", hits: { 0: { dur: 1.7, type: "down" }, 11: { dur: 2.6, type: "sync", tag: "←4" } }, sus: [1, 12, 13], drums: { 0: "crash", 11: "crash" }, synth: true, taps: [0, 11] },
+  { id: 2, label: "M3", sub: "★ 3연타!", chord: "D5", hint: "1박 치고 → [3a · 4e · 4a] 엇박 3연타! (아!-이!-아!)", hits: { 0: { dur: 1.7, type: "down" }, 11: { dur: 1.6, type: "sync", tag: "①" }, 13: { dur: 1.6, type: "sync", tag: "②" }, 15: { dur: 2.2, type: "sync", tag: "③→" } }, sus: [1, 12, 14], drums: { 0: "crash", 11: "snarekick", 13: "snarekick", 15: "crash" }, synth: true, taps: [0, 11, 13, 15] },
+  { id: 3, label: "M4", sub: "1박 비움!", chord: "D5", hint: "직전 4a가 1박을 먹음 → 1박은 안 치고! 다시 [3a] 한 방!", hits: { 11: { dur: 2.2, type: "sync", tag: "←4" } }, sus: [0, 12], empty1: [0], drums: { 11: "crash" }, synth: true, taps: [11] },
+  { id: 4, label: "M5", sub: "한박 빨리!", chord: "A5", hint: "1박 치고 → 여기만 [2a] (3박 앞 당김)! 뒤는 픽 슬라이드", hits: { 0: { dur: 1.7, type: "down" }, 7: { dur: 2.6, type: "sync", tag: "←3" } }, sus: [1, 8, 9], drums: { 0: "crash", 7: "crash" }, synth: true, taps: [0, 7] },
+  { id: 5, label: "M6", sub: "정박 빌드업", chord: "A5", hint: "정박 복귀! 드럼 1·2·3·4 쿵-쿵-쿵-쿵 + A5 꽉 채우기", hits: { 0: { dur: 4, type: "build" }, 4: { dur: 4, type: "build" }, 8: { dur: 4, type: "build" }, 12: { dur: 4, type: "build" } }, sus: [1,2,3,5,6,7,9,10,11,13,14,15], drums: { 0: "kick", 4: "snarekick", 8: "kick", 12: "snarekick" }, synth: true, taps: [0, 4, 8, 12] },
+  { id: 6, label: "M7", sub: "정박 빌드업", chord: "C5", hint: "C5로 코드 올리며 1·2·3·4 정박 쿵-쿵-쿵-쿵!", hits: { 0: { dur: 4, type: "build" }, 4: { dur: 4, type: "build" }, 8: { dur: 4, type: "build" }, 12: { dur: 4, type: "build" } }, sus: [1,2,3,5,6,7,9,10,11,13,14,15], drums: { 0: "kick", 4: "snarekick", 8: "kick", 12: "snarekick" }, synth: true, taps: [0, 4, 8, 12] },
+  { id: 7, label: "M8", sub: "16연타!", chord: "C5", hint: "16분음표 16연타 크레센도 → 다음 마디 1박에 쾅 멈춤!", hits: Object.fromEntries(Array.from({ length: 16 }, (_, i) => [i, { dur: 0.9, type: i % 4 === 0 ? "down" : "build16" }])), sus: [], drums: Object.fromEntries(Array.from({ length: 16 }, (_, i) => [i, i % 2 === 0 ? "snare_hi" : "snare_lo"])), synth: false, taps: [0, 4, 8, 12] },
+  { id: 8, label: "M9", sub: "완전 정적 1", chord: "STOP", hint: "1박에 쾅!! 찍고 완전 멈춤 → 보컬 솔로 시작 (1/2마디)", hits: { 0: { dur: 1.5, type: "down", tag: "!" } }, sus: [], drums: { 0: "crash" }, synth: false, taps: [0] },
+  { id: 9, label: "M10", sub: "보컬 쉼 2", chord: "REST", hint: "보컬 마무리 (2/2마디 · 총 8박 카운트) → 다음 1박 메인 리프 폭발!", hits: {}, sus: [], drums: {}, synth: false, taps: [] }
+];
+const RT_ALIVE_LOOPS = { all: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], sync: [0, 1, 2, 3, 4], m34: [2, 3], end: [4, 5, 6, 7, 8, 9] };
+const RT_MODES = {
+  alive: { name: "터치드 — Alive 인트로 브레이크 (106 BPM · M1~M10)", baseBpm: 106 },
+  sync1: { name: "16분음표 기본 당김음 (1 · 3a · 4 · 2a)", baseBpm: 100 },
+  sync3: { name: "마의 3연타 드릴 (1 · 3a · 4e · 4a → 다음 1박 쉼)", baseBpm: 100 },
+  custom: { name: "내 패턴 직접 찍기 (칸을 눌러 변경)", baseBpm: 100 },
+};
+let RT = {
+  box: null, mode: "alive", bpm: 74, baseBpm: 106, loop: "sync",
+  layers: { click: true, sub: true, guitar: true, synth: false, drums: true, countIn: true },
+  custom: LS.get("rtCustom", [
+    { 0: "down", 11: "sync" },
+    { 0: "down", 7: "sync" },
+  ]),
+  playing: false, timer: null, raf: null, nextT: 0, seqI: 0, slotI: 0, inCnt: false, cntSlot: 0,
+  q: [], targets: [], lastCell: null, stats: { hits: 0, perf: 0, errs: [] },
+  ac: null, dist: null, noise: null, cells: {},
+};
+function rtIsPlaying() { return RT.playing; }
+function rtBars() {
+  if (RT.mode === "alive") return RT_ALIVE_BARS;
+  if (RT.mode === "sync1") return [
+    { id: 0, label: "1마디", sub: "정박+3a", chord: "E5", hint: "1박 치고 → 4박 바로 앞 [3a] 16분음표 당김!", hits: { 0: { dur: 1.7, type: "down" }, 11: { dur: 2.5, type: "sync", tag: "←4" } }, sus: [1, 12, 13], drums: { 0: "kick", 4: "snarekick", 8: "kick", 11: "crash" }, synth: false, taps: [0, 11] },
+    { id: 1, label: "2마디", sub: "정박+2a", chord: "A5", hint: "1박 치고 → 3박 바로 앞 [2a] 16분음표 당김!", hits: { 0: { dur: 1.7, type: "down" }, 7: { dur: 2.5, type: "sync", tag: "←3" } }, sus: [1, 8, 9], drums: { 0: "kick", 4: "snarekick", 7: "crash", 12: "snarekick" }, synth: false, taps: [0, 7] },
+  ];
+  if (RT.mode === "sync3") return [
+    { id: 0, label: "1마디", sub: "★ 3연타", chord: "D5", hint: "1박 치고 → [3a · 4e · 4a] 아!-이!-아! 3연타", hits: { 0: { dur: 1.7, type: "down" }, 11: { dur: 1.6, type: "sync", tag: "①" }, 13: { dur: 1.6, type: "sync", tag: "②" }, 15: { dur: 2.2, type: "sync", tag: "③→" } }, sus: [1, 12, 14], drums: { 0: "kick", 4: "snarekick", 11: "snarekick", 13: "snarekick", 15: "crash" }, synth: false, taps: [0, 11, 13, 15] },
+    { id: 1, label: "2마디", sub: "1박 비움", chord: "D5", hint: "직전 4a가 1박을 먹음 → 1박은 안 치고 [3a] 한 방!", hits: { 11: { dur: 2.2, type: "sync", tag: "←4" } }, sus: [0, 12], empty1: [0], drums: { 4: "snarekick", 11: "crash", 12: "snarekick" }, synth: false, taps: [11] },
+  ];
+  return RT.custom.map((mp, idx) => {
+    const hits = {}, taps = [], drums = {};
+    for (const [k, tp] of Object.entries(mp || {})) {
+      const i = +k; hits[i] = { dur: 1.6, type: tp }; taps.push(i);
+      if (tp === "sync") drums[i] = "crash";
+    }
+    drums[0] = drums[0] || "kick"; drums[4] = "snarekick"; drums[8] = "kick"; drums[12] = "snarekick";
+    return { id: idx, label: `${idx + 1}마디`, sub: "직접 편집", chord: idx ? "A5" : "E5", hint: "칸을 눌러 쉼 → 정박(■) → 당김음(★) 으로 바꿔 연습하세요", hits, sus: [], drums, synth: false, taps: taps.sort((a, b) => a - b) };
+  });
+}
+function rtLoopSeq() {
+  const bs = rtBars();
+  if (RT.mode === "alive") return (RT_ALIVE_LOOPS[RT.loop] || RT_ALIVE_LOOPS.sync).filter(i => i < bs.length);
+  return bs.map((_, i) => i);
+}
+function rtEnsureAudio() {
+  ensureAC();
+  const ac = P.ac || RT.ac || (RT.ac = new (window.AudioContext || window.webkitAudioContext)());
+  if (ac.state === "suspended") ac.resume().catch(() => {});
+  if (!RT.dist) {
+    const n = 2048, c = new Float32Array(n), k = 34;
+    for (let i = 0; i < n; i++) { const x = (i * 2) / n - 1; c[i] = ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x)); }
+    RT.dist = c;
+    const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.4), ac.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    RT.noise = buf;
+  }
+  return ac;
+}
+function rtClick(ac, t, kind) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = "triangle";
+  const cfg = kind === "down" ? [1650, 0.30, 0.032] : kind === "beat" ? [1100, 0.21, 0.024] : [840, 0.07, 0.014];
+  o.frequency.setValueAtTime(cfg[0], t);
+  g.gain.setValueAtTime(cfg[1], t); g.gain.exponentialRampToValueAtTime(0.001, t + cfg[2]);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.04);
+}
+function rtGuitar(ac, t, chord, dur, acc = 1) {
+  const fs = RT_CHORDS[chord] || RT_CHORDS.E5, sum = ac.createGain();
+  sum.gain.setValueAtTime(0.001, t); sum.gain.linearRampToValueAtTime(0.28 * acc, t + 0.007);
+  sum.gain.setValueAtTime(0.22 * acc, t + Math.max(0.02, dur - 0.025)); sum.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  const sh = ac.createWaveShaper(); sh.curve = RT.dist; sh.oversample = "2x";
+  const cab = ac.createBiquadFilter(); cab.type = "lowpass"; cab.frequency.setValueAtTime(2400, t);
+  const hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.setValueAtTime(75, t);
+  const m = ac.createGain(); m.gain.setValueAtTime(0.5, t);
+  sum.connect(sh); sh.connect(cab); cab.connect(hp); hp.connect(m); m.connect(ac.destination);
+  fs.forEach((f, i) => {
+    const o = ac.createOscillator(), og = ac.createGain();
+    o.type = i < 2 ? "sawtooth" : "square"; o.frequency.setValueAtTime(f, t); o.detune.setValueAtTime((i - 1.5) * 4, t);
+    og.gain.setValueAtTime(i === 0 ? 0.42 : 0.24, t); o.connect(og); og.connect(sum); o.start(t); o.stop(t + dur + 0.03);
+  });
+}
+function rtSynth(ac, t, slot, s16) {
+  const acc = RT_SYNTH_ACC.has(slot), o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+  o.type = "sawtooth"; o.frequency.setValueAtTime(RT_SYNTH_FREQS[slot % 16], t);
+  f.type = "bandpass"; f.frequency.setValueAtTime(acc ? 1800 : 1200, t); f.Q.setValueAtTime(1.4, t);
+  g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(acc ? 0.13 : 0.08, t + 0.005); g.gain.exponentialRampToValueAtTime(0.001, t + s16 * 0.88);
+  o.connect(f); f.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + s16);
+}
+function rtDrum(ac, t, kind) {
+  if (kind === "kick" || kind === "crash" || kind === "snarekick") {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.09);
+    g.gain.setValueAtTime(0.42, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.13);
+  }
+  if (kind !== "kick") {
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = RT.noise; f.type = kind === "crash" ? "highpass" : "bandpass"; f.frequency.setValueAtTime(kind === "crash" ? 4200 : 1800, t);
+    const amp = kind === "crash" ? 0.2 : kind === "snare_lo" ? 0.13 : 0.22, dur = kind === "crash" ? 0.25 : 0.085;
+    g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f); f.connect(g); g.connect(ac.destination); src.start(t); src.stop(t + dur + 0.02);
+  }
+}
+function rtSchedSlot(ac, t) {
+  const s16 = (60 / RT.bpm) / 4;
+  if (RT.inCnt) {
+    if (RT.cntSlot % 4 === 0) rtClick(ac, t, RT.cntSlot === 0 ? "down" : "beat");
+    else if (RT.layers.sub) rtClick(ac, t, "sub");
+    RT.q.push({ t, cnt: true, beat: Math.floor(RT.cntSlot / 4) + 1, slot: RT.cntSlot });
+    RT.cntSlot++;
+    if (RT.cntSlot >= 16) { RT.inCnt = false; RT.seqI = 0; RT.slotI = 0; }
+    return;
+  }
+  const bs = rtBars(), seq = rtLoopSeq(), bar = bs[seq[RT.seqI % seq.length]] || bs[0], slot = RT.slotI;
+  if (RT.layers.click && slot % 4 === 0) rtClick(ac, t, slot === 0 ? "down" : "beat");
+  else if (RT.layers.sub && slot % 4 !== 0) rtClick(ac, t, "sub");
+  if (RT.layers.synth && bar.synth) rtSynth(ac, t, slot, s16);
+  const hit = bar.hits[slot];
+  if (RT.layers.guitar && hit) rtGuitar(ac, t, bar.chord, hit.dur * s16, hit.type === "sync" ? 1.15 : hit.type === "build16" ? 0.55 + (slot / 16) * 0.55 : 1);
+  if (RT.layers.drums && bar.drums[slot]) rtDrum(ac, t, bar.drums[slot]);
+  if (bar.taps.includes(slot)) { RT.targets.push({ t, barId: bar.id, slot, judged: false }); if (RT.targets.length > 60) RT.targets.shift(); }
+  RT.q.push({ t, cnt: false, barId: bar.id, slot, hit: !!hit });
+  RT.slotI++;
+  if (RT.slotI >= 16) { RT.slotI = 0; RT.seqI = (RT.seqI + 1) % seq.length; }
+}
+function rtTick() {
+  if (!RT.playing) return;
+  const ac = P.ac || RT.ac; if (!ac) return;
+  const s16 = (60 / RT.bpm) / 4;
+  while (RT.nextT < ac.currentTime + 0.11) { rtSchedSlot(ac, RT.nextT); RT.nextT += s16; }
+}
+function rtVisual() {
+  if (!RT.playing || !RT.box) return;
+  const ac = P.ac || RT.ac; if (!ac) return;
+  const now = ac.currentTime, bs = rtBars();
+  while (RT.q.length && RT.q[0].t <= now + 0.015) {
+    const ev = RT.q.shift();
+    const syl = ev.slot % 4;
+    for (let i = 0; i < 4; i++) { const e = $("#rtSyl" + i); if (e) e.classList.toggle("cur", i === syl); }
+    if (ev.cnt) {
+      if ($("#rtSec")) $("#rtSec").textContent = `카운트인 준비! (${ev.beat}/4)`;
+      if ($("#rtBeat")) $("#rtBeat").textContent = ev.beat;
+      if ($("#rtSylBig")) $("#rtSylBig").textContent = `${ev.beat} - ${RT_SYLS[syl]}`;
+      if ($("#rtHint")) $("#rtHint").textContent = "발로 정박(1·2·3·4)을 밟고 진입 준비하세요!";
+    } else {
+      const bar = bs[ev.barId] || bs[0];
+      if (RT.lastCell) RT.lastCell.classList.remove("cur", "pulse");
+      const c = RT.cells[`${ev.barId}-${ev.slot}`];
+      if (c) { c.classList.add(ev.hit ? "pulse" : "cur"); RT.lastCell = c; }
+      const bNum = Math.floor(ev.slot / 4) + 1;
+      if ($("#rtSec")) $("#rtSec").textContent = `${bar.label} · ${bar.sub}`;
+      if ($("#rtCd")) $("#rtCd").textContent = bar.chord;
+      if ($("#rtBeat")) $("#rtBeat").textContent = `${bNum}${syl === 0 ? "" : RT_SLOTS[ev.slot]}`;
+      if ($("#rtSylBig")) $("#rtSylBig").textContent = `${["원", "투", "쓰리", "포"][bNum - 1]}-${RT_SYLS[syl]}`;
+      if ($("#rtHint")) $("#rtHint").textContent = bar.hint;
+    }
+  }
+  RT.raf = requestAnimationFrame(rtVisual);
+}
+function rtStart() {
+  if (RT.playing) return rtStop();
+  if (P.playing) setPlaying(false);
+  const ac = rtEnsureAudio();
+  RT.playing = true; RT.q = []; RT.targets = [];
+  RT.inCnt = RT.layers.countIn; RT.cntSlot = 0; RT.seqI = 0; RT.slotI = 0;
+  RT.nextT = ac.currentTime + 0.06;
+  const pb = $("#rtPlay"); if (pb) pb.textContent = "⏸ 일시정지";
+  RT.timer = setInterval(rtTick, 20);
+  RT.raf = requestAnimationFrame(rtVisual);
+}
+function rtStop() {
+  RT.playing = false;
+  if (RT.timer) { clearInterval(RT.timer); RT.timer = null; }
+  if (RT.raf) { cancelAnimationFrame(RT.raf); RT.raf = null; }
+  if (RT.lastCell) { RT.lastCell.classList.remove("cur", "pulse"); RT.lastCell = null; }
+  const pb = $("#rtPlay"); if (pb) pb.textContent = "▶ 재생";
+  if ($("#rtSec") && !RT.playing) $("#rtSec").textContent = "정지됨 — ▶ 재생 또는 Space로 시작";
+}
+function rtTap() {
+  const v = $("#rtVerdict"), nd = $("#rtNeedle"), st = $("#rtStats");
+  if (!RT.playing) { if (v) v.textContent = "먼저 ▶ 재생을 누른 뒤 스트로크하세요!"; return; }
+  const ac = P.ac || RT.ac; if (!ac) return;
+  const now = ac.currentTime;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(660, now); o.frequency.exponentialRampToValueAtTime(320, now + 0.045);
+  g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+  o.connect(g); g.connect(ac.destination); o.start(now); o.stop(now + 0.055);
+  let best = null, bAbs = 0.19;
+  for (const tg of RT.targets) { if (tg.judged) continue; const d = now - tg.t; if (Math.abs(d) < bAbs) { bAbs = Math.abs(d); best = { tg, ms: Math.round(d * 1000) }; } }
+  if (!best) { if (v) { v.textContent = "❌ 쉼표 구간에 쳤어요! (히트 자리만)"; v.style.color = "var(--err)"; } return; }
+  best.tg.judged = true; const ms = best.ms, abs = Math.abs(ms);
+  RT.stats.hits++; RT.stats.errs.push(ms);
+  const pct = Math.max(4, Math.min(96, 50 + (ms / 120) * 50));
+  if (nd) { nd.style.left = pct + "%"; nd.style.opacity = "1"; }
+  const c = RT.cells[`${best.tg.barId}-${best.tg.slot}`], jd = c?.querySelector(".rt-jdot");
+  const sgn = ms > 0 ? `+${ms}ms 늦음` : ms < 0 ? `${ms}ms 빠름` : "0ms 칼박!";
+  const col = abs <= 40 ? "var(--accent)" : abs <= 95 ? "var(--warn)" : "var(--err)";
+  if (abs <= 40) RT.stats.perf++;
+  if (v) { v.textContent = (abs <= 40 ? "✅ PERFECT! " : abs <= 95 ? "⚡ GOOD " : "❌ 어긋남 ") + `(${sgn})`; v.style.color = col; }
+  if (nd) nd.style.background = col;
+  if (jd) { jd.style.background = col; jd.style.opacity = "1"; }
+  const avg = Math.round(RT.stats.errs.reduce((a, b) => a + b, 0) / RT.stats.errs.length);
+  const tend = Math.abs(avg) < 10 ? "칼박" : avg < 0 ? `${avg}ms 빠름` : `+${avg}ms 늦음`;
+  if (st) st.textContent = `PERFECT ${RT.stats.perf}/${RT.stats.hits} · 평균 ${tend}`;
+}
+function rtResetStats() {
+  RT.stats = { hits: 0, perf: 0, errs: [] };
+  if ($("#rtVerdict")) { $("#rtVerdict").textContent = "재생 중 Space 또는 스트로크 버튼으로 타이밍 채점"; $("#rtVerdict").style.color = "var(--mute)"; }
+  if ($("#rtStats")) $("#rtStats").textContent = "명중 0/0 · 평균 0ms";
+  if ($("#rtNeedle")) $("#rtNeedle").style.opacity = "0";
+  RT.box?.querySelectorAll(".rt-jdot").forEach(d => d.style.opacity = "0");
+}
+function rtDrawGrid() {
+  const g = $("#rtGrid"); if (!g) return;
+  const bs = rtBars(), active = new Set(rtLoopSeq()), edit = RT.mode === "custom";
+  RT.cells = {};
+  const head = `<div class="rt-grow" style="font-size:11px;color:var(--mute);padding-bottom:3px;border-bottom:1px solid var(--line)"><div>마디 / 코드</div>${RT_SLOTS.map((s, i) => `<div style="text-align:center;${i % 4 === 0 ? "font-weight:800;color:var(--text)" : i % 4 === 3 ? "color:var(--warn);font-weight:700" : ""}">${s}</div>`).join("")}</div>`;
+  const rows = bs.map(b => {
+    const cells = RT_SLOTS.map((sn, s) => {
+      const h = b.hits[s], sus = b.sus.includes(s), emp = b.empty1 && b.empty1.includes(s), sAcc = b.synth && RT_SYNTH_ACC.has(s);
+      let cls = "rt-cell", txt = "·";
+      if (s % 4 === 0) cls += " beat0";
+      if (s > 0 && s % 4 === 0) cls += " bsep";
+      if (edit) cls += " edit";
+      if (h) {
+        cls += h.type === "sync" ? " sync" : h.type === "down" ? " down" : " build";
+        txt = h.type === "build16" ? "•" : `<span>${sn}</span>${h.tag ? `<span style="font-size:10px">${h.tag}</span>` : ""}`;
+      } else if (emp) { cls += " empty1"; txt = `<span>×</span><span style="font-size:9.5px">쉼</span>`; }
+      else if (sus) { cls += " sus"; txt = "─"; }
+      return `<div class="${cls}" data-b="${b.id}" data-s="${s}">${txt}${sAcc ? `<i class="rt-sdot${RT.layers.synth ? " on" : ""}"></i>` : ""}<i class="rt-jdot"></i></div>`;
+    }).join("");
+    return `<div class="rt-grow${active.has(b.id) ? "" : " dim"}"><div class="rt-glbl"><div><b>${b.label}</b><small>${b.sub}</small></div><span class="cd">${b.chord}</span></div>${cells}</div>`;
+  }).join("");
+  g.innerHTML = head + rows;
+  g.querySelectorAll(".rt-cell").forEach(el => {
+    const b = +el.dataset.b, s = +el.dataset.s;
+    RT.cells[`${b}-${s}`] = el;
+    if (edit) el.onclick = () => {
+      const mp = RT.custom[b] || (RT.custom[b] = {});
+      if (!mp[s]) mp[s] = "down";
+      else if (mp[s] === "down") mp[s] = "sync";
+      else delete mp[s];
+      LS.set("rtCustom", RT.custom); rtDrawGrid();
+    };
+  });
+}
+function rtMount(box, song) {
+  if (!box) return;
+  if (RT.box && RT.box !== box) { rtStop(); RT.box.innerHTML = ""; }
+  RT.box = box;
+  const isAliveSong = song && (song.youtube_id === "BGKa3OWynXw" || /alive/i.test(song.title || ""));
+  if (song && !isAliveSong && RT.mode === "alive" && !box.dataset.init) {
+    RT.mode = "sync1"; RT.baseBpm = Math.max(55, Math.min(180, Math.round(song.tempo || 100))); RT.bpm = Math.round(RT.baseBpm * 0.75);
+  } else if (isAliveSong && !box.dataset.init) {
+    RT.mode = "alive"; RT.baseBpm = 106; RT.bpm = 74; RT.loop = "sync";
+  }
+  box.dataset.init = "1";
+  const pct = Math.round((RT.bpm / RT.baseBpm) * 100);
+  const aliveLoopBtn = song && isAliveSong && P.bars?.length > 33
+    ? `<button class="btn xs pri" id="rtRealLoop">🎧 원곡 브레이크 (24~33마디) 구간 반복</button>` : "";
+  const presetsHtml = RT.mode === "alive" ? `<div class="rt-presets">
+    <button class="rt-pbtn" data-rp="1"><b>1단계 · 뼈대 입문</b><span>65% (69 BPM) · 신스 OFF · M1~M5</span></button>
+    <button class="rt-pbtn" data-rp="2"><b style="color:var(--warn)">2단계 · 마의 3연타</b><span>75% (80 BPM) · M3~M4 집중</span></button>
+    <button class="rt-pbtn" data-rp="3"><b>3단계 · 신스 함정</b><span>85% (90 BPM) · 신스 ON · 전체</span></button>
+    <button class="rt-pbtn" data-rp="4"><b style="color:var(--accent)">4단계 · 콘서트 원속</b><span>100% (106 BPM) · 실전 전체</span></button>
+  </div>` : "";
+  const loopHtml = RT.mode === "alive" ? `<div class="rt-row" style="margin-top:6px"><span class="small mute">구간:</span>
+    ${[["all", "전체 M1~M10"], ["sync", "핵심 M1~M5"], ["m34", "★ 3연타 M3~M4"], ["end", "빌드업 M5~M10"]].map(([k, lb]) =>
+      `<button class="btn xs${RT.loop === k ? " pri" : ""}" data-rl="${k}">${lb}</button>`).join("")}</div>` : "";
+  const togList = [["click", "🔔 정박 1·2·3·4"], ["sub", "⏱ 16분음표 e·&·a"], ["guitar", "🎸 기타 가이드"], ...(RT.mode === "alive" ? [["synth", "🎹 신스 함정 (3칸씩)"]] : []), ["drums", "🥁 드럼"], ["countIn", "4박 카운트인"]];
+  box.innerHTML = `<div class="rt-wrap">
+    <div class="rt-card">
+      <div class="rt-top">
+        <div class="rt-badges">
+          <span class="rt-badge pri">${RT.baseBpm} BPM · 4/4</span>
+          <select id="rtModeSel" style="height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);padding:0 8px;font-size:12.5px">
+            ${Object.entries(RT_MODES).map(([k, v]) => `<option value="${k}"${RT.mode === k ? " selected" : ""}>${esc(v.name)}</option>`).join("")}
+          </select>
+          ${aliveLoopBtn}
+        </div>
+        <div class="rt-row">
+          <button class="btn sm pri" id="rtPlay">${RT.playing ? "⏸ 일시정지" : "▶ 재생"}</button>
+          <button class="btn sm" id="rtStop">■ 정지</button>
+        </div>
+      </div>
+      ${presetsHtml}
+      <div class="rt-ctrl">
+        <div>
+          <div class="rt-row" style="justify-content:space-between">
+            <span class="small mute">속도</span>
+            <span class="rt-row"><b id="rtBpmTxt" style="font-family:ui-monospace,monospace">${RT.bpm} BPM (${pct}%)</b>
+              ${[65, 75, 85, 100].map(p => `<button class="btn xs" data-rq="${p}">${p}%</button>`).join("")}</span>
+          </div>
+          <input id="rtBpm" type="range" min="50" max="140" value="${RT.bpm}" style="margin-top:6px">
+          ${loopHtml}
+        </div>
+        <div>
+          <div class="small mute" style="margin-bottom:5px">소리 레이어 (신스 함정 끄고 뼈대부터!)</div>
+          <div class="rt-togs">${togList.map(([k, lb]) => `<button class="rt-tog${RT.layers[k] ? " on" : ""}" data-rt="${k}">${lb}</button>`).join("")}</div>
+        </div>
+      </div>
+    </div>
+    <div class="rt-live">
+      <div class="rt-card" style="display:grid;gap:8px">
+        <div class="rt-row" style="justify-content:space-between"><span class="small" id="rtSec">대기 중 — ▶ 재생 또는 Space</span><span class="rt-badge" id="rtCd">E5</span></div>
+        <div class="rt-row" style="gap:10px"><b id="rtBeat" style="font-size:30px;font-family:ui-monospace,monospace;color:var(--accent);min-width:44px">-</b>
+          <div style="min-width:0;flex:1"><div id="rtSylBig" style="font-weight:800;font-size:16px">원 · 이 · 앤 · 아</div><div id="rtHint" class="small mute" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">모든 엇박 = 정박 직전 '아(a)' 당김음</div></div></div>
+        <div class="rt-syls">${RT_SYLS.map((s, i) => `<div id="rtSyl${i}" class="rt-syl${i === 3 ? " a" : ""}">${s} (${RT_SLOTS[i]})</div>`).join("")}</div>
+      </div>
+      <div class="rt-card" style="display:grid;gap:8px">
+        <div class="rt-row" style="justify-content:space-between"><b class="small">🎯 밀림·당김 실시간 채점 (±40ms PERFECT)</b><button class="btn xs" id="rtReset">초기화</button></div>
+        <div class="rt-tapbox">
+          <button class="rt-tapbtn" id="rtTap">🎸 스트로크! (Space)</button>
+          <div style="flex:1;min-width:0">
+            <div class="rt-row" style="justify-content:space-between"><b id="rtVerdict" class="small mute">재생 중 Space/터치로 판정</b><span id="rtStats" class="small mute" style="font-family:ui-monospace,monospace">명중 0/0</span></div>
+            <div class="rt-needle-wrap"><div class="rt-zone"></div><div class="rt-mid"></div><div class="rt-needle" id="rtNeedle"></div>
+              <div class="rt-needle-lbl"><span>← 빠름</span><b>0ms</b><span>늦음 →</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="rt-card" style="display:grid;gap:8px">
+      <div class="rt-leg">
+        <span><i style="background:var(--accent)"></i> 정박 히트</span>
+        <span><i style="background:var(--warn)"></i> 16분음표 앞당김 (3a·4e·4a·2a)</span>
+        <span><i style="background:rgba(45,108,223,.35);border:1px solid #4b85f0"></i> 울림 유지 / 정박 빌드업</span>
+        <span><i style="border:1px dashed var(--err)"></i> 4a가 먹어서 비우는 1박</span>
+        ${RT.mode === "alive" ? `<span><i style="background:#c08bff;border-radius:50%"></i> 신스 3칸 강세 함정</span>` : ""}
+      </div>
+      <div class="rt-gridwrap"><div class="rt-grid" id="rtGrid"></div></div>
+    </div>
+    <div class="rt-tips">
+      <div class="rt-card"><b>① 오른손은 16분음표 시계추</b>쉬는 박에도 허공에서 다운(1)-업(e)-다운(&amp;)-업(a)으로 흔들면 모든 'a' 당김음이 업 방향에 자연스럽게 걸립니다.</div>
+      <div class="rt-card"><b style="color:var(--warn)">② 마의 M3→M4 3연타</b>"쓰리-이-앤-<b>아!</b> 포-<b>이!</b>-앤-<b>아!</b>" 딱 3번 치고 다음 마디 '원(1)'은 손 떼고 지나갑니다.</div>
+      <div class="rt-card"><b style="color:var(--accent)">③ M5만 한 박 빨리 (2a)</b>M2·M4는 전부 4박 앞(3a)이지만 A5로 떨어지는 M5만 한 박 앞당겨 3박 앞(2a)에 칩니다.</div>
+    </div>
+  </div>`;
+  rtDrawGrid();
+  $("#rtPlay").onclick = rtStart;
+  $("#rtStop").onclick = rtStop;
+  $("#rtTap").onpointerdown = e => { e.preventDefault(); rtTap(); };
+  $("#rtReset").onclick = rtResetStats;
+  $("#rtModeSel").onchange = e => {
+    rtStop(); RT.mode = e.target.value;
+    RT.baseBpm = RT.mode === "alive" ? 106 : Math.max(55, Math.min(180, Math.round(song?.tempo || 100)));
+    RT.bpm = Math.round(RT.baseBpm * 0.75);
+    rtMount(box, song);
+  };
+  $("#rtBpm").oninput = e => {
+    RT.bpm = +e.target.value;
+    $("#rtBpmTxt").textContent = `${RT.bpm} BPM (${Math.round((RT.bpm / RT.baseBpm) * 100)}%)`;
+  };
+  box.querySelectorAll("[data-rq]").forEach(b => b.onclick = () => {
+    RT.bpm = Math.round(RT.baseBpm * (+b.dataset.rq / 100));
+    $("#rtBpm").value = RT.bpm;
+    $("#rtBpmTxt").textContent = `${RT.bpm} BPM (${b.dataset.rq}%)`;
+  });
+  box.querySelectorAll("[data-rl]").forEach(b => b.onclick = () => {
+    RT.loop = b.dataset.rl; RT.seqI = 0; RT.slotI = 0;
+    box.querySelectorAll("[data-rl]").forEach(x => x.classList.toggle("pri", x.dataset.rl === RT.loop));
+    rtDrawGrid();
+  });
+  box.querySelectorAll("[data-rt]").forEach(b => b.onclick = () => {
+    const k = b.dataset.rt; RT.layers[k] = !RT.layers[k]; b.classList.toggle("on", RT.layers[k]);
+    if (k === "synth") box.querySelectorAll(".rt-sdot").forEach(d => d.classList.toggle("on", RT.layers.synth));
+  });
+  box.querySelectorAll("[data-rp]").forEach(b => b.onclick = () => {
+    const was = RT.playing; rtStop(); const p = b.dataset.rp;
+    if (p === "1") { RT.bpm = 69; RT.loop = "sync"; Object.assign(RT.layers, { click: true, sub: true, guitar: true, synth: false, drums: true }); }
+    else if (p === "2") { RT.bpm = 80; RT.loop = "m34"; Object.assign(RT.layers, { click: true, sub: true, guitar: true, synth: false, drums: true }); }
+    else if (p === "3") { RT.bpm = 90; RT.loop = "all"; Object.assign(RT.layers, { click: true, sub: true, guitar: true, synth: true, drums: true }); }
+    else { RT.bpm = 106; RT.loop = "all"; Object.assign(RT.layers, { click: true, sub: false, guitar: true, synth: true, drums: true }); }
+    rtResetStats(); rtMount(box, song); if (was) rtStart();
+  });
+  if ($("#rtRealLoop")) $("#rtRealLoop").onclick = () => {
+    rtStop();
+    setLoop(24, 33, true);
+    VIEW = "chords"; applyViews();
+    if (!P.playing && P.ready) setPlaying(true);
+  };
+}
 $("#back").onclick = goHome; $("#home").onclick = goHome;
 async function boot() {
   $("#foot").textContent = "Music Lab · BUILD " + BUILD;
@@ -4691,6 +5172,7 @@ async function boot() {
   if (online && m) { try { await openSong(m[1]); return; } catch {} }
   const bk = location.hash.match(BK_RE);
   if (online && bk) return showMain("book", bk[1]);
+  if (location.hash === "#rhythm" && !isLink()) return showMain("rhythm");
   const wr = location.hash.match(/^#write(?:\/([a-z0-9]+))?/);
   if (online && wr) return showMain("write", wr[1]);
   loadLib(); loadJobs();
