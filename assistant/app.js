@@ -29,7 +29,7 @@
     todoBox: "me",
     campusTab: "today",
     selectedTopic: "",
-    showNews: false,
+    showNews: true,
     quickIdx: 0,
     revealedKey: null,
     reviewAnswers: {},
@@ -1464,9 +1464,14 @@
       panel.innerHTML = `<div class="card"><p class="meta">아직 주간 레이더 요약이 없어요.</p></div>`;
       return;
     }
-    if (!state.selectedTopic || !topics.some((t) => t.name === state.selectedTopic)) {
-      state.selectedTopic = topics[0].name;
+    if (!state.selectedTopic) {
+      try { state.selectedTopic = localStorage.getItem("benny_radar_topic") || ""; } catch (_) {}
     }
+    if (!state.selectedTopic || !topics.some((t) => t.name === state.selectedTopic)) {
+      const def = topics.find((t) => t.name === "AI") || topics[0];
+      state.selectedTopic = def.name;
+    }
+    if (state.showNews === undefined) state.showNews = true;
     const cur = topics.find((t) => t.name === state.selectedTopic) || topics[0];
     const learns = cur.learns || [];
     const news = cur.news || [];
@@ -1479,18 +1484,21 @@
       <section class="card hero">
         <div class="card-head">
           <h2 class="card-title">📡 ${esc(cur.name)}</h2>
-          <span class="small">${esc(cur.date || c.radar_updated || "")}</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="small">${esc(cur.date || c.radar_updated || "")}</span>
+            <a class="btn sm" href="https://benny3s.github.io/radar/" target="_blank" rel="noopener noreferrer">웹 전체 ↗</a>
+          </div>
         </div>
         <div style="font-size:15px;font-weight:800;">${esc(cur.headline || "")}</div>
         ${cur.changed_summary ? `<div class="row-sub" style="margin-top:4px;">${esc(cur.changed_summary)}</div>` : ""}
       </section>
       ${learns.length ? `<section class="card">
-        <div class="card-head"><h2 class="card-title">💡 이번 주 배울 것</h2></div>
+        <div class="card-head"><h2 class="card-title">💡 이번 주 핵심 (할 것 · 배울 것)</h2></div>
         <div class="list">
           ${learns.map((l, idx) => `
             <div class="row-item">
               <div class="row-main">
-                <div class="row-title">${esc(l.title)} ${l.tag ? `<span class="tag">${esc(l.tag)}</span>` : ""}</div>
+                <div class="row-title">${l.kind === "action" ? `<span class="tag" style="background:var(--primary-soft);color:var(--primary);">할 것</span> ` : ""}${esc(l.title)} ${l.tag ? `<span class="tag">${esc(l.tag)}</span>` : ""}</div>
                 ${l.body ? `<div class="row-sub">${esc(l.body)}</div>` : ""}
                 <div class="pill-row" style="margin-top:6px;">
                   <button type="button" class="btn sm tonal" data-learn-todo="${idx}">+ 오늘 할 일 담기</button>
@@ -1522,7 +1530,12 @@
     `;
 
     panel.querySelectorAll("[data-rtopic]").forEach((b) => {
-      b.addEventListener("click", () => { state.selectedTopic = b.dataset.rtopic; state.showNews = false; renderCampus(); });
+      b.addEventListener("click", () => {
+        state.selectedTopic = b.dataset.rtopic;
+        try { localStorage.setItem("benny_radar_topic", state.selectedTopic); } catch (_) {}
+        state.showNews = true;
+        renderCampus();
+      });
     });
     panel.querySelectorAll("[data-open-url]").forEach((b) => {
       b.addEventListener("click", () => openUrl(b.dataset.openUrl));
