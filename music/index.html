@@ -928,7 +928,7 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
 
 <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.5.0/dist/alphaTab.min.js" defer></script>
 <script>
-const BUILD = "2026-12-20b";
+const BUILD = "2026-12-20c";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -4789,14 +4789,14 @@ const RT_ALIVE_ASH_BARS = [
 ];
 const RT_ALIVE_LOOPS = { all: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], sync: [0, 1, 2, 3, 4], m34: [2, 3], end: [4, 5, 6, 7, 8, 9] };
 const RT_MODES = {
-  alive: { name: "터치드 — Alive 콘서트 원곡 (106 BPM · M1~M10)", baseBpm: 106 },
-  alive_ash: { name: "🔥 우리 팀 12-13 레퍼런스 (107 BPM · M4 당김 · 정박 4방)", baseBpm: 107 },
+  alive: { name: "터치드 — Alive 콘서트 원곡 (106 BPM · 연습 기준)", baseBpm: 106 },
+  alive_ash: { name: "참고: 12-13 합주 녹음 실측 (107 BPM · 비교용)", baseBpm: 107 },
   sync1: { name: "16분음표 기본 당김음 (1 · 3a · 4 · 2a)", baseBpm: 100 },
   sync3: { name: "마의 3연타 드릴 (1 · 3a · 4e · 4a → 다음 1박 쉼)", baseBpm: 100 },
   custom: { name: "내 패턴 직접 찍기 (칸을 눌러 변경)", baseBpm: 100 },
 };
 let RT = {
-  box: null, mode: "alive_ash", bpm: 107, baseBpm: 107, loop: "sync",
+  box: null, mode: "alive", bpm: 106, baseBpm: 106, loop: "sync",
   layers: { click: true, sub: true, guitar: true, synth: false, drums: true, countIn: true, autoRamp: false },
   custom: LS.get("rtCustom", [
     { 0: "down", 11: "sync" },
@@ -5147,7 +5147,7 @@ function rtMount(box, song) {
   if (song && !isAliveSong && RT.mode === "alive" && !box.dataset.init) {
     RT.mode = "sync1"; RT.baseBpm = Math.max(55, Math.min(180, Math.round(song.tempo || 100))); RT.bpm = RT.baseBpm;
   } else if (isAliveSong && !box.dataset.init) {
-    RT.mode = "alive_ash"; RT.baseBpm = 107; RT.bpm = 107; RT.loop = "sync";
+    RT.mode = "alive"; RT.baseBpm = 106; RT.bpm = 106; RT.loop = "sync";
   }
   box.dataset.init = "1";
   const pct = Math.round((RT.bpm / RT.baseBpm) * 100);
@@ -5162,8 +5162,7 @@ function rtMount(box, song) {
   const loopHtml = (RT.mode === "alive" || RT.mode === "alive_ash") ? `<div class="rt-row" style="margin-top:6px"><span class="small mute">구간:</span>
     ${[["all", RT.mode === "alive" ? "전체 M1~M10" : "전체 M1~M8"], ["sync", "핵심 M1~M5"], ["m34", "★ 3연타 M3~M4"], ["end", RT.mode === "alive" ? "빌드업 M5~M10" : "빌드업 M5~M8"]].map(([k, lb]) =>
       `<button class="btn xs${RT.loop === k ? " pri" : ""}" data-rl="${k}">${lb}</button>`).join("")}</div>` : "";
-  const quickVerHtml = (RT.mode === "alive" || RT.mode === "alive_ash")
-    ? `<button class="btn xs${RT.mode === "alive_ash" ? " pri" : ""}" data-rm="alive_ash">🔥 우리 팀 12-13 (107)</button><button class="btn xs${RT.mode === "alive" ? " pri" : ""}" data-rm="alive">콘서트 원곡 (106)</button>` : "";
+  const quickVerHtml = "";
   const togList = [["click", "🔔 정박 1·2·3·4"], ["sub", "⏱ 16분음표 e·&·a"], ["guitar", "🎸 기타 가이드"], ...(RT.mode === "alive" ? [["synth", "🎹 신스 함정 (3칸씩)"]] : []), ["drums", "🥁 드럼"], ["countIn", "4박 카운트인"], ["autoRamp", "📈 자동 가속 +5%"]];
   box.innerHTML = `<div class="rt-wrap">
     <div class="rt-card">
