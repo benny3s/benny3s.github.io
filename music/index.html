@@ -1079,7 +1079,7 @@ function showTsWarn(msg) {
   rb.hidden = !bak || AUTH?.role === "admin";
   lb.hidden = !LAST_BM && !BANDS.length;
   bar.hidden = false;
-  rb.onclick = () => { if (bak) { AUTH = bak; LS.set("auth", AUTH); bar.hidden = true; applyRole(); loadPerms(); boot(); } };
+  rb.onclick = () => { if (bak) { AUTH = bak; LS.set("auth", AUTH); LS.set("adminTokBak", null); bar.hidden = true; applyRole(); loadPerms(); boot(); } };
   lb.onclick = async () => {
     bar.hidden = true;
     if (LAST_BM) {
