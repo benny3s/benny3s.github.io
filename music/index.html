@@ -928,7 +928,7 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
 
 <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.5.0/dist/alphaTab.min.js" defer></script>
 <script>
-const BUILD = "2026-12-13a";
+const BUILD = "2026-12-20b";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -4796,15 +4796,15 @@ const RT_MODES = {
   custom: { name: "내 패턴 직접 찍기 (칸을 눌러 변경)", baseBpm: 100 },
 };
 let RT = {
-  box: null, mode: "alive", bpm: 74, baseBpm: 106, loop: "sync",
-  layers: { click: true, sub: true, guitar: true, synth: false, drums: true, countIn: true },
+  box: null, mode: "alive_ash", bpm: 107, baseBpm: 107, loop: "sync",
+  layers: { click: true, sub: true, guitar: true, synth: false, drums: true, countIn: true, autoRamp: false },
   custom: LS.get("rtCustom", [
     { 0: "down", 11: "sync" },
     { 0: "down", 7: "sync" },
   ]),
   playing: false, timer: null, raf: null, nextT: 0, seqI: 0, slotI: 0, inCnt: false, cntSlot: 0,
   q: [], targets: [], lastCell: null, stats: { hits: 0, perf: 0, errs: [] },
-  ac: null, dist: null, noise: null, cells: {},
+  ac: null, dist: null, noise: null, roomSend: null, gtrBus: null, cells: {},
 };
 function rtIsPlaying() { return RT.playing; }
 function rtBars() {
@@ -4837,59 +4837,155 @@ function rtEnsureAudio() {
   ensureAC();
   const ac = P.ac || RT.ac || (RT.ac = new (window.AudioContext || window.webkitAudioContext)());
   if (ac.state === "suspended") ac.resume().catch(() => {});
-  if (!RT.dist) {
-    const n = 2048, c = new Float32Array(n), k = 34;
-    for (let i = 0; i < n; i++) { const x = (i * 2) / n - 1; c[i] = ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x)); }
+  if (!RT.dist || RT._acRef !== ac) {
+    RT._acRef = ac;
+    // 비대칭 진공관 스타일 드라이브 커브 (게임 사각파 느낌 제거)
+    const n = 2048, c = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = (i * 2) / n - 1;
+      const s = x >= 0 ? Math.tanh(x * 3.8) : Math.tanh(x * 2.9);
+      c[i] = s * 0.92;
+    }
     RT.dist = c;
-    const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.4), ac.sampleRate), ch = buf.getChannelData(0);
-    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+    // 스테레오 느낌 노이즈 버퍼 (1.1초 — 크래시·스네어 자연스러운 여운)
+    const len = Math.floor(ac.sampleRate * 1.1);
+    const buf = ac.createBuffer(1, len, ac.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
     RT.noise = buf;
+    // 가벼운 합주실 룸 리버브 IR (ConvolverNode, 0.55초)
+    try {
+      const rLen = Math.floor(ac.sampleRate * 0.55);
+      const ir = ac.createBuffer(2, rLen, ac.sampleRate);
+      for (let k = 0; k < 2; k++) {
+        const d = ir.getChannelData(k);
+        for (let i = 0; i < rLen; i++) {
+          const env = Math.pow(1 - i / rLen, 2.8);
+          d[i] = (Math.random() * 2 - 1) * env * (i < 180 ? (i / 180) : 1);
+        }
+      }
+      const conv = ac.createConvolver(); conv.buffer = ir;
+      const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3400;
+      const hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 180;
+      const rg = ac.createGain(); rg.gain.value = 0.24;
+      conv.connect(hp); hp.connect(lp); lp.connect(rg); rg.connect(ac.destination);
+      RT.roomSend = conv;
+    } catch { RT.roomSend = null; }
+    // 공용 4x12 캐비닛 EQ 버스 (컴프 + HP + 미드 바이트 + LP)
+    const gIn = ac.createGain(); gIn.gain.value = 0.85;
+    const gHp = ac.createBiquadFilter(); gHp.type = "highpass"; gHp.frequency.value = 90;
+    const gLow = ac.createBiquadFilter(); gLow.type = "peaking"; gLow.frequency.value = 160; gLow.Q.value = 1.0; gLow.gain.value = 2.8;
+    const gScoop = ac.createBiquadFilter(); gScoop.type = "peaking"; gScoop.frequency.value = 680; gScoop.Q.value = 1.2; gScoop.gain.value = -2.2;
+    const gBite = ac.createBiquadFilter(); gBite.type = "peaking"; gBite.frequency.value = 2300; gBite.Q.value = 1.3; gBite.gain.value = 3.2;
+    const gLp = ac.createBiquadFilter(); gLp.type = "lowpass"; gLp.frequency.value = 4300;
+    const gComp = ac.createDynamicsCompressor();
+    gComp.threshold.value = -16; gComp.knee.value = 12; gComp.ratio.value = 4; gComp.attack.value = 0.008; gComp.release.value = 0.14;
+    const gOut = ac.createGain(); gOut.gain.value = 0.62;
+    gIn.connect(gHp); gHp.connect(gLow); gLow.connect(gScoop); gScoop.connect(gBite); gBite.connect(gLp); gLp.connect(gComp); gComp.connect(gOut); gOut.connect(ac.destination);
+    if (RT.roomSend) { const s = ac.createGain(); s.gain.value = 0.34; gOut.connect(s); s.connect(RT.roomSend); }
+    RT.gtrBus = gIn;
   }
   return ac;
 }
 function rtClick(ac, t, kind) {
-  const o = ac.createOscillator(), g = ac.createGain();
-  o.type = "triangle";
-  const cfg = kind === "down" ? [1650, 0.30, 0.032] : kind === "beat" ? [1100, 0.21, 0.024] : [840, 0.07, 0.014];
-  o.frequency.setValueAtTime(cfg[0], t);
-  g.gain.setValueAtTime(cfg[1], t); g.gain.exponentialRampToValueAtTime(0.001, t + cfg[2]);
-  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.04);
+  // 나무 스틱/림샷 느낌의 메트로놈 (전자 비프음 제거)
+  const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = RT.noise;
+  f.type = "bandpass";
+  const cfg = kind === "down" ? [2400, 4.5, 0.36, 0.022] : kind === "beat" ? [1750, 4.0, 0.24, 0.018] : [2900, 5.0, 0.075, 0.012];
+  f.frequency.setValueAtTime(cfg[0], t); f.Q.setValueAtTime(cfg[1], t);
+  g.gain.setValueAtTime(cfg[2], t); g.gain.exponentialRampToValueAtTime(0.001, t + cfg[3]);
+  src.connect(f); f.connect(g); g.connect(ac.destination);
+  src.start(t); src.stop(t + cfg[3] + 0.01);
+  if (kind === "down") {
+    const o = ac.createOscillator(), og = ac.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(1180, t); o.frequency.exponentialRampToValueAtTime(760, t + 0.018);
+    og.gain.setValueAtTime(0.16, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.028);
+    o.connect(og); og.connect(ac.destination); o.start(t); o.stop(t + 0.032);
+  }
 }
 function rtGuitar(ac, t, chord, dur, acc = 1) {
-  const fs = RT_CHORDS[chord] || RT_CHORDS.E5, sum = ac.createGain();
-  sum.gain.setValueAtTime(0.001, t); sum.gain.linearRampToValueAtTime(0.28 * acc, t + 0.007);
-  sum.gain.setValueAtTime(0.22 * acc, t + Math.max(0.02, dur - 0.025)); sum.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  const sh = ac.createWaveShaper(); sh.curve = RT.dist; sh.oversample = "2x";
-  const cab = ac.createBiquadFilter(); cab.type = "lowpass"; cab.frequency.setValueAtTime(2400, t);
-  const hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.setValueAtTime(75, t);
-  const m = ac.createGain(); m.gain.setValueAtTime(0.5, t);
-  sum.connect(sh); sh.connect(cab); cab.connect(hp); hp.connect(m); m.connect(ac.destination);
+  const fs = RT_CHORDS[chord] || RT_CHORDS.E5;
+  const sum = ac.createGain();
+  sum.gain.setValueAtTime(0.001, t);
+  sum.gain.linearRampToValueAtTime(0.42 * acc, t + 0.008);
+  sum.gain.exponentialRampToValueAtTime(0.24 * acc, t + Math.min(0.09, dur * 0.45));
+  sum.gain.setValueAtTime(0.20 * acc, t + Math.max(0.03, dur - 0.04));
+  sum.gain.exponentialRampToValueAtTime(0.001, t + dur + 0.04);
+  const sh = ac.createWaveShaper(); sh.curve = RT.dist; sh.oversample = "4x";
+  sum.connect(sh); sh.connect(RT.gtrBus || ac.destination);
+  // 피크 어택 스크래치 노이즈 (실제 스트로크 느낌!)
+  const pk = ac.createBufferSource(), pf = ac.createBiquadFilter(), pg = ac.createGain();
+  pk.buffer = RT.noise; pf.type = "bandpass"; pf.frequency.setValueAtTime(2100, t); pf.Q.setValueAtTime(1.5, t);
+  pg.gain.setValueAtTime(0.18 * acc, t); pg.gain.exponentialRampToValueAtTime(0.001, t + 0.018);
+  pk.connect(pf); pf.connect(pg); pg.connect(sum); pk.start(t); pk.stop(t + 0.022);
+  // 줄마다 미세한 스트럼 시차(4~5ms) + 더블 디튠
   fs.forEach((f, i) => {
-    const o = ac.createOscillator(), og = ac.createGain();
-    o.type = i < 2 ? "sawtooth" : "square"; o.frequency.setValueAtTime(f, t); o.detune.setValueAtTime((i - 1.5) * 4, t);
-    og.gain.setValueAtTime(i === 0 ? 0.42 : 0.24, t); o.connect(og); og.connect(sum); o.start(t); o.stop(t + dur + 0.03);
+    const dt = i * 0.0045;
+    [-3.5, 3.5].forEach(det => {
+      const o = ac.createOscillator(), og = ac.createGain(), lp = ac.createBiquadFilter();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(f, t + dt);
+      o.detune.setValueAtTime(det + (i - 1) * 1.5, t + dt);
+      lp.type = "lowpass"; lp.frequency.setValueAtTime(3200 - i * 250, t + dt);
+      og.gain.setValueAtTime(i === 0 ? 0.22 : 0.13, t + dt);
+      o.connect(lp); lp.connect(og); og.connect(sum);
+      o.start(t + dt); o.stop(t + dur + 0.06);
+    });
   });
 }
 function rtSynth(ac, t, slot, s16) {
-  const acc = RT_SYNTH_ACC.has(slot), o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
-  o.type = "sawtooth"; o.frequency.setValueAtTime(RT_SYNTH_FREQS[slot % 16], t);
-  f.type = "bandpass"; f.frequency.setValueAtTime(acc ? 1800 : 1200, t); f.Q.setValueAtTime(1.4, t);
-  g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(acc ? 0.13 : 0.08, t + 0.005); g.gain.exponentialRampToValueAtTime(0.001, t + s16 * 0.88);
-  o.connect(f); f.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + s16);
+  const acc = RT_SYNTH_ACC.has(slot), f = ac.createBiquadFilter(), g = ac.createGain();
+  f.type = "lowpass"; f.frequency.setValueAtTime(acc ? 2400 : 1350, t); f.Q.setValueAtTime(1.8, t);
+  g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(acc ? 0.11 : 0.065, t + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.001, t + s16 * 0.92);
+  f.connect(g); g.connect(ac.destination);
+  if (RT.roomSend) { const s = ac.createGain(); s.gain.value = 0.28; g.connect(s); s.connect(RT.roomSend); }
+  [-5, 5].forEach(det => {
+    const o = ac.createOscillator();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(RT_SYNTH_FREQS[slot % 16], t); o.detune.setValueAtTime(det, t);
+    o.connect(f); o.start(t); o.stop(t + s16);
+  });
 }
 function rtDrum(ac, t, kind) {
+  const toRoom = (node, lvl) => { if (!RT.roomSend) return; const s = ac.createGain(); s.gain.value = lvl; node.connect(s); s.connect(RT.roomSend); };
   if (kind === "kick" || kind === "crash" || kind === "snarekick") {
+    // 어쿠스틱 킥: 헤드 피치 드롭 + 비터 클릭
     const o = ac.createOscillator(), g = ac.createGain();
-    o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.09);
-    g.gain.setValueAtTime(0.42, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
-    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.13);
+    o.type = "sine"; o.frequency.setValueAtTime(165, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.075);
+    g.gain.setValueAtTime(0.68, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    o.connect(g); g.connect(ac.destination); toRoom(g, 0.18);
+    o.start(t); o.stop(t + 0.24);
+    const bt = ac.createBufferSource(), bf = ac.createBiquadFilter(), bg = ac.createGain();
+    bt.buffer = RT.noise; bf.type = "bandpass"; bf.frequency.setValueAtTime(3200, t); bf.Q.value = 1.6;
+    bg.gain.setValueAtTime(0.28, t); bg.gain.exponentialRampToValueAtTime(0.001, t + 0.014);
+    bt.connect(bf); bf.connect(bg); bg.connect(ac.destination); bt.start(t); bt.stop(t + 0.018);
   }
-  if (kind !== "kick") {
-    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-    src.buffer = RT.noise; f.type = kind === "crash" ? "highpass" : "bandpass"; f.frequency.setValueAtTime(kind === "crash" ? 4200 : 1800, t);
-    const amp = kind === "crash" ? 0.2 : kind === "snare_lo" ? 0.13 : 0.22, dur = kind === "crash" ? 0.25 : 0.085;
-    g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    src.connect(f); f.connect(g); g.connect(ac.destination); src.start(t); src.stop(t + dur + 0.02);
+  if (kind === "snarekick" || kind === "snare_hi" || kind === "snare_lo") {
+    // 스네어 쉘 톤 + 와이어 노이즈
+    const amp = kind === "snare_lo" ? 0.55 : 1.0;
+    const body = ac.createOscillator(), bdg = ac.createGain();
+    body.type = "triangle"; body.frequency.setValueAtTime(215, t); body.frequency.exponentialRampToValueAtTime(142, t + 0.055);
+    bdg.gain.setValueAtTime(0.26 * amp, t); bdg.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+    body.connect(bdg); bdg.connect(ac.destination); body.start(t); body.stop(t + 0.1);
+    const sn = ac.createBufferSource(), sf = ac.createBiquadFilter(), sg = ac.createGain();
+    sn.buffer = RT.noise; sf.type = "bandpass"; sf.frequency.setValueAtTime(2600, t); sf.Q.value = 0.7;
+    sg.gain.setValueAtTime(0.32 * amp, t); sg.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    sn.connect(sf); sf.connect(sg); sg.connect(ac.destination); toRoom(sg, 0.36);
+    sn.start(t); sn.stop(t + 0.15);
+  }
+  if (kind === "crash") {
+    // 심벌즈: 금속성 배음 + 긴 룸 테일
+    const cn = ac.createBufferSource(), ch = ac.createBiquadFilter(), cg = ac.createGain();
+    cn.buffer = RT.noise; ch.type = "highpass"; ch.frequency.setValueAtTime(4800, t);
+    cg.gain.setValueAtTime(0.26, t); cg.gain.exponentialRampToValueAtTime(0.001, t + 0.85);
+    cn.connect(ch); ch.connect(cg); cg.connect(ac.destination); toRoom(cg, 0.55);
+    cn.start(t); cn.stop(t + 0.9);
+    [4120, 5380, 6610].forEach(fr => {
+      const co = ac.createOscillator(), cog = ac.createGain();
+      co.type = "triangle"; co.frequency.setValueAtTime(fr, t);
+      cog.gain.setValueAtTime(0.025, t); cog.gain.exponentialRampToValueAtTime(0.0005, t + 0.52);
+      co.connect(cog); cog.connect(ac.destination); co.start(t); co.stop(t + 0.55);
+    });
   }
 }
 function rtSchedSlot(ac, t) {
@@ -4912,7 +5008,15 @@ function rtSchedSlot(ac, t) {
   if (bar.taps.includes(slot)) { RT.targets.push({ t, barId: bar.id, slot, judged: false }); if (RT.targets.length > 60) RT.targets.shift(); }
   RT.q.push({ t, cnt: false, barId: bar.id, slot, hit: !!hit });
   RT.slotI++;
-  if (RT.slotI >= 16) { RT.slotI = 0; RT.seqI = (RT.seqI + 1) % seq.length; }
+  if (RT.slotI >= 16) {
+    RT.slotI = 0;
+    RT.seqI = (RT.seqI + 1) % seq.length;
+    if (RT.seqI === 0 && RT.layers.autoRamp && RT.bpm < RT.baseBpm) {
+      RT.bpm = Math.min(RT.baseBpm, RT.bpm + Math.max(2, Math.round(RT.baseBpm * 0.05)));
+      if ($("#rtBpm")) $("#rtBpm").value = RT.bpm;
+      if ($("#rtBpmTxt")) $("#rtBpmTxt").textContent = `${RT.bpm} BPM (${Math.round((RT.bpm / RT.baseBpm) * 100)}%)`;
+    }
+  }
 }
 function rtTick() {
   if (!RT.playing) return;
@@ -5041,9 +5145,9 @@ function rtMount(box, song) {
   RT.box = box;
   const isAliveSong = song && (song.youtube_id === "BGKa3OWynXw" || /alive/i.test(song.title || ""));
   if (song && !isAliveSong && RT.mode === "alive" && !box.dataset.init) {
-    RT.mode = "sync1"; RT.baseBpm = Math.max(55, Math.min(180, Math.round(song.tempo || 100))); RT.bpm = Math.round(RT.baseBpm * 0.75);
+    RT.mode = "sync1"; RT.baseBpm = Math.max(55, Math.min(180, Math.round(song.tempo || 100))); RT.bpm = RT.baseBpm;
   } else if (isAliveSong && !box.dataset.init) {
-    RT.mode = "alive"; RT.baseBpm = 106; RT.bpm = 74; RT.loop = "sync";
+    RT.mode = "alive_ash"; RT.baseBpm = 107; RT.bpm = 107; RT.loop = "sync";
   }
   box.dataset.init = "1";
   const pct = Math.round((RT.bpm / RT.baseBpm) * 100);
@@ -5058,7 +5162,9 @@ function rtMount(box, song) {
   const loopHtml = (RT.mode === "alive" || RT.mode === "alive_ash") ? `<div class="rt-row" style="margin-top:6px"><span class="small mute">구간:</span>
     ${[["all", RT.mode === "alive" ? "전체 M1~M10" : "전체 M1~M8"], ["sync", "핵심 M1~M5"], ["m34", "★ 3연타 M3~M4"], ["end", RT.mode === "alive" ? "빌드업 M5~M10" : "빌드업 M5~M8"]].map(([k, lb]) =>
       `<button class="btn xs${RT.loop === k ? " pri" : ""}" data-rl="${k}">${lb}</button>`).join("")}</div>` : "";
-  const togList = [["click", "🔔 정박 1·2·3·4"], ["sub", "⏱ 16분음표 e·&·a"], ["guitar", "🎸 기타 가이드"], ...(RT.mode === "alive" ? [["synth", "🎹 신스 함정 (3칸씩)"]] : []), ["drums", "🥁 드럼"], ["countIn", "4박 카운트인"]];
+  const quickVerHtml = (RT.mode === "alive" || RT.mode === "alive_ash")
+    ? `<button class="btn xs${RT.mode === "alive_ash" ? " pri" : ""}" data-rm="alive_ash">🔥 우리 팀 12-13 (107)</button><button class="btn xs${RT.mode === "alive" ? " pri" : ""}" data-rm="alive">콘서트 원곡 (106)</button>` : "";
+  const togList = [["click", "🔔 정박 1·2·3·4"], ["sub", "⏱ 16분음표 e·&·a"], ["guitar", "🎸 기타 가이드"], ...(RT.mode === "alive" ? [["synth", "🎹 신스 함정 (3칸씩)"]] : []), ["drums", "🥁 드럼"], ["countIn", "4박 카운트인"], ["autoRamp", "📈 자동 가속 +5%"]];
   box.innerHTML = `<div class="rt-wrap">
     <div class="rt-card">
       <div class="rt-top">
@@ -5067,6 +5173,7 @@ function rtMount(box, song) {
           <select id="rtModeSel" style="height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);padding:0 8px;font-size:12.5px">
             ${Object.entries(RT_MODES).map(([k, v]) => `<option value="${k}"${RT.mode === k ? " selected" : ""}>${esc(v.name)}</option>`).join("")}
           </select>
+          ${quickVerHtml}
           ${aliveLoopBtn}
         </div>
         <div class="rt-row">
@@ -5120,11 +5227,15 @@ function rtMount(box, song) {
       </div>
       <div class="rt-gridwrap"><div class="rt-grid" id="rtGrid"></div></div>
     </div>
-    <div class="rt-tips">
+    <div class="rt-tips">${RT.mode === "alive_ash" ? `
+      <div class="rt-card"><b>① M2만 콘서트보다 1칸 일찍 (3&amp;)</b>1박 치고 <b>3&amp;</b>에 딱 한 방! (원곡 3a보다 반의 반박 빨리 들어옵니다)</div>
+      <div class="rt-card"><b style="color:var(--warn)">② M3(3연타) → M4(2a·4e)</b>M3 "3a·4e·4a" 3연타는 원곡과 같고, M4는 1박 비우고 <b>2a → 4e</b>로 반마디 당겨집니다.</div>
+      <div class="rt-card"><b style="color:var(--accent)">③ M6 정박 4방만! → M7 연타 → M8 정지</b>콘서트 8방이 아닌 <b>1·2·3·4 딱 4방</b> 치고 16분 크레센도 후 <b>쾅! 정지</b>입니다.</div>
+    ` : `
       <div class="rt-card"><b>① 오른손은 16분음표 시계추</b>쉬는 박에도 허공에서 다운(1)-업(e)-다운(&amp;)-업(a)으로 흔들면 모든 'a' 당김음이 업 방향에 자연스럽게 걸립니다.</div>
       <div class="rt-card"><b style="color:var(--warn)">② 마의 M3→M4 3연타</b>"쓰리-이-앤-<b>아!</b> 포-<b>이!</b>-앤-<b>아!</b>" 딱 3번 치고 다음 마디 '원(1)'은 손 떼고 지나갑니다.</div>
       <div class="rt-card"><b style="color:var(--accent)">③ M5만 한 박 빨리 (2a)</b>M2·M4는 전부 4박 앞(3a)이지만 A5로 떨어지는 M5만 한 박 앞당겨 3박 앞(2a)에 칩니다.</div>
-    </div>
+    `}</div>
   </div>`;
   rtDrawGrid();
   $("#rtPlay").onclick = rtStart;
@@ -5134,9 +5245,15 @@ function rtMount(box, song) {
   $("#rtModeSel").onchange = e => {
     rtStop(); RT.mode = e.target.value;
     RT.baseBpm = RT.mode === "alive" ? 106 : RT.mode === "alive_ash" ? 107 : Math.max(55, Math.min(180, Math.round(song?.tempo || 100)));
-    RT.bpm = Math.round(RT.baseBpm * 0.75);
+    RT.bpm = RT.baseBpm;
     rtMount(box, song);
   };
+  box.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => {
+    rtStop(); RT.mode = b.dataset.rm;
+    RT.baseBpm = RT.mode === "alive_ash" ? 107 : 106;
+    RT.bpm = RT.baseBpm;
+    rtMount(box, song);
+  });
   $("#rtBpm").oninput = e => {
     RT.bpm = +e.target.value;
     $("#rtBpmTxt").textContent = `${RT.bpm} BPM (${Math.round((RT.bpm / RT.baseBpm) * 100)}%)`;
