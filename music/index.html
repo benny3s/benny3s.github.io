@@ -672,6 +672,68 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
   .rt-tapbox{flex-direction:column;align-items:stretch}
   .rt-tapbtn{min-width:0;width:100%}
 }
+/* ---- 5탭 · 합주 · PC 브릿지 · 3분 드릴 · 작곡 메모 (2026-12-20e) ---- */
+.mainnav{overflow-x:auto;scrollbar-width:none;gap:2px}
+.mainnav::-webkit-scrollbar{display:none}
+.mainnav button{white-space:nowrap;font-size:14px;padding:10px 6px}
+@media (max-width:520px){.mainnav button{font-size:12.5px;padding:9px 2px}}
+.tswarn{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:10px 12px;border:1px solid var(--warn);background:rgba(245,181,68,.1);border-radius:10px;font-size:13px;line-height:1.45}
+.tswarn[hidden]{display:none}
+.join-card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:20px 16px;margin:16px 0;text-align:center}
+.join-card h2{margin:0 0 6px;font-size:18px}
+.perm-tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0 12px}
+.perm-tbl th,.perm-tbl td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
+.perm-tbl th:first-child,.perm-tbl td:first-child{text-align:left;color:var(--mute)}
+.perm-tbl .ok{color:var(--accent);font-weight:700}
+.perm-tbl .no{color:#5e6670}
+.mix-pre{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 8px}
+.mix-pre .btn{font-size:11.5px;padding:3px 8px;min-height:28px}
+.gt-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border:1px solid rgba(25,211,181,.3);background:rgba(25,211,181,.06);border-radius:10px;margin:8px 0;font-size:12.5px}
+.gt-bar .dot-on{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;flex:none}
+.gt-bar select{height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:0 6px;font-size:12px;max-width:210px}
+.reh-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.reh-head select{height:34px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:0 8px;font-size:13px}
+.reh-player{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px;margin:10px 0}
+.reh-player audio{width:100%;height:38px;margin:6px 0}
+.reh-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;font-size:12.5px}
+.reh-list{display:grid;gap:7px;margin-top:10px}
+.reh-item{border:1px solid var(--line);border-radius:11px;background:var(--panel);padding:10px 12px;cursor:pointer}
+.reh-item.on{border-color:var(--accent);background:rgba(25,211,181,.06)}
+.reh-item .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.reh-item .nm{font-weight:700;font-size:14.5px;flex:1;min-width:140px}
+.reh-item .meta{font-size:12px;color:var(--mute);margin-top:3px;line-height:1.45}
+.reh-item .acts{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.reh-edit{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;display:grid;gap:6px}
+.reh-edit input,.reh-edit select{height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:0 8px;font-size:12.5px}
+.reh-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:12px}
+.reh-pair audio{width:100%;height:28px;margin-top:2px}
+@media (max-width:600px){.reh-pair{grid-template-columns:1fr}}
+.drill-card{border:1px solid rgba(25,211,181,.35);background:linear-gradient(180deg,rgba(25,211,181,.09),rgba(25,211,181,.02));border-radius:12px;padding:12px;margin:10px 0 14px}
+.drill-card .dh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.drill-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.drill-btn{text-align:left;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font:inherit}
+.drill-btn:hover{border-color:var(--accent)}
+.drill-btn b{display:block;font-size:13px}
+.drill-btn span{display:block;font-size:11.5px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:600px){.drill-grid{grid-template-columns:1fr}}
+.cchord-diags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.cchord-diag{text-align:center;font-size:11.5px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 5px}
+.cchord-diag b{display:block;margin-bottom:2px}
+.wr-stage{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:4px 0 8px}
+.wr-stage .st{font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.wr-stage .st.on{border-color:var(--accent);color:var(--accent);background:rgba(25,211,181,.08);font-weight:700}
+.wr-memo{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.wr-memo audio{flex:1 1 180px;height:32px;min-width:0}
+.chip.reh-chip{border-color:rgba(25,211,181,.45);color:var(--accent);text-decoration:none;cursor:pointer}
+.chip.reh-chip:hover{background:rgba(25,211,181,.12)}
+.band-chips-edit{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.band-chips-edit label{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;cursor:pointer}
+.band-chips-edit label:has(input:checked){border-color:var(--accent);color:var(--accent)}
+.band-chips-edit input{width:auto;margin:0}
+#sendWrDlg{max-width:460px;width:92vw}
+#sendWrDlg .sw-list{max-height:220px;overflow-y:auto;display:grid;gap:5px;margin:8px 0}
+#sendWrDlg .sw-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);cursor:pointer;text-align:left;color:var(--text);font:inherit}
+#sendWrDlg .sw-item:hover{border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -682,7 +744,10 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
 </div></header>
 
 <main class="wrap">
-  <nav class="mainnav" id="mainnav"><button data-main="songs" class="on">🎸 곡</button><button data-main="book">📖 이론 책</button><button data-main="rhythm">🥁 리듬</button><button data-main="write">✍️ 작곡</button></nav>
+  <nav class="mainnav" id="mainnav"><button data-main="songs" class="on">🎸 곡</button><button data-main="rehearsals">🎙 합주</button><button data-main="rhythm">🥁 리듬</button><button data-main="book">📖 공부</button><button data-main="write">✍️ 작곡</button></nav>
+  <div class="tswarn" id="tsWarn" hidden><span id="tsWarnTxt"></span><button class="btn xs pri" id="tsWarnBtn" hidden>복구</button><button class="btn xs" id="tsWarnLink" hidden>밴드 링크로 보기</button></div>
+  <!-- ============ 합주 녹음 ============ -->
+  <section id="vReh" hidden></section>
   <!-- ============ 이론 책 ============ -->
   <section id="vBook" class="bk" hidden><div id="bookToc"></div><div id="bookPage" class="bkp" hidden></div></section>
   <!-- ============ 리듬 체득 ============ -->
@@ -720,6 +785,7 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
       <div style="flex:1;min-width:0">
         <div class="ttl" id="sTitle"></div>
         <div class="chips" id="sChips"></div>
+        <div id="gtSongBar" hidden></div>
       </div>
     </div>
     <div class="qbar" id="qBar" hidden></div>
@@ -786,6 +852,7 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
     <div class="grid2" id="songGrid">
       <div class="card mixer">
         <h2 style="display:flex;align-items:center">트랙<span class="wnote">준비 중 · 지금은 전체 소리로 재생돼요</span><span style="flex:1"></span><button class="btn xs" id="mixReset" hidden>↺ 초기화</button></h2>
+        <div class="mix-pre" id="mixPresets"></div>
         <div id="mixer"></div>
       </div>
       <div class="card">
@@ -895,10 +962,30 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
   <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn sm" id="reqClose">닫기</button></div>
 </dialog>
 <dialog id="permDlg">
-  <h3 style="margin:0 0 4px">🔐 친구가 할 수 있는 일</h3>
-  <div class="small mute" style="margin-bottom:10px">관리자(Benny 비번)는 전부 할 수 있어요. 듣기·연습(재생·코드·가사·악보·해설 보기)은 친구도 항상 돼요.</div>
+  <h3 style="margin:0 0 4px">🔐 권한 한눈에 보기</h3>
+  <table class="perm-tbl">
+    <thead><tr><th>기능</th><th>링크</th><th>허용 기기</th><th>관리자</th></tr></thead>
+    <tbody>
+      <tr><td>곡 듣기 · 코드 · 가사 · 타브</td><td class="ok">○</td><td class="ok">○</td><td class="ok">○</td></tr>
+      <tr><td>합주 녹음 듣기 · 리듬 트레이너</td><td class="ok">○</td><td class="ok">○</td><td class="ok">○</td></tr>
+      <tr><td>공부(이론 책 · 귀 훈련) · 작곡</td><td class="no">—</td><td class="ok">요청/허용</td><td class="ok">○</td></tr>
+      <tr><td>곡 추가 · 코드/녹음 메모 수정</td><td class="no">—</td><td class="ok">토글</td><td class="ok">○</td></tr>
+      <tr><td>멀티 밴드 전환 · 삭제 · 권한 관리</td><td class="no">—</td><td class="no">밴드 지정</td><td class="ok">○</td></tr>
+    </tbody>
+  </table>
+  <div class="small mute" style="margin-bottom:8px">아래 스위치는 <b>허용 기기(멤버)</b> 전체 기본값입니다. 기기별 밴드 지정은 🔔 기기 허용에서 바꿉니다.</div>
   <div id="permList"></div>
   <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn sm" id="permClose">닫기</button></div>
+</dialog>
+<dialog id="sendWrDlg">
+  <h3 style="margin:0 0 6px">✍️ 작곡 조각으로 보내기</h3>
+  <div class="small mute" id="swPreview" style="margin-bottom:6px"></div>
+  <div class="sw-list" id="swList"></div>
+  <div style="display:flex;gap:6px;align-items:center;margin-top:8px">
+    <input id="swNewTitle" placeholder="새 프로젝트 제목" style="flex:1;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:0 10px">
+    <button class="btn sm pri" id="swCreate">새로 만들기</button>
+  </div>
+  <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn sm" id="swClose">닫기</button></div>
 </dialog>
 <dialog id="lyrDlg">
   <h3 style="margin-top:0">가사 붙여넣기</h3>
@@ -928,7 +1015,7 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
 
 <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.5.0/dist/alphaTab.min.js" defer></script>
 <script>
-const BUILD = "2026-12-20d";
+const BUILD = "2026-12-20e";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -975,8 +1062,31 @@ async function api(path, opt = {}) {
   opt.headers = Object.assign({ "X-Dev": DEV }, opt.headers || {}, AUTH ? { Authorization: "Bearer " + AUTH.token } : {});
   const r = await fetch(SRV + path, opt);
   if (r.status === 401 && path !== "/api/login") { AUTH = null; LS.set("auth", null); showLogin(); throw new Error("로그인이 필요해요"); }
-  if (!r.ok) { let m = r.status + "", j = null; try { j = await r.json(); m = j.detail || m; } catch {} throw Object.assign(new Error(m), { status: r.status, data: j }); }
+  if (!r.ok) {
+    let m = r.status + "", j = null; try { j = await r.json(); m = j.detail || m; } catch {}
+    if (r.status === 403 && /Tailscale/i.test(m)) showTsWarn(m);
+    throw Object.assign(new Error(m), { status: r.status, data: j });
+  }
+  if ($("#tsWarn") && !$("#tsWarn").hidden && path === "/api/health") $("#tsWarn").hidden = true;
   return r.json();
+}
+function showTsWarn(msg) {
+  const bar = $("#tsWarn"); if (!bar) return;
+  if (AUTH?.role === "admin") LS.set("adminTokBak", AUTH);
+  const bak = LS.get("adminTokBak", null);
+  $("#tsWarnTxt").textContent = "⚠️ " + (msg || "이 네트워크에서는 관리자 권한이 제한돼요 (Tailscale 망 확인)");
+  const rb = $("#tsWarnBtn"), lb = $("#tsWarnLink");
+  rb.hidden = !bak || AUTH?.role === "admin";
+  lb.hidden = !LAST_BM && !BANDS.length;
+  bar.hidden = false;
+  rb.onclick = () => { if (bak) { AUTH = bak; LS.set("auth", AUTH); bar.hidden = true; applyRole(); loadPerms(); boot(); } };
+  lb.onclick = async () => {
+    bar.hidden = true;
+    if (LAST_BM) {
+      try { AUTH = await api("/api/login", jsonOpt("POST", { bm: LAST_BM })); LS.set("auth", AUTH); LS.set("libCache", null); location.reload(); return; } catch {}
+    }
+    AUTH = null; LS.set("auth", null); showLogin(); toast("밴드 링크(?bm=…)로 다시 열거나 기기 허용을 요청해 주세요", 4500);
+  };
 }
 function applyRole() {
   $("#who").textContent = AUTH ? (isAdmin() ? "Benny" : AUTH.name || (BANDS.find(b => b.key === AUTH.band)?.name || "밴드")) : "";
@@ -1062,12 +1172,31 @@ $("#loginForm").onsubmit = async e => {
   catch (err) { $("#loginErr").textContent = err.message; }
 };
 $("#logout").onclick = () => { if (!confirm("로그아웃할까요?")) return; AUTH = null; LS.set("auth", null); location.hash = ""; location.reload(); };
-/* 밴드매니저 🎧 버튼으로 들어옴(?bm=밴드 id) → 그 밴드로 로그인. Benny(관리자)는 그대로. 주소에서는 지움 (10-27) */
+/* 밴드매니저 🎧 버튼으로 들어옴(?bm=밴드 id) → 관리자는 폴더만 전환, 멀티밴드 멤버는 권한 유지한 채 전환, 그 외는 밴드 링크 로그인 (12-20 개선) */
+let LAST_BM = LS.get("lastBm", "");
 async function bmLogin() {
   const q = new URLSearchParams(location.search), bm = q.get("bm");
   if (!bm) return;
+  LAST_BM = bm; LS.set("lastBm", bm);
   q.delete("bm"); try { history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); } catch {}
-  if (isAdmin() || AUTH?.role === "member") return;
+  let res = null;
+  try { res = await api("/api/bm-resolve", jsonOpt("POST", { bm })); } catch {}
+  if (isAdmin()) {
+    if (res?.band) { FOLDER = res.band; LS.set("folder", FOLDER); LS.set("wFolder", FOLDER); WDRAFT.band = FOLDER; LS.set("wDraft", WDRAFT); }
+    return;
+  }
+  if (AUTH?.role === "member") {
+    if (!res?.band || AUTH.band === res.band) return;
+    try {
+      const sw = await api("/api/switch-band", jsonOpt("POST", { band: res.band }));
+      AUTH = Object.assign({}, AUTH, sw, { renewed: Date.now() });
+      LS.set("auth", AUTH); LS.set("libCache", null);
+      toast(`${res.name || res.band} 밴드로 전환했어요`);
+    } catch {
+      toast(`${res.name || res.band} 접근 권한이 없어요 · 현재 밴드를 유지해요`, 4000);
+    }
+    return;
+  }
   try { AUTH = await api("/api/login", jsonOpt("POST", { bm })); LS.set("auth", AUTH); LS.set("libCache", null); if ($("#loginDlg").open) $("#loginDlg").close(); }
   catch (e) { toast("밴드 링크로 들어오지 못했어요 — " + e.message); }
 }
@@ -1123,10 +1252,24 @@ async function loadSetlist() {
 }
 function renderBandBar() {
   const bar = $("#bandBar");
-  bar.hidden = !isAdmin() || !BANDS.length;
+  const canMulti = isAdmin() ? BANDS.length > 0 : (AUTH?.role === "member" && BANDS.length > 1);
+  bar.hidden = !canMulti;
   if (bar.hidden) return;
-  bar.innerHTML = [["", "전체"], ...BANDS.map(b => [b.key, b.name])].map(([k, n]) => `<button data-k="${esc(k)}" class="${k === FOLDER ? "on" : ""}">${esc(n)}</button>`).join("");
-  $$("#bandBar button").forEach(x => x.onclick = () => { FOLDER = x.dataset.k; LS.set("folder", FOLDER); renderLib(LIB); loadSetlist(); });
+  const active = isAdmin() ? FOLDER : (AUTH?.band || "");
+  const items = isAdmin() ? [["", "전체"], ...BANDS.map(b => [b.key, b.name])] : BANDS.map(b => [b.key, b.name]);
+  bar.innerHTML = items.map(([k, n]) => `<button data-k="${esc(k)}" class="${k === active ? "on" : ""}">${esc(n)}</button>`).join("");
+  $$("#bandBar button").forEach(x => x.onclick = async () => {
+    const k = x.dataset.k;
+    if (isAdmin()) { FOLDER = k; LS.set("folder", FOLDER); renderBandBar(); renderLib(LIB); loadSetlist(); return; }
+    if (k === AUTH?.band) return;
+    try {
+      const r = await api("/api/switch-band", jsonOpt("POST", { band: k }));
+      AUTH = Object.assign({}, AUTH, r, { renewed: Date.now() });
+      LS.set("auth", AUTH); LS.set("libCache", null);
+      toast(`${BANDS.find(b => b.key === k)?.name || k} 밴드로 전환했어요`);
+      renderBandBar(); loadLib();
+    } catch (e) { toast("전환 실패: " + e.message); }
+  });
 }
 function renderSetlist() {
   const box = $("#setlist"); let items = SETL?.band === curBand() ? SETL.items : null;
@@ -1348,6 +1491,7 @@ document.addEventListener("click", e => {
   if (k === "t") CHV.open = !CHV.open;
   else if (k === "lv") { CHV.lv = +b.dataset.v; LS.set("chLv", CHV.lv); }
   else if (k === "dg") { CHV.dg = +b.dataset.v; LS.set("chDg", CHV.dg); lastIdx = -2; }
+  else if (k === "dgcyc") { CHV.dg = (CHV.dg + 1) % 3; LS.set("chDg", CHV.dg); lastIdx = -2; }
   else if (k === "c-" || k === "c+") { CHV.capo = Math.max(0, Math.min(9, CHV.capo + (k === "c+" ? 1 : -1))); LS.set("capo:" + P.song.id, CHV.capo); }
   else if (k === "csz") { CH_OPT.sz = +b.dataset.v; LS.set("chSz", CH_OPT.sz); $("#cgrid").style.setProperty("--chsz", CH_OPT.sz); }
   else if (k === "v-" || k === "v+") { VIS_ADJ = Math.max(-0.35, Math.min(0.35, Math.round((VIS_ADJ + (k === "v+" ? 0.02 : -0.02)) * 1000) / 1000)); LS.set("visAdj", VIS_ADJ); }
@@ -2051,16 +2195,20 @@ async function openSong(id) {
   P.metroSolo = false; P.secEdit = false; P.chEdit = false; P.loopPick = null; // 앞 곡의 메트로놈만 듣기 · 구조 고치기가 남아 소리 0 · 실수로 구조가 바뀌던 것 (10-29 점검)
   if (PQ && !PQ.opening) PQ = null; // 손으로 다른 곡을 열면 이어 듣기는 끝
   P.song = s; P.semi = 0; P.secOk = JSON.parse(JSON.stringify(s.sections || [])); // 구조 저장이 실패하면 되돌릴 기준
+  LS.set("lastSongId", id);
   if (location.hash !== "#song=" + id) {
     const st = { song: id }, url = "#song=" + id;
     try { if (PQ?.opening && /^#song=/.test(location.hash)) history.replaceState(st, "", url); else history.pushState(st, "", url); } // 이어 듣기로 넘어간 곡은 기록을 쌓지 않음 (뒤로가기 한 번에 목록)
     catch { location.hash = "song=" + id; }
   }
   qUI();
-  $("#vHome").hidden = true; $("#vBook").hidden = true; $("#vWrite").hidden = true; $("#mainnav").hidden = true; $("#vSong").hidden = false; window.scrollTo(0, 0);
+  $("#vHome").hidden = true; $("#vReh").hidden = true; $("#vBook").hidden = true; $("#vRhythm").hidden = true; $("#vWrite").hidden = true; $("#mainnav").hidden = true; $("#vSong").hidden = false; window.scrollTo(0, 0);
+  if (typeof rehStop === "function") rehStop();
   $("#sTitle").textContent = s.title;
   $("#sChips").innerHTML = `<span class="chip">키 <b>${esc((s.keys || []).length > 1 ? s.keys.map(x => x.key.replace(/^([A-G])b/, "$1♭")).join(" → ") : s.key)}</b></span><span class="chip"><b>${Math.round(s.tempo)}</b> BPM</span><span class="chip">4/4</span><span class="chip">${fmt(s.duration)}</span>` +
     (s.source && s.source.startsWith("http") ? `<a class="chip" href="${esc(s.source)}" target="_blank" style="text-decoration:none">원본 ↗</a>` : "");
+  loadSongRehChips(id);
+  renderGtSongBar(s);
   buildMixer();
   P.files = Object.fromEntries(s.stems.map(n => [n, n + ".mp3"])); P.mixFile = "mix.mp3";
   P.loop = null; LTR.n = 0; LTR.alt = false; LTR.on = false; loopUI(); closePops(); setRate(P.rate); pitchReady = {}; applyMix();
@@ -2129,6 +2277,24 @@ function buildMixer() {
     P.metroSolo = false;
     applyMix();
   };
+  const mp = $("#mixPresets");
+  if (mp) {
+    mp.innerHTML = `<button class="btn xs" data-mp="nogtr" title="기타를 끄고 반주에 맞춰 치기">🎸 기타 끄기</button>` +
+      `<button class="btn xs" data-mp="onlygtr" title="원곡 기타 소리만 듣기">🎧 기타만</button>` +
+      `<button class="btn xs" data-mp="rhythm" title="드럼과 베이스만 켜고 박자 연습">🥁 드럼+베이스</button>` +
+      `<button class="btn xs" data-mp="all">↺ 전체</button>`;
+    const setPreset = kind => {
+      P.metroSolo = false;
+      for (const [n, m] of Object.entries(P.mixer)) {
+        if (kind === "nogtr") { m.mute = n === "guitar"; m.solo = false; }
+        else if (kind === "onlygtr") { m.mute = false; m.solo = n === "guitar"; }
+        else if (kind === "rhythm") { m.mute = false; m.solo = (n === "drums" || n === "bass"); }
+        else { m.mute = false; m.solo = false; m.vol = VOL0; const inp = document.querySelector(`#mixer .row[data-stem="${n}"] input`); if (inp) inp.value = VOL0; }
+      }
+      applyMix();
+    };
+    mp.querySelectorAll("[data-mp]").forEach(b => b.onclick = () => setPreset(b.dataset.mp));
+  }
 }
 
 /* key change */
@@ -2362,6 +2528,7 @@ $("#chDlgBack").onclick = () => chSave([]);
 $("#chDlgX").onclick = () => $("#chDlg").close();
 function buildChords() {
   chordReps();
+  const degBtn = `<button class="btn xs ${CHV.dg ? "on" : ""}" data-chv="dgcyc" title="코드 이름 · 도수 함께 보기 · 도수만 전환">${CHV.dg === 2 ? "도수만" : CHV.dg === 1 ? "도수 ON" : "도수"}</button>`;
   const modeBtns = `<span class="seg" style="margin-left:2px" title="코드표 보기 방식">` +
     [["beat", "박자 그리드"], ["cards", "운지표"], ["compact", "4마디 요약"]].map(([k, lb]) => `<button data-chv="cmode" data-v="${k}" class="${CH_OPT.mode === k ? "on" : ""}">${lb}</button>`).join("") + `</span>`;
   const lyrBtn = CH_OPT.mode !== "compact" ? `<button class="btn xs ${CH_OPT.lyr ? "on" : ""}" data-chv="clyr" title="마디 아래 가사 표시">가사 ${CH_OPT.lyr ? "ON" : "OFF"}</button>` : "";
@@ -2369,7 +2536,7 @@ function buildChords() {
   const posBtn = `<button class="chposchip" id="chPosChip" title="클릭하면 현재 연주 마디로 이동">1마디</button>`;
   const fullBtn = `<button class="btn xs" data-chv="chfull" title="Moises 스타일 전체 화면 연습 (F)">⛶ 집중 연습</button>`;
   $("#chvBar").innerHTML = chvBar(
-    modeBtns + lyrBtn + shpBtn +
+    degBtn + modeBtns + lyrBtn + shpBtn +
     (CHV.capo ? `<span class="small" style="color:var(--warn)">카포 ${CHV.capo}번 칸 · 소리 ${esc(tKey())}</span>` : "") +
     `<span style="flex:1"></span>` + posBtn + fullBtn
   );
@@ -2383,7 +2550,7 @@ function buildChords() {
     cs.innerHTML = `<span class="small mute">코드</span>` + (avail.length > 1 ? avail : []).map(([k, label]) => `<button class="btn xs ${P.song.chordSrc === k ? "on" : ""}" data-c="${k}">${label}</button>`).join("")
       + (chEd ? `<button class="btn xs ${P.chEdit ? "on" : ""}" id="chEditBtn">✏️ 코드 고치기</button>` : "") + (chEd && P.chEdit && P.song.chords_band?.length ? `<button class="btn xs" id="chDrop">우리 편곡 지우기</button>` : "");
     $$("#chSrc [data-c]").forEach(b => b.onclick = () => { LS.set("chsrc:" + P.song.id, b.dataset.c); useChordSrc(P.song, b.dataset.c); buildChords(); buildInfo(); loopUI(); render(true); });
-    if ($("#chEditBtn")) $("#chEditBtn").onclick = () => { P.chEdit = !P.chEdit; $("#gridHint").textContent = P.chEdit ? "고칠 마디를 누르세요. 고친 코드는 '우리 편곡' 코드표에 남고, 분석 결과는 그대로 있어요. 소리는 바뀌지 않아요." : "박자 칸을 누르면 그 박으로 이동해요 · Space 재생 · ←/→ 마디 이동 · [ / ] 섹션 · C 구간반복 · K 메트로놈 · F 집중연습"; buildChords(); render(true); };
+    if ($("#chEditBtn")) $("#chEditBtn").onclick = () => { P.chEdit = !P.chEdit; $("#gridHint").textContent = P.chEdit ? "고칠 마디를 누르세요. 고친 코드는 '우리 편곡' 코드표에 남고, 분석 결과는 그대로 있어요. 소리는 바뀌지 않아요." : "박자 칸 클릭 이동 · Space 재생 · ←/→ ±5초(Shift+마디) · A/B/L 구간반복 · M 메트로놈 · [ / ] 섹션 · F 집중연습"; buildChords(); render(true); };
     if ($("#chDrop")) $("#chDrop").onclick = async () => { if (!confirm("멤버들이 고친 '우리 편곡' 코드표를 전부 지울까요?")) return;
       try { await api(`/api/songs/${P.song.id}/chords`, jsonOpt("PUT", { drop: true })); delete P.song.chords_band; LS.set("chsrc:" + P.song.id, "best"); useChordSrc(P.song, "best"); buildChords(); buildInfo(); loopUI(); render(true); } catch (e) { toast(e.message); } };
   }
@@ -2630,9 +2797,12 @@ function renderLesson() {
   const item = (ttl, sh, more, x) => `<div class="kp"><div class="row"><div class="tx"><div class="ttl">${ttl}<span class="chev">▾</span></div><div class="sh">${esc(tText(sh))}</div></div>${x ? go(x) : ""}</div><div class="more">${more}</div></div>`;
   box.innerHTML = head + `<div class="lsn">
     <div class="sum">${esc(tText(L.summary))}</div>
-    ${(L.key_points || []).map(k => item(`${esc(tText(k.title))} <span class="bars">${bars(k)}</span>`, shortOf(k),
+    ${(L.key_points || []).map((k, ki) => item(`${esc(tText(k.title))} <span class="bars">${bars(k)}</span>`, shortOf(k),
       `<div>${esc(tText(k.text))}</div>${k.feel ? `<div class="pr">💭 ${esc(tText(k.feel))}</div>` : ""}${k.practice ? `<div class="pr">${L.v >= 2 ? "👂 " : "이론 포인트: "}${esc(tText(k.practice))}</div>` : ""}` +
-      (k.page ? `<div style="margin-top:8px"><button class="btn xs" data-bkpage="${esc(k.page)}">📖 이론 책에서 보기</button></div>` : ""), k)).join("")}
+      `<div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap">` +
+      (k.t0 != null ? `<button class="btn xs" data-kploop="${ki}">🔁 이 구간 반복</button>` : "") +
+      (k.page ? `<button class="btn xs" data-bkpage="${esc(k.page)}">📖 이론 책에서 보기</button>` : "") +
+      (can("compose") ? `<button class="btn xs" data-kpsend="${ki}">✍️ 작곡으로</button>` : "") + `</div>`, k)).join("")}
     ${(L.sections || []).length ? `<h4>구간별</h4>` + L.sections.map(x => item(`${esc(tText(x.name))}`, shortOf(x), `<div>${esc(tText(x.text))}</div>`, null)).join("") : ""}
     ${(L.practice_plan || []).length ? `<h4>연습 순서</h4>` + L.practice_plan.map((p, i) => { const pc = planPct(p.speed);
       return item(`${i + 1}. ${bars(p)} · ${pc}%`, shortOf({ text: p.tip }), `<div>${esc(tText(p.tip))}</div>` +
@@ -2645,6 +2815,16 @@ function bindLesson() {
   $$("#lessonBox .kp .row").forEach(r => r.onclick = e => { if (e.target.closest(".go")) return; r.parentElement.classList.toggle("open"); });
   $$("#lessonBox .go").forEach(b => b.onclick = e => { e.stopPropagation(); lessonGo(+b.dataset.t0); });
   $$("#lessonBox [data-bkpage]").forEach(b => b.onclick = e => { e.stopPropagation(); RETURN_TO = { view: "book", arg: b.dataset.bkpage }; goHome(); }); // 그 개념 쪽으로 (곡을 닫고)
+  const barsLabel = x => `${x.bar_from}${x.bar_to !== x.bar_from ? "~" + x.bar_to : ""}마디`;
+  $$("#lessonBox [data-kploop]").forEach(b => b.onclick = e => {
+    e.stopPropagation(); const k = LESSON.key_points[+b.dataset.kploop]; if (!k || k.t0 == null || !P.bars?.length) return;
+    const a = barAt(k.t0 + 0.05), n = Math.max(0, (k.bar_to ?? k.bar_from) - (k.bar_from ?? 1));
+    setLoop(a, Math.min(P.bars.length - 1, a + n), true); toast(`${barsLabel(k)} 구간 반복`, 1600);
+  });
+  $$("#lessonBox [data-kpsend]").forEach(b => b.onclick = e => {
+    e.stopPropagation(); const k = LESSON.key_points[+b.dataset.kpsend]; if (!k) return;
+    sendToWritePiece({ kind: "chords", label: k.short || k.title || "코드 진행", title: `${P.song?.title || ""} ${k.bar_from || ""}-${k.bar_to || ""}`, chords: k.chords || "", key: bkMajor(k.key, P.song?.key), bpm: Math.round(P.song?.tempo || 96), explain: [k.text, k.feel].filter(Boolean).join("\n") });
+  });
   $$("#lessonBox .plan").forEach(b => b.onclick = e => { e.stopPropagation(); const p = LESSON.practice_plan[+b.dataset.i];
     const a = barAt(p.t0 + 0.05), n = Math.max(0, (p.bar_to ?? p.bar_from) - p.bar_from); setLoop(a, Math.min(P.bars.length - 1, a + n), true); setRate(planPct(p.speed) / 100); });
 }
@@ -3310,12 +3490,28 @@ document.addEventListener("keydown", e => {
     if (e.code === "Space" && !e.repeat) { e.preventDefault(); rtIsPlaying() ? rtTap() : rtStart(); return; }
     if (e.code === "Enter" && !e.repeat) { e.preventDefault(); rtIsPlaying() ? rtStop() : rtStart(); return; }
   }
+  if (!$("#vReh").hidden) {
+    const a = $("#rehAudio");
+    if (a) {
+      if (e.code === "Space") { e.preventDefault(); a.paused ? a.play().catch(() => {}) : a.pause(); return; }
+      if (e.code === "ArrowLeft") { e.preventDefault(); a.currentTime = Math.max(0, a.currentTime - 5); return; }
+      if (e.code === "ArrowRight") { e.preventDefault(); a.currentTime = Math.min(a.duration || 1e9, a.currentTime + 5); return; }
+      if (e.code === "KeyA") { e.preventDefault(); rehSetLoopPt("a"); return; }
+      if (e.code === "KeyB") { e.preventDefault(); rehSetLoopPt("b"); return; }
+      if (e.code === "KeyL") { e.preventDefault(); rehToggleLoop(); return; }
+    }
+    return;
+  }
   if ($("#vSong").hidden) return;
   if (e.code === "Space") { e.preventDefault(); $("#play").click(); }
-  else if (e.code === "ArrowLeft") { e.preventDefault(); e.shiftKey ? goTo(cur() - 5) : stepBar(-1); }
-  else if (e.code === "ArrowRight") { e.preventDefault(); e.shiftKey ? goTo(cur() + 5) : stepBar(1); }
+  else if (e.code === "ArrowLeft") { e.preventDefault(); e.shiftKey ? stepBar(-1) : goTo(cur() - 5); }
+  else if (e.code === "ArrowRight") { e.preventDefault(); e.shiftKey ? stepBar(1) : goTo(cur() + 5); }
   else if (e.code === "BracketLeft") { e.preventDefault(); stepSec(-1); }
   else if (e.code === "BracketRight") { e.preventDefault(); stepSec(1); }
+  else if (e.code === "KeyA") { e.preventDefault(); const b = barAt(cur()); setLoop(b, P.loop ? Math.max(b, P.loop.b) : b, true); }
+  else if (e.code === "KeyB") { e.preventDefault(); const b = barAt(cur()); setLoop(P.loop ? Math.min(P.loop.a, b) : b, b, true); }
+  else if (e.code === "KeyL") { e.preventDefault(); $("#lOn").click(); }
+  else if (e.code === "KeyM") { e.preventDefault(); MET.on = !MET.on; syncMetroUI(); toast(`메트로놈 ${MET.on ? "켜짐" : "꺼짐"}`, 1200); }
   else if (e.code === "KeyC") {
     e.preventDefault();
     if (e.shiftKey) { const si = secAt(cur()); if (si >= 0) { const s = secs()[si]; setLoop(nearestBar(s.start), Math.max(nearestBar(s.start), nearestBar(s.end) - 1), true); toast(`${s.name} 구간 반복`, 1400); } }
@@ -3370,22 +3566,360 @@ function goHome(fromNav) {
 }
 let RETURN_TO = null, MAIN = "songs";
 let JOIN_NEXT = ""; // 밴드매니저 '작업실' 링크로 왔는데 아직 허용 전이면, 허용된 뒤 그 프로젝트로
+function joinCardHtml(title, desc, nextHash) {
+  return `<div class="join-card"><h2>${esc(title)}</h2><p class="small mute" style="margin:6px 0 14px;line-height:1.55">${esc(desc)}</p>` +
+    `<button class="btn pri" data-join-next="${esc(nextHash || "")}">🙋 기기 허용 요청하기</button></div>`;
+}
 function showMain(view, arg) {
-  if (isLink() && view !== "songs") { // 밴드매니저 ✍️ 작곡(#write) · 작업실(#write/<id>) 링크 → 요청 창, 허용되면 그리로 (11-06: #write 만이면 말없이 곡 화면이었음)
-    if (view === "write") { JOIN_NEXT = "#write" + (arg ? "/" + arg : ""); setTimeout(() => { showLogin(); toast("작곡은 이름을 알려 주고 허용받은 기기로 들어와요", 5000); }, 300); }
-    view = "songs"; arg = undefined;
-  }
   if (view !== "write") { clearTimeout(WGEN); wSaveNow(); cpStop(); }
   if (view !== "rhythm" && typeof rtStop === "function") rtStop();
-  MAIN = view; $("#vHome").hidden = view !== "songs"; $("#vBook").hidden = view !== "book"; $("#vRhythm").hidden = view !== "rhythm"; $("#vWrite").hidden = view !== "write"; $("#mainnav").hidden = false;
+  if (view !== "rehearsals" && typeof rehStop === "function") rehStop();
+  MAIN = view;
+  $("#vHome").hidden = view !== "songs";
+  $("#vReh").hidden = view !== "rehearsals";
+  $("#vRhythm").hidden = view !== "rhythm";
+  $("#vBook").hidden = view !== "book";
+  $("#vWrite").hidden = view !== "write";
+  $("#mainnav").hidden = false;
   $$("#mainnav button").forEach(b => b.classList.toggle("on", b.dataset.main === view));
+  if (isLink() && (view === "book" || view === "write")) {
+    const nextH = view === "write" ? "#write" + (arg ? "/" + arg : "") : "#book" + (arg ? "/" + arg : "");
+    JOIN_NEXT = nextH;
+    const host = view === "write" ? $("#writeBox") : $("#bookToc");
+    if (view === "book") { $("#bookPage").hidden = true; $("#bookToc").hidden = false; }
+    host.innerHTML = joinCardHtml(
+      view === "write" ? "✍️ 작곡은 기기 허용 뒤 열려요" : "📖 공부는 기기 허용 뒤 열려요",
+      "밴드 링크로 곡 듣기 · 합주 녹음 · 리듬 트레이너는 바로 쓸 수 있어요. 이름을 적고 한 번만 허용 요청을 보내면 Benny 승인 후 계속 열립니다.",
+      nextH
+    );
+    host.querySelector("[data-join-next]").onclick = () => showLogin();
+    window.scrollTo(0, 0);
+    return;
+  }
   if (view === "songs") { location.hash = ""; loadLib(); loadJobs(); }
+  if (view === "rehearsals") rehMount(arg);
   if (view === "book") arg ? bookOpen(arg) : bookToc();
   if (view === "rhythm") { location.hash = "#rhythm"; rtMount($("#vRhythm"), null); }
   if (view === "write") arg ? writeOpen(arg) : writeHome();
   window.scrollTo(0, 0);
 }
 $$("#mainnav button").forEach(b => b.onclick = () => showMain(b.dataset.main));
+
+/* ---------------- PC 기타 톤 스튜디오 (:8770) 자동 브릿지 (2026-12-20e) ---------------- */
+const GT_URL = "http://127.0.0.1:8770";
+let GT_OK = false, GT_TS = 0, GT_HR = null, GT_REC = { recording: false };
+async function gtProbe(force) {
+  if (isMobile) { GT_OK = false; return false; }
+  if (!force && Date.now() - GT_TS < 15000) return GT_OK;
+  GT_TS = Date.now();
+  try {
+    const c = new AbortController(), tm = setTimeout(() => c.abort(), 600);
+    const r = await fetch(GT_URL + "/api/health", { signal: c.signal });
+    clearTimeout(tm);
+    GT_OK = r.ok;
+  } catch { GT_OK = false; }
+  return GT_OK;
+}
+async function gtFetch(path, opt) {
+  const r = await fetch(GT_URL + path, opt);
+  let j = null; try { j = await r.json(); } catch {}
+  if (!r.ok) throw new Error(j?.detail || String(r.status));
+  return j;
+}
+async function renderGtSongBar(song) {
+  const el = $("#gtSongBar"); if (!el) return;
+  el.hidden = true;
+  if (!(await gtProbe())) return;
+  let hr = null; try { hr = await gtFetch("/api/headrush"); GT_HR = hr; } catch { return; }
+  const rigs = hr?.ash_rigs || hr?.all_rigs || hr?.rigs || [];
+  if (!rigs.length && !hr?.usb_ok) return;
+  const curRig = hr?.loaded_rig || rigs[0] || "";
+  el.hidden = false;
+  el.innerHTML = `<div class="gt-bar"><span class="dot-on" title="PC 톤 스튜디오(:8770) 연결됨"></span><b>HeadRush</b>` +
+    (rigs.length ? `<select id="gtSongRig">${rigs.map(r => `<option ${r === curRig ? "selected" : ""}>${esc(r)}</option>`).join("")}</select>` +
+      `<button class="btn xs pri" id="gtSongLoad">⚡ 리그 불러오기</button>` : `<span class="small mute">USB 연결됨</span>`) +
+    `<button class="btn xs" id="gtSongRec">● 녹음</button>` +
+    `<a class="btn xs" href="${GT_URL}/practice" target="_blank" rel="noopener" style="text-decoration:none">스튜디오 ↗</a></div>`;
+  if ($("#gtSongLoad")) $("#gtSongLoad").onclick = async () => {
+    const rig = $("#gtSongRig").value; $("#gtSongLoad").disabled = true;
+    try { await gtFetch(`/api/headrush/load?rig=${encodeURIComponent(rig)}&cab_on=true`, { method: "POST" }); toast(`리그 전환: ${rig}`); }
+    catch (e) { toast("리그 전환 실패: " + e.message, 3500); }
+    finally { $("#gtSongLoad").disabled = false; }
+  };
+  let recOn = false;
+  $("#gtSongRec").onclick = async () => {
+    try {
+      if (!recOn) { await gtFetch("/api/rec/start", jsonOpt("POST", { song_key: song.id || "", note: song.title || "", line: "Line 1/2" })); recOn = true; $("#gtSongRec").textContent = "■ 정지"; $("#gtSongRec").classList.add("pri"); toast("Wet/DI 녹음 시작"); }
+      else { await gtFetch("/api/rec/stop", { method: "POST" }); recOn = false; $("#gtSongRec").textContent = "● 녹음"; $("#gtSongRec").classList.remove("pri"); toast("녹음 저장 완료 (합주 탭에서 확인)"); }
+    } catch (e) { toast("녹음 실패: " + e.message, 3500); }
+  };
+}
+
+/* ---------------- 합주 녹음 통합 탭 (rehearsals.py, 2026-12-20e) ---------------- */
+let REH = { sessions: [], band: "", sid: "", file: "", focusOnly: false, rate: 1, loop: { a: null, b: null, on: false }, editFile: "", delArm: "", uploadOpen: false, gtOpen: false, diPairs: [] };
+function rehFileUrl(sid, fn) { return `${SRV}/files/reh/${encodeURIComponent(sid)}/${encodeURIComponent(fn)}?t=${encodeURIComponent(AUTH?.ftoken || AUTH?.token || "")}`; }
+function rehStop() { const a = $("#rehAudio"); if (a) { a.pause(); a.removeAttribute("src"); try { a.load(); } catch {} } }
+function rehLoopKey(sid, fn) { return `rehLoop:${sid}:${fn}`; }
+function rehSaveLoop() { if (REH.sid && REH.file) LS.set(rehLoopKey(REH.sid, REH.file), REH.loop); }
+function rehUpdateLoopUI() {
+  const el = $("#rehLoopTxt"), btn = $("#rehLoopTog");
+  const { a, b, on } = REH.loop;
+  if (el) el.textContent = a != null || b != null ? `A ${a != null ? fmt(a) : "-"} · B ${b != null ? fmt(b) : "-"}` : "구간 없음";
+  if (btn) { btn.textContent = on ? "🔁 반복 ON" : "🔁 반복 OFF"; btn.classList.toggle("pri", !!on); }
+}
+function rehSetLoopPt(which) {
+  const aEl = $("#rehAudio"); if (!aEl || !REH.file) return;
+  const t = Math.round((aEl.currentTime || 0) * 10) / 10;
+  if (which === "a") { REH.loop.a = t; if (REH.loop.b != null && REH.loop.b <= t) REH.loop.b = null; }
+  else { REH.loop.b = t; if (REH.loop.a == null) REH.loop.a = 0; if (REH.loop.b <= REH.loop.a) { REH.loop.a = Math.max(0, t - 5); } REH.loop.on = true; }
+  rehSaveLoop(); rehUpdateLoopUI(); toast(`${which.toUpperCase()} 지점 ${fmt(t)}`, 1100);
+}
+function rehToggleLoop() {
+  if (REH.loop.a == null || REH.loop.b == null) return toast("먼저 A·B 지점을 잡아 주세요", 1600);
+  REH.loop.on = !REH.loop.on; rehSaveLoop(); rehUpdateLoopUI();
+  toast(REH.loop.on ? "A-B 구간 반복 켜짐" : "A-B 구간 반복 꺼짐", 1100);
+}
+async function loadSongRehChips(songId) {
+  try {
+    const r = await api(`/api/songs/${encodeURIComponent(songId)}/rehearsals`);
+    const items = r?.items || [];
+    if (!items.length || P.song?.id !== songId) return;
+    const chips = $("#sChips"); if (!chips) return;
+    chips.querySelectorAll(".reh-chip").forEach(x => x.remove());
+    items.slice(0, 3).forEach(h => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip reh-chip";
+      b.textContent = `🎙 합주 ${h.date || h.session_id}`;
+      b.onclick = () => showMain("rehearsals", `${h.session_id}/${h.file}`);
+      chips.appendChild(b);
+    });
+  } catch {}
+}
+async function rehMount(arg) {
+  const box = $("#vReh"); if (!box) return;
+  await bandsReady();
+  box.innerHTML = `<div class="mute" style="padding:20px">합주 녹음 불러오는 중…</div>`;
+  let sess = [];
+  try { const r = await api("/api/rehearsals"); sess = r?.sessions || []; }
+  catch (e) { box.innerHTML = `<div class="empty">합주 녹음을 불러오지 못했어요: ${esc(e.message)}</div>`; return; }
+  REH.sessions = sess;
+  let targetSid = "", targetFile = "";
+  if (arg) { const parts = String(arg).split("/"); targetSid = parts[0] || ""; targetFile = parts.slice(1).join("/") || ""; }
+  const bandsIn = [...new Map(sess.map(s => [s.band, s.band_name || s.band])).entries()];
+  if (targetSid) {
+    const hit = sess.find(s => s.id === targetSid);
+    if (hit) { REH.sid = hit.id; REH.band = hit.band; if (targetFile) REH.file = targetFile; }
+  } else {
+    const defBand = curBand();
+    if (!REH.band && defBand && sess.some(s => s.band === defBand)) REH.band = defBand;
+    if (REH.band && !sess.some(s => s.band === REH.band)) REH.band = "";
+  }
+  const filtered = REH.band ? sess.filter(s => s.band === REH.band) : sess;
+  if (!filtered.some(s => s.id === REH.sid)) { REH.sid = filtered[0]?.id || ""; REH.file = ""; }
+  const curSess = filtered.find(s => s.id === REH.sid) || null;
+  if (curSess && (!REH.file || !curSess.tracks.some(t => t.file === REH.file))) REH.file = curSess.tracks[0]?.file || "";
+  if (curSess && REH.file) {
+    REH.loop = Object.assign({ a: null, b: null, on: false }, LS.get(rehLoopKey(curSess.id, REH.file), null) || {});
+    location.hash = `rehearsals/${encodeURIComponent(curSess.id)}/${encodeURIComponent(REH.file)}`;
+  } else location.hash = "rehearsals";
+  gtProbe().then(ok => { if (ok && MAIN === "rehearsals") rehDrawGtPanel(); });
+  rehRender();
+}
+function rehRender() {
+  const box = $("#vReh"); if (!box) return;
+  const sess = REH.sessions || [];
+  const bandsIn = [...new Map([...BANDS.map(b => [b.key, b.name]), ...sess.map(s => [s.band, s.band_name || s.band])]).entries()];
+  const filtered = REH.band ? sess.filter(s => s.band === REH.band) : sess;
+  const curSess = filtered.find(s => s.id === REH.sid) || null;
+  const tracks = curSess ? curSess.tracks.filter(t => !REH.focusOnly || t.focus) : [];
+  const curTr = curSess?.tracks.find(t => t.file === REH.file) || tracks[0] || null;
+  const canEd = can("edit") && !isLink(), canDel = can("manage");
+  const today = new Date().toISOString().slice(0, 10);
+  const bandOpts = `<option value="">전체 밴드</option>` + bandsIn.map(([k, n]) => `<option value="${esc(k)}" ${REH.band === k ? "selected" : ""}>${esc(n)}</option>`).join("");
+  const sessOpts = filtered.length ? filtered.map(s => `<option value="${esc(s.id)}" ${s.id === REH.sid ? "selected" : ""}>[${esc(s.band_name || s.band)}] ${esc(s.label || s.date)} (${s.tracks.length}곡)</option>`).join("") : `<option value="">녹음 없음</option>`;
+  const upBandDef = REH.band || AUTH?.band || bandsIn[0]?.[0] || "ash";
+  box.innerHTML = `<div class="reh-head">
+      <h1 style="font-size:21px;margin:0;flex:1;min-width:140px">🎙 합주 녹음</h1>
+      ${bandsIn.length > 1 || isAdmin() ? `<select id="rehBand">${bandOpts}</select>` : ""}
+      <select id="rehSess" title="합주 날짜">${sessOpts}</select>
+      <button class="btn xs ${REH.focusOnly ? "pri" : ""}" id="rehFocus">⭐ 핵심만</button>
+      ${canEd ? `<button class="btn xs ${REH.uploadOpen ? "on" : ""}" id="rehUpTog">⬆ 올리기</button>` : ""}
+    </div>
+    <div id="rehGtHost"></div>
+    ${canEd && REH.uploadOpen ? `<div class="wcard" id="rehUpCard" style="margin:8px 0">
+      <b style="font-size:14px">⬆ 합주 녹음 올리기</b>
+      <div class="small mute" style="margin:2px 0 8px">애쉬만루트 · 키니피 등 어느 밴드든 날짜별로 저장돼요. 곡 제목이 분석곡과 비슷하면 자동으로 이어집니다.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        ${isAdmin() ? `<select id="ruBand">${bandsIn.map(([k, n]) => `<option value="${esc(k)}" ${k === upBandDef ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>` : `<span class="pchip">${esc(bandsIn.find(x => x[0] === upBandDef)?.[1] || upBandDef)}</span>`}
+        <input id="ruDate" type="date" value="${today}" style="height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:0 8px">
+        <input id="ruTitle" placeholder="곡 제목 (비우면 파일명)" style="flex:1;min-width:140px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:0 8px">
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px">
+        <input id="ruNote" placeholder="합주 메모 (예: 브릿지 박자 맞춤)" style="flex:1;min-width:160px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:0 8px">
+        <label class="small" style="display:inline-flex;align-items:center;gap:4px"><input id="ruFocus" type="checkbox" style="width:auto">⭐ 핵심</label>
+        <input id="ruFile" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.webm" style="max-width:220px">
+        <button class="btn sm pri" id="ruGo">업로드</button>
+      </div>
+    </div>` : ""}
+    ${curSess && curTr ? `<div class="reh-player">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <b style="font-size:15px;flex:1;min-width:150px">${curTr.focus ? "⭐ " : ""}${esc(curTr.title)}</b>
+        ${curTr.rig ? `<span class="pchip">${esc(curTr.rig)}</span>` : ""}${curTr.pickup ? `<span class="pchip">${esc(curTr.pickup)}</span>` : ""}
+        <span class="small mute">${esc(curTr.duration || "")}</span>
+      </div>
+      ${curTr.note ? `<div class="small mute" style="margin-top:3px">${esc(curTr.note)}</div>` : ""}
+      <audio id="rehAudio" controls preload="metadata" src="${rehFileUrl(curSess.id, curTr.file)}"></audio>
+      <div class="reh-bar">
+        ${[0.75, 0.85, 1, 1.1].map(r => `<button class="btn xs ${Math.abs(REH.rate - r) < 0.01 ? "pri" : ""}" data-rr="${r}">${Math.round(r * 100)}%</button>`).join("")}
+        <span style="flex:1"></span>
+        <span class="small mute" id="rehLoopTxt"></span>
+        <button class="btn xs" id="rehSetA" title="A 지점 (키보드 A)">A</button>
+        <button class="btn xs" id="rehSetB" title="B 지점 (키보드 B)">B</button>
+        <button class="btn xs" id="rehLoopTog" title="반복 전환 (키보드 L)">🔁 반복 OFF</button>
+        <button class="btn xs" id="rehLoopClr">초기화</button>
+      </div>
+      <div class="reh-bar" style="margin-top:6px">
+        ${curTr.ml_id ? `<button class="btn xs pri" id="rehOpenSong">🎸 원곡 스템 열기</button>` : ""}
+        <button class="btn xs" id="rehOpenRhy">🥁 리듬 트레이너</button>
+        <span class="small mute" style="margin-left:auto">Space 재생 · ←/→ ±5초 · A/B/L 구간반복</span>
+      </div>
+    </div>` : `<div class="empty" style="margin-top:14px">${REH.focusOnly ? "핵심 표시된 트랙이 없어요." : "이 밴드의 합주 녹음이 아직 없어요. 위 ⬆ 올리기에서 첫 녹음을 추가해 보세요."}</div>`}
+    <div class="reh-list">${tracks.map(t => `<div class="reh-item ${curTr?.file === t.file ? "on" : ""}" data-rf="${esc(t.file)}">
+      <div class="top"><span class="nm">${t.num}. ${t.focus ? "⭐ " : ""}${esc(t.title)}</span>
+        ${t.rig ? `<span class="pchip">${esc(t.rig)}</span>` : ""}${t.ml_id ? `<span class="pchip" style="border-color:var(--accent);color:var(--accent)">스템 연결</span>` : ""}
+        <span class="small mute">${esc(t.duration || (t.size_mb ? t.size_mb + "MB" : ""))}</span></div>
+      ${t.note ? `<div class="meta">${esc(t.note)}</div>` : ""}
+      <div class="acts">
+        ${t.ml_id ? `<button class="btn xs" data-ros="${esc(t.ml_id)}">🎸 원곡 스템</button>` : ""}
+        ${canEd ? `<button class="btn xs" data-red="${esc(t.file)}">✏️ 메모/매칭</button>` : ""}
+        ${canDel ? `<button class="btn xs" data-rdel="${esc(t.file)}">${REH.delArm === t.file ? "한 번 더 눌러 삭제" : "🗑"}</button>` : ""}
+      </div>
+      ${canEd && REH.editFile === t.file ? `<div class="reh-edit" data-rbox="${esc(t.file)}">
+        <input data-ef="title" value="${esc(t.title)}" placeholder="곡 제목">
+        <input data-ef="note" value="${esc(t.note || "")}" placeholder="합주 메모">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <input data-ef="rig" value="${esc(t.rig || "")}" placeholder="사용 리그 (예: ASH Crunch 5)" style="flex:1;min-width:120px">
+          <input data-ef="pickup" value="${esc(t.pickup || "")}" placeholder="픽업 (예: 4단/5단)" style="width:110px">
+          <select data-ef="ml_id" style="flex:1;min-width:130px"><option value="">원곡 스템 미연결</option>${LIB.map(s => `<option value="${esc(s.id)}" ${t.ml_id === s.id ? "selected" : ""}>${esc(s.title)}</option>`).join("")}</select>
+          <label class="small" style="display:inline-flex;align-items:center;gap:4px"><input data-ef="focus" type="checkbox" ${t.focus ? "checked" : ""} style="width:auto">⭐ 핵심</label>
+        </div>
+        <div style="display:flex;gap:6px"><button class="btn xs pri" data-esave="${esc(t.file)}">저장</button><button class="btn xs" data-ecancel="1">취소</button></div>
+      </div>` : ""}
+    </div>`).join("")}</div>`;
+  rehBind(curSess, curTr);
+  rehDrawGtPanel();
+}
+function rehBind(curSess, curTr) {
+  if ($("#rehBand")) $("#rehBand").onchange = e => { REH.band = e.target.value; REH.sid = ""; REH.file = ""; REH.editFile = ""; rehMount(); };
+  if ($("#rehSess")) $("#rehSess").onchange = e => { REH.sid = e.target.value; REH.file = ""; REH.editFile = ""; REH.delArm = ""; const s = REH.sessions.find(x => x.id === REH.sid); if (s?.tracks[0]) REH.file = s.tracks[0].file; REH.loop = Object.assign({ a: null, b: null, on: false }, REH.sid && REH.file ? LS.get(rehLoopKey(REH.sid, REH.file), null) || {} : {}); rehRender(); };
+  if ($("#rehFocus")) $("#rehFocus").onclick = () => { REH.focusOnly = !REH.focusOnly; rehRender(); };
+  if ($("#rehUpTog")) $("#rehUpTog").onclick = () => { REH.uploadOpen = !REH.uploadOpen; rehRender(); };
+  if ($("#ruGo")) $("#ruGo").onclick = async () => {
+    const f = $("#ruFile")?.files?.[0]; if (!f) return toast("오디오 파일을 골라 주세요");
+    const date = $("#ruDate")?.value || new Date().toISOString().slice(0, 10);
+    const band = $("#ruBand")?.value || REH.band || AUTH?.band || "ash";
+    const fd = new FormData();
+    fd.append("band", band); fd.append("date", date); fd.append("file", f);
+    fd.append("title", ($("#ruTitle")?.value || "").trim());
+    fd.append("note", ($("#ruNote")?.value || "").trim());
+    fd.append("focus", $("#ruFocus")?.checked ? "1" : "0");
+    const done = busy("합주 녹음 올리는 중…");
+    try {
+      const r = await api("/api/rehearsals/upload", { method: "POST", body: fd });
+      toast("합주 녹음을 올렸어요!"); REH.uploadOpen = false;
+      rehMount(`${r.session_id || (band + "_" + date)}/${r.track?.file || ""}`);
+    } catch (e) { toast("업로드 실패: " + e.message, 4000); }
+    finally { done(); }
+  };
+  const aEl = $("#rehAudio");
+  if (aEl) {
+    aEl.playbackRate = REH.rate;
+    aEl.ontimeupdate = () => {
+      if (REH.loop.on && REH.loop.a != null && REH.loop.b != null && aEl.currentTime >= REH.loop.b) {
+        aEl.currentTime = REH.loop.a;
+      }
+    };
+    rehUpdateLoopUI();
+    $$("#vReh [data-rr]").forEach(b => b.onclick = () => { REH.rate = +b.dataset.rr; aEl.playbackRate = REH.rate; $$("#vReh [data-rr]").forEach(x => x.classList.toggle("pri", +x.dataset.rr === REH.rate)); });
+    $("#rehSetA").onclick = () => rehSetLoopPt("a");
+    $("#rehSetB").onclick = () => rehSetLoopPt("b");
+    $("#rehLoopTog").onclick = rehToggleLoop;
+    $("#rehLoopClr").onclick = () => { REH.loop = { a: null, b: null, on: false }; rehSaveLoop(); rehUpdateLoopUI(); toast("구간 반복을 지웠어요", 1100); };
+  }
+  if ($("#rehOpenSong") && curTr?.ml_id) $("#rehOpenSong").onclick = () => { RETURN_TO = { view: "rehearsals", arg: `${curSess.id}/${curTr.file}` }; openSong(curTr.ml_id); };
+  if ($("#rehOpenRhy")) $("#rehOpenRhy").onclick = () => showMain("rhythm");
+  $$("#vReh .reh-item").forEach(el => el.onclick = e => {
+    if (e.target.closest("button") || e.target.closest(".reh-edit") || e.target.closest("input") || e.target.closest("select")) return;
+    REH.file = el.dataset.rf; REH.delArm = "";
+    REH.loop = Object.assign({ a: null, b: null, on: false }, LS.get(rehLoopKey(REH.sid, REH.file), null) || {});
+    location.hash = `rehearsals/${encodeURIComponent(REH.sid)}/${encodeURIComponent(REH.file)}`;
+    rehRender();
+    setTimeout(() => { $("#rehAudio")?.play().catch(() => {}); }, 80);
+  });
+  $$("#vReh [data-ros]").forEach(b => b.onclick = e => { e.stopPropagation(); RETURN_TO = { view: "rehearsals", arg: `${curSess.id}/${REH.file}` }; openSong(b.dataset.ros); });
+  $$("#vReh [data-red]").forEach(b => b.onclick = e => { e.stopPropagation(); REH.editFile = REH.editFile === b.dataset.red ? "" : b.dataset.red; rehRender(); if (REH.editFile && !LIB.length) api("/api/songs").then(l => { LIB = l; rehRender(); }).catch(() => {}); });
+  $$("#vReh [data-ecancel]").forEach(b => b.onclick = e => { e.stopPropagation(); REH.editFile = ""; rehRender(); });
+  $$("#vReh [data-esave]").forEach(b => b.onclick = async e => {
+    e.stopPropagation(); const fn = b.dataset.esave, card = b.closest(".reh-edit");
+    const body = { file: fn, title: card.querySelector('[data-ef="title"]').value.trim(), note: card.querySelector('[data-ef="note"]').value.trim(), rig: card.querySelector('[data-ef="rig"]').value.trim(), pickup: card.querySelector('[data-ef="pickup"]').value.trim(), ml_id: card.querySelector('[data-ef="ml_id"]').value, focus: card.querySelector('[data-ef="focus"]').checked };
+    try { await api(`/api/rehearsals/${encodeURIComponent(curSess.id)}/track`, jsonOpt("PUT", body)); toast("메모를 저장했어요"); REH.editFile = ""; rehMount(`${curSess.id}/${fn}`); }
+    catch (err) { toast("저장 실패: " + err.message, 3500); }
+  });
+  $$("#vReh [data-rdel]").forEach(b => b.onclick = async e => {
+    e.stopPropagation(); const fn = b.dataset.rdel;
+    if (REH.delArm !== fn) { REH.delArm = fn; rehRender(); setTimeout(() => { if (REH.delArm === fn) { REH.delArm = ""; if (MAIN === "rehearsals") rehRender(); } }, 3500); return; }
+    try { await api(`/api/rehearsals/${encodeURIComponent(curSess.id)}/track?file=${encodeURIComponent(fn)}`, { method: "DELETE" }); toast("휴지통으로 옮겼어요"); REH.delArm = ""; rehMount(curSess.id); }
+    catch (err) { toast("삭제 실패: " + err.message, 3500); }
+  });
+}
+async function rehDrawGtPanel() {
+  const host = $("#rehGtHost"); if (!host) return;
+  if (!GT_OK) { host.innerHTML = ""; return; }
+  let hr = GT_HR;
+  if (!hr) try { hr = await gtFetch("/api/headrush"); GT_HR = hr; } catch { hr = {}; }
+  const rigs = hr?.ash_rigs || hr?.all_rigs || hr?.rigs || [], curRig = hr?.loaded_rig || rigs[0] || "";
+  const hrBadge = hr?.wifi_ok ? `HeadRush Wi-Fi 연결` : (hr?.usb_ok ? `HeadRush USB 연결` : `HeadRush 대기 중`);
+  host.innerHTML = `<div class="gt-bar"><span class="dot-on"></span><b>PC 톤 스튜디오 연결됨</b> <span class="small mute">(${hrBadge})</span>` +
+    (rigs.length ? `<select id="gtRehRig">${rigs.map(r => `<option ${r === curRig ? "selected" : ""}>${esc(r)}</option>`).join("")}</select>` +
+      `<button class="btn xs pri" id="gtRehLoad">리그 불러오기</button>` +
+      `<button class="btn xs" id="gtRehCab">Cab ${hr?.cab_on === false ? "OFF" : "ON"}</button>` : "") +
+    `<button class="btn xs ${REH.gtOpen ? "on" : ""}" id="gtRehTakes">최근 Wet|DI</button>` +
+    `<a class="btn xs" href="${GT_URL}/practice" target="_blank" rel="noopener" style="text-decoration:none;margin-left:auto">전체 스튜디오 ↗</a></div>` +
+    (REH.gtOpen ? `<div class="wcard" id="gtDiBox" style="margin:4px 0 8px"><div class="small mute">불러오는 중…</div></div>` : "");
+  if ($("#gtRehLoad")) $("#gtRehLoad").onclick = async () => {
+    const rig = $("#gtRehRig").value; $("#gtRehLoad").disabled = true;
+    try { const r = await gtFetch(`/api/headrush/load?rig=${encodeURIComponent(rig)}&cab_on=true`, { method: "POST" }); GT_HR = Object.assign({}, GT_HR, r); toast(`리그 불러옴: ${rig}`); }
+    catch (e) { toast("실패: " + e.message); }
+    finally { $("#gtRehLoad").disabled = false; }
+  };
+  if ($("#gtRehCab")) $("#gtRehCab").onclick = async () => {
+    const nextOn = GT_HR?.cab_on === false;
+    try { await gtFetch(`/api/headrush/cab?on=${nextOn}`, { method: "POST" }); GT_HR = Object.assign({}, GT_HR, { cab_on: nextOn }); $("#gtRehCab").textContent = `Cab ${nextOn ? "ON" : "OFF"}`; }
+    catch (e) { toast("Cab 전환 실패: " + e.message); }
+  };
+  if ($("#gtRehTakes")) $("#gtRehTakes").onclick = () => { REH.gtOpen = !REH.gtOpen; rehDrawGtPanel(); };
+  if (REH.gtOpen && $("#gtDiBox")) {
+    try {
+      const data = await gtFetch("/api/songs");
+      const rows = [];
+      for (const s of (data?.songs || [])) {
+        for (const t of (s.takes || [])) {
+          if (t.di_file || /_wet\.wav$/i.test(t.file || "")) {
+            rows.push({ key: s.key, title: s.meta?.title || s.key, wet: t.file, di: t.di_file || "", fx: t.fx_summary || "", lufs: t.lufs, time: t.time || "" });
+          }
+        }
+      }
+      rows.sort((a, b) => (b.time || "").localeCompare(a.time || ""));
+      const top = rows.slice(0, 8);
+      $("#gtDiBox").innerHTML = top.length ? top.map(r => `<div class="reh-pair">
+        <div><div class="small"><b>WET</b> ${esc(r.title)} ${r.lufs != null ? `<span class="mute">${r.lufs} LUFS</span>` : ""}${r.fx ? ` <span class="pchip">${esc(r.fx)}</span>` : ""}</div>
+          <audio controls preload="none" src="${GT_URL}/api/audio/song/${encodeURIComponent(r.key)}/${encodeURIComponent(r.wet)}"></audio></div>
+        <div><div class="small"><b>DI</b> 생소리 <span class="mute">${esc((r.time || "").slice(5, 16))}</span></div>
+          ${r.di ? `<audio controls preload="none" src="${GT_URL}/api/audio/song/${encodeURIComponent(r.key)}/${encodeURIComponent(r.di)}"></audio>` : `<span class="small mute">없음</span>`}</div>
+      </div>`).join("") : `<div class="small mute">저장된 WET/DI 페어링 테이크가 없어요.</div>`;
+    } catch (e) { $("#gtDiBox").innerHTML = `<div class="small mute">테이크 목록 실패: ${esc(e.message)}</div>`; }
+  }
+}
 
 /* ---------------- 이론 책 (book.py · book_pages.py) ----------------
    11-06 2판 (Benny "공부하기 불편하고 어려워" · "합주곡에 어떤 이론이 어떻게 쓰였고, 진행 · 전조 · 텐션이 어떤 느낌을 주는지"):
@@ -3487,17 +4021,28 @@ async function bookToc() {
   let changed; try { changed = await bookLoad(); } catch (e) { if (!BOOK && BK_TAB !== "lab") $("#bookToc").innerHTML = `<div class="empty">책을 불러오지 못했어요: ${esc(e.message)}</div>`; return; }
   if (changed && MAIN === "book" && !$("#bookToc").hidden && BK_TAB !== "lab") bookTocDraw();
 }
-let LAB_TAB = LS.get("labTab", "trends"), LAB_Q = "", LAB_KEY = LS.get("labKey", "G"), LAB_TO = LS.get("labTo", "A"), LAB_EAR = { kind: "prog", ok: 0, tot: 0, q: null, done: false };
+let LAB_EAR_STATS = Object.assign({ ok: 0, tot: 0, streak: 0, best: 0, misses: [] }, LS.get("earStats", null) || {});
+const earSave = () => LS.set("earStats", LAB_EAR_STATS);
+let LAB_TAB = LS.get("labTab", "trends"), LAB_Q = "", LAB_KEY = LS.get("labKey", "G"), LAB_TO = LS.get("labTo", "A"), LAB_EAR = { kind: "prog", q: null, done: false, retryMode: false };
 const LAB_DEGS = ["1", "2m", "3m", "4", "5", "6m", "7°", "b7", "4m", "b6", "3"];
 const LAB_KEYS = ["C", "G", "D", "A", "E", "F", "Bb", "Eb", "Ab", "Am", "Em", "Dm", "Bm"];
 function labBindCards(root) {
   if (root.dataset.labBound) return; root.dataset.labBound = "1";
-  root.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset; if (d.play || d.tune || d.shift) { if (d.play) bkClipStop(); return cClick(e); } });
+  root.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const d = b.dataset;
+    if (d.sendwr && CARDS[d.sendwr]) {
+      const c = CARDS[d.sendwr], p = c.p, key = cpShiftKey(p.key, c.shift);
+      return sendToWritePiece({ kind: "chords", label: p.label || "코드 진행", title: p.title || p.label || "", chords: cpShiftText(p.chords, c.shift, key), key, bpm: c.bpm || 96, explain: p.explain || "" });
+    }
+    if (d.cdiag || d.play || d.tune || d.shift) { if (d.play) bkClipStop(); return cClick(e); }
+  });
   root.addEventListener("change", e => cChange(e));
 }
 function labCard(id, label, chords, key, explain, bpm = 96) {
   CARDS[id] = { p: { kind: "chords", label, key, chords, melody: "", explain: explain || "", meter: "4/4" }, shift: 0, pat: LS.get("cpPat", "ballad"), bpm };
-  return cCardHtml(id, CARDS[id].p, "", "");
+  const acts = can("compose") ? `<button class="btn xs" data-sendwr="${esc(id)}">✍️ 작곡으로</button>` : "";
+  return cCardHtml(id, CARDS[id].p, acts, "");
 }
 async function labRunSearch(q) {
   LAB_Q = q; const box = $("#labRes"); if (!box) return;
@@ -3513,7 +4058,7 @@ async function labRunSearch(q) {
         CARDS[cid] = { p: { kind: "chords", label: p.pattern, key: "C", chords: p.play_chords, melody: "", meter: "4/4" }, shift: 0, pat: "ballad", bpm: 96 };
         return `<div class="lab-item"><div class="t"><b style="cursor:pointer;color:var(--accent)" data-labq="${esc(p.pattern)}">${esc(p.pattern)}</b> · ${p.songs}곡 (${p.hits}번)
           ${p.example ? `<div class="small mute">예: ${esc(p.example.title)} ${bkBars(p.example.bars)}${p.example.section ? " · " + esc(p.example.section) : ""} (${esc((p.example.chords || []).join(" → "))})</div>` : ""}</div>
-          <div class="b"><button class="btn xs" data-play="${cid}">▶ 듣기</button>${p.example ? `<button class="btn xs" data-lclip="${esc(p.example.song)}" data-t0="${p.example.t}" data-t1="${p.example.t1}">▶ 원곡</button>` : ""}</div></div>`;
+          <div class="b"><button class="btn xs" data-play="${cid}">▶ 듣기</button>${p.example ? `<button class="btn xs" data-lclip="${esc(p.example.song)}" data-t0="${p.example.t}" data-t1="${p.example.t1}">▶ 원곡</button>` : ""}${can("compose") ? `<button class="btn xs" data-sendwr="${cid}">✍️ 작곡</button>` : ""}</div></div>`;
       }).join("") : `<div class="small mute" style="margin-top:6px">아직 분석된 곡이 없어요.</div>`;
       h += `</div>`;
     } else {
@@ -3572,9 +4117,13 @@ async function labNewQuiz() {
 }
 function labDrawQuiz() {
   const box = $("#labEarBox"), q = LAB_EAR.q; if (!box || !q) return;
+  const st = LAB_EAR_STATS, acc = st.tot ? Math.round((st.ok / st.tot) * 100) : 0;
   Object.keys(CARDS).forEach(k => { if (k.startsWith("lab:e")) delete CARDS[k]; });
   CARDS["lab:ear"] = { p: { kind: "chords", label: "귀 훈련", key: q.key, chords: q.play_chords, melody: "", meter: "4/4" }, shift: 0, pat: "ballad", bpm: Math.min(160, Math.max(60, q.bpm || 96)) };
-  box.innerHTML = `<div class="lab-card"><div class="small mute">점수: ${LAB_EAR.ok} / ${LAB_EAR.tot}</div>
+  box.innerHTML = `<div class="lab-card"><div class="small mute" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span>누적: <b>${st.ok}/${st.tot}</b> (${acc}%) · 연속 <b>${st.streak}</b> (최고 ${st.best})</span>
+      ${LAB_EAR.retryMode ? `<span class="pchip" style="border-color:var(--warn);color:var(--warn)">오답 복습 중</span>` : ""}
+      <button class="btn xs" id="earReset" style="margin-left:auto">기록 초기화</button></div>
     <div style="font-weight:700;font-size:15px;margin:6px 0">❓ ${esc(q.prompt)}</div>
     <div class="lab-row">${q.song ? `<button class="btn sm pri" id="earClip">▶ 원곡으로 듣기</button>` : ""}<button class="btn sm" data-play="lab:ear">▶ 코드음으로 듣기</button></div>
     <div class="bkq" style="border:none;padding:6px 0;margin:4px 0;background:none"><div class="opts">${q.options.map((o, i) =>
@@ -3582,10 +4131,26 @@ function labDrawQuiz() {
     <div class="why" id="earWhy" hidden></div></div>
     <div class="lab-row" style="margin-top:8px"><button class="btn sm" id="earNext">다음 문제 →</button></div></div>`;
   if ($("#earClip")) $("#earClip").onclick = () => bkClip($("#earClip"), q.song, q.t, q.t1);
-  $("#earNext").onclick = () => labNewQuiz();
+  $("#earReset").onclick = () => { LAB_EAR_STATS = { ok: 0, tot: 0, streak: 0, best: 0, misses: [] }; earSave(); LAB_EAR.retryMode = false; labDrawQuiz(); toast("귀 훈련 기록을 비웠어요", 1200); };
+  $("#earNext").onclick = () => {
+    if (LAB_EAR.retryMode && LAB_EAR_STATS.misses.length) {
+      LAB_EAR.q = LAB_EAR_STATS.misses[0]; LAB_EAR.done = false; labDrawQuiz();
+    } else { LAB_EAR.retryMode = false; labNewQuiz(); }
+  };
   $$("#labEarBox [data-eopt]").forEach(b => b.onclick = () => {
-    if (LAB_EAR.done) return; LAB_EAR.done = true; LAB_EAR.tot++;
-    const ok = b.dataset.v === q.answer; if (ok) LAB_EAR.ok++;
+    if (LAB_EAR.done) return; LAB_EAR.done = true; st.tot++;
+    const ok = b.dataset.v === q.answer;
+    if (ok) {
+      st.ok++; st.streak++; if (st.streak > st.best) st.best = st.streak;
+      st.misses = st.misses.filter(m => m.prompt !== q.prompt || m.answer !== q.answer);
+    } else {
+      st.streak = 0;
+      if (!st.misses.some(m => m.prompt === q.prompt && m.answer === q.answer)) {
+        st.misses.unshift(JSON.parse(JSON.stringify(q)));
+        if (st.misses.length > 20) st.misses.length = 20;
+      }
+    }
+    earSave();
     b.classList.add(ok ? "ok" : "no");
     $$("#labEarBox [data-eopt]").forEach(x => { if (x.dataset.v === q.answer) x.classList.add("ok"); });
     const why = $("#earWhy"); why.innerHTML = `<b>${ok ? "맞아요!" : "아쉬워요."}</b> ${esc(q.explain)}`; why.hidden = false;
@@ -3630,10 +4195,12 @@ function bkLabRender(host) {
     $$("[data-subpre]", body).forEach(b => b.onclick = () => { const [t, n] = b.dataset.subpre.split(","); $("#labTgt").value = t; $("#labNxt").value = n; labRunSub(); });
     labRunSub(); labRunMod();
   } else {
+    const missN = (LAB_EAR_STATS.misses || []).length;
     body.innerHTML = `<div class="small mute" style="margin-bottom:6px">먼저 <b>▶ 원곡으로 듣기</b>로 합주곡 소리를 듣고 진행을 골라 보세요. 헷갈리면 <b>▶ 코드음으로 듣기</b>로 화음만 확인할 수 있어요.</div>
-      <div class="lab-row"><button class="chip ${LAB_EAR.kind === "prog" ? "on" : ""}" data-ek="prog">진행 맞히기</button><button class="chip ${LAB_EAR.kind === "next" ? "on" : ""}" data-ek="next">다음 코드 맞히기</button></div><div id="labEarBox"></div>`;
-    $$("[data-ek]", body).forEach(b => b.onclick = () => { LAB_EAR.kind = b.dataset.ek; bkLabRender(host); });
-    if (LAB_EAR.q && LAB_EAR.q.kind === LAB_EAR.kind) labDrawQuiz(); else labNewQuiz();
+      <div class="lab-row"><button class="chip ${!LAB_EAR.retryMode && LAB_EAR.kind === "prog" ? "on" : ""}" data-ek="prog">진행 맞히기</button><button class="chip ${!LAB_EAR.retryMode && LAB_EAR.kind === "next" ? "on" : ""}" data-ek="next">다음 코드 맞히기</button>${missN ? `<button class="chip ${LAB_EAR.retryMode ? "on" : ""}" id="earMissBtn">🔁 오답 다시 풀기 (${missN})</button>` : ""}</div><div id="labEarBox"></div>`;
+    $$("[data-ek]", body).forEach(b => b.onclick = () => { LAB_EAR.retryMode = false; LAB_EAR.kind = b.dataset.ek; bkLabRender(host); });
+    if ($("#earMissBtn")) $("#earMissBtn").onclick = () => { LAB_EAR.retryMode = true; LAB_EAR.q = LAB_EAR_STATS.misses[0]; LAB_EAR.done = false; bkLabRender(host); };
+    if (LAB_EAR.q && (LAB_EAR.retryMode || LAB_EAR.q.kind === LAB_EAR.kind)) labDrawQuiz(); else labNewQuiz();
   }
 }
 function bookTocDraw() {
@@ -3652,10 +4219,23 @@ function bookTocDraw() {
     (bands.length ? bands.map(b => (bands.length > 1 ? `<div class="ch">${esc(b.name)}</div>` : "") + b.songs.map(s =>
       `<div class="pg" data-s="${s.id}"><div class="t"><b>${esc(s.title)}</b><span>${s.v ? `${esc(s.key)} 키 · 이론이 들리는 자리 ${s.n}곳` : "풀이 아직 없음"}</span></div></div>`).join("")).join("")
       : `<div class="small mute" style="padding:10px 2px">${BK_SONGS ? "밴드매니저에 '연습중' 곡이 없어요." : "불러오는 중…"}</div>`);
-  $("#bookToc").innerHTML = `<h1>📖 음악 이론 책</h1><div class="bktabs"><button data-tab="learn" class="${tab === "learn" ? "on" : ""}">📖 차근차근</button><button data-tab="songs" class="${tab === "songs" ? "on" : ""}">🎸 합주곡 풀이</button><button data-tab="lab" class="${tab === "lab" ? "on" : ""}">🔍 코드 탐험</button></div>` +
+  const allBkSongs = bands.flatMap(b => b.songs || []);
+  const lastId = LS.get("lastSongId", "");
+  const drillSong = allBkSongs.find(s => s.id === lastId) || allBkSongs[0] || null;
+  const est = LAB_EAR_STATS, eAcc = est.tot ? `${Math.round((est.ok / est.tot) * 100)}% · 연속 ${est.streak}` : "첫 5문제 도전";
+  const drillHtml = (BOOK && next) || drillSong || est ? `<div class="drill-card"><div class="dh"><b style="font-size:14px">⚡ 오늘의 3분 드릴</b><span class="small mute">읽기 1쪽 · 귀 훈련 · 최근 곡 이론</span></div><div class="drill-grid">
+      ${BOOK && next ? `<button class="drill-btn" data-dp="${next}"><b>📖 이어서 읽기</b><span>${esc(BOOK.pages[next]?.title || "")}</span></button>` : `<button class="drill-btn" data-dtab="learn"><b>📖 개념 책</b><span>처음부터 보기</span></button>`}
+      <button class="drill-btn" id="drillEar"><b>👂 귀 훈련 5문제</b><span>${esc(eAcc)}${est.misses?.length ? ` · 오답 ${est.misses.length}` : ""}</span></button>
+      ${drillSong ? `<button class="drill-btn" data-ds="${drillSong.id}"><b>🎸 최근 곡 이론</b><span>${esc(drillSong.title)}</span></button>` : `<button class="drill-btn" data-dtab="songs"><b>🎸 합주곡 풀이</b><span>곡 목록 보기</span></button>`}
+    </div></div>` : "";
+  $("#bookToc").innerHTML = `<h1>📖 음악 공부</h1>${drillHtml}<div class="bktabs"><button data-tab="learn" class="${tab === "learn" ? "on" : ""}">📖 차근차근</button><button data-tab="songs" class="${tab === "songs" ? "on" : ""}">🎸 합주곡 풀이</button><button data-tab="lab" class="${tab === "lab" ? "on" : ""}">🔍 코드 탐험</button></div>` +
     (tab === "learn" ? (BOOK ? `<div class="lead">소리를 들으며 처음부터 차근차근. 한 쪽에 3분이면 돼요.</div>` + learn() : `<div class="mute" style="padding:20px">불러오는 중…</div>`) : tab === "songs" ? songs() : `<div id="bkLabHost"></div>`);
   labBindCards($("#bookToc"));
   $$("#bookToc [data-tab]").forEach(b => b.onclick = () => { BK_TAB = b.dataset.tab; LS.set("bkTab", BK_TAB); bookTocDraw(); });
+  $$("#bookToc [data-dtab]").forEach(b => b.onclick = () => { BK_TAB = b.dataset.dtab; LS.set("bkTab", BK_TAB); bookTocDraw(); });
+  $$("#bookToc [data-dp]").forEach(b => b.onclick = () => bookOpen(b.dataset.dp));
+  $$("#bookToc [data-ds]").forEach(b => b.onclick = () => bookSong(b.dataset.ds));
+  if ($("#drillEar")) $("#drillEar").onclick = () => { BK_TAB = "lab"; LAB_TAB = "ear"; LAB_EAR.retryMode = false; LS.set("bkTab", "lab"); LS.set("labTab", "ear"); bookTocDraw(); };
   if (tab === "lab") return bkLabRender($("#bkLabHost"));
   $$("#bookToc [data-p]").forEach(el => el.onclick = () => bookOpen(el.dataset.p));
   $$("#bookToc [data-s]").forEach(el => el.onclick = () => bookSong(el.dataset.s));
@@ -3724,7 +4304,7 @@ function bkPoint(sid, k, i, it) {
   return `<div class="bkpt"><div class="h"><b>${esc(bkBars([k.bar_from, k.bar_to]))}</b> · ${esc(k.short || "")}</div>
     <p>${esc(k.text || "")}</p>${k.feel ? `<p class="feel">💭 ${esc(k.feel)}</p>` : ""}${k.practice ? `<p class="ear">👂 ${esc(k.practice)}</p>` : ""}
     ${chords ? bkCard(`bs:${sid}:${i}`, { label: "그 자리 코드", chords, melody: "", opts: { key: bkMajor(k.key, it.key), bpm: Math.round(Math.min(160, Math.max(60, it.tempo || 96))), pat: "plain" } }) : ""}
-    <div class="cctl">${k.t0 != null ? `<button class="btn xs" data-pclip="${i}">▶ 원곡 그 자리</button>` : ""}${k.page && BOOK?.pages?.[k.page] ? `<button class="btn xs" data-page="${k.page}">📖 ${esc(BOOK.pages[k.page].title)}</button>` : ""}</div></div>`;
+    <div class="cctl">${k.t0 != null ? `<button class="btn xs" data-pclip="${i}">▶ 원곡 그 자리</button><button class="btn xs" data-ploop="${i}">🔁 이 구간 반복</button>` : ""}${k.page && BOOK?.pages?.[k.page] ? `<button class="btn xs" data-page="${k.page}">📖 ${esc(BOOK.pages[k.page].title)}</button>` : ""}${can("compose") ? `<button class="btn xs" data-psend="${i}">✍️ 작곡으로</button>` : ""}</div></div>`;
 }
 async function bookSong(sid) {
   BK_AT = "s/" + sid; location.hash = "book/s/" + sid; cpStop(); bkClipStop(); $("#bookToc").hidden = true;
@@ -3747,6 +4327,8 @@ async function bookSong(sid) {
     $("#bkBack").onclick = () => bookToc();
     $("#bsOpen").onclick = () => playExample({ song: sid, t: 0 }, "s/" + sid);
     $$("#bookPage [data-pclip]").forEach(b => b.onclick = () => { const k = pts[+b.dataset.pclip]; bkClip(b, sid, k.t0, k.t1); });
+    $$("#bookPage [data-ploop]").forEach(b => b.onclick = () => { const k = pts[+b.dataset.ploop]; playExample({ song: sid, t: k.t0 || 0, bars: [k.bar_from, k.bar_to] }, "s/" + sid, true); });
+    $$("#bookPage [data-psend]").forEach(b => b.onclick = () => { const k = pts[+b.dataset.psend]; sendToWritePiece({ kind: "chords", label: k.short || k.title || "코드 진행", title: `${it.title || ""} ${k.bar_from || ""}-${k.bar_to || ""}`, chords: k.chords || "", key: bkMajor(k.key, it.key), bpm: Math.round(it.tempo || 96), explain: [k.text, k.feel].filter(Boolean).join("\n") }); });
     $$("#bookPage [data-page]").forEach(b => b.onclick = () => bookOpen(b.dataset.page));
     if ($("#bsMake")) $("#bsMake").onclick = async () => {
       if (ok && !confirm("풀이를 새로 만들어요 (1~2분). 할까요?")) return;
@@ -3763,13 +4345,19 @@ async function bookSong(sid) {
   try { const r = bkTrim(await api(`/api/songs/${sid}/lesson`)); if (r.summary) LS.set("bkL:" + sid, r); L = r; if (BK_AT === "s/" + sid) draw(); }
   catch (e) { if (!L?.summary) { L = { error: e.message }; if (BK_AT === "s/" + sid) draw(); } }
 }
-async function playExample(e, pid) { // 그 곡 그 마디로 → 곡 화면에서 ← 누르면 이 쪽으로 돌아옴
+async function playExample(e, pid, loopBars) { // 그 곡 그 마디로 → 곡 화면에서 ← 누르면 이 쪽으로 돌아옴
   RETURN_TO = { view: "book", arg: pid }; cpStop(); bkClipStop();
   $("#vBook").hidden = true; $("#mainnav").hidden = true;
   await openSong(e.song);
   for (let i = 0; i < 100 && !P.ready; i++) await new Promise(r => setTimeout(r, 100));
-  seek(Math.max(0, (e.t || 0) - 1)); render(true);
-  if (e.bars?.[0] != null) toast(`${e.bars[0]}마디 근처예요 · ▶ 를 누르면 들려요`, 2500);
+  if (loopBars && e.bars?.[0] != null && P.bars?.length) {
+    const a = e.t != null ? barAt(e.t + 0.05) : Math.max(0, e.bars[0] - 1);
+    const n = Math.max(0, (e.bars[1] ?? e.bars[0]) - e.bars[0]);
+    setLoop(a, Math.min(P.bars.length - 1, a + n), true);
+  } else {
+    seek(Math.max(0, (e.t || 0) - 1)); render(true);
+    if (e.bars?.[0] != null) toast(`${e.bars[0]}마디 근처예요 · ▶ 를 누르면 들려요`, 2500);
+  }
 }
 
 /* ---------------- 작곡 (write.py · songgen.py) ----------------
@@ -4109,16 +4697,24 @@ async function cSend(extra) {
 }
 // 조각 카드 — 대화 · 보드 · 사전이 같이 씀
 function cCard(id, p) { return CARDS[id] ||= { p, shift: 0, pat: LS.get("cpPat", "rock"), bpm: p.bpm || (p.meter === "6/8" ? 150 : 96) }; }
-function cCardHtml(id, p, acts, tools) { // 단추는 한 줄: ▶ 듣기 · 조절 · (담기 등). 반주 · 빠르기 · 키는 조절 눌렀을 때만
+function cCardDiagHtml(id) {
+  const c = CARDS[id]; if (!c) return "";
+  const key = cpShiftKey(c.p.key, c.shift);
+  const uniq = [...new Set(cpBars(c.p.chords).flat().map(s => cpShiftChord(s, c.shift, key)).filter(x => x && x !== "N" && x !== "%"))].slice(0, 12);
+  return uniq.length ? uniq.map(ch => `<div class="cchord-diag"><b>${esc(ch)}</b>${diagram(ch, 70)}</div>`).join("") : `<span class="small mute">운지표 없음</span>`;
+}
+function cCardHtml(id, p, acts, tools) { // 단추는 한 줄: ▶ 듣기 · 운지 · 조절 · (담기 등). 반주 · 빠르기 · 키는 조절 눌렀을 때만
   const c = cCard(id, p); c.p = p;
   const head = [p.label !== C_KIND[p.kind] ? p.label : "", p.title].filter(Boolean).map(esc).join(" · ");
-  const canPlay = cpBars(p.chords).length || cpMelody(p.melody).length;
+  const hasChords = cpBars(p.chords).length > 0;
+  const canPlay = hasChords || cpMelody(p.melody).length;
   return `<div class="ccard" data-card="${esc(id)}"><div class="h"><span class="pchip">${esc(C_KIND[p.kind] || "조각")}</span><b>${head}</b></div>
     ${p.lyrics ? `<pre>${esc(p.lyrics)}</pre>` : ""}<div class="cbars" data-bars="${esc(id)}">${cBarsHtml(id)}</div>
     ${p.explain ? `<div class="ex">${esc(p.explain)}</div>` : ""}
-    ${canPlay || acts ? `<div class="cctl">${canPlay ? `<button class="btn xs" data-play="${esc(id)}">${CP.on === id ? "■ 멈춤" : "▶ 듣기"}</button><button class="btn xs ${c.tune ? "on" : ""}" data-tune="${esc(id)}" title="반주 · 빠르기 · 키">조절</button>` : ""}${acts || ""}</div>` : ""}
+    ${canPlay || acts ? `<div class="cctl">${canPlay ? `<button class="btn xs" data-play="${esc(id)}">${CP.on === id ? "■ 멈춤" : "▶ 듣기"}</button>${hasChords ? `<button class="btn xs ${c.diag ? "on" : ""}" data-cdiag="${esc(id)}" title="기타 운지표 펼치기">🎸 운지</button>` : ""}<button class="btn xs ${c.tune ? "on" : ""}" data-tune="${esc(id)}" title="반주 · 빠르기 · 키">조절</button>` : ""}${acts || ""}</div>` : ""}
+    ${hasChords ? `<div class="cchord-diags" data-diags="${esc(id)}" ${c.diag ? "" : "hidden"}>${c.diag ? cCardDiagHtml(id) : ""}</div>` : ""}
     ${canPlay ? `<div class="cctl" data-tunes="${esc(id)}" ${c.tune ? "" : "hidden"}>
-      ${cpBars(p.chords).length ? `<select data-pat="${esc(id)}">${CP_PATS.map(([k, n]) => `<option value="${k}" ${k === c.pat ? "selected" : ""}>${n}</option>`).join("")}</select>` : ""}
+      ${hasChords ? `<select data-pat="${esc(id)}">${CP_PATS.map(([k, n]) => `<option value="${k}" ${k === c.pat ? "selected" : ""}>${n}</option>`).join("")}</select>` : ""}
       <label class="small mute">BPM <input type="number" min="40" max="240" data-bpm="${esc(id)}" value="${c.bpm}"></label>
       ${p.key ? `<span class="ckey"><button data-shift="-1" data-id="${esc(id)}">−</button><b data-keyname="${esc(id)}">${esc(cpShiftKey(p.key, c.shift))}</b><button data-shift="1" data-id="${esc(id)}">+</button></span>` : ""}${tools || ""}</div>` : ""}</div>`;
 }
@@ -4164,8 +4760,9 @@ async function cClick(e) {
     if (d.pane) return cPane(d.pane);
     if (d.qmore) { CQMORE = !CQMORE; return cQuickDraw(); }
     if (d.q !== undefined) { const t = $("#cIn"); t.value = (t.value.trim() ? t.value.trim() + "\n" : "") + C_QUICK[+d.q][1]; LS.set("cDraft:" + w.id, t.value); return t.focus(); }
+    if (d.cdiag) { const c = CARDS[d.cdiag]; if (!c) return; c.diag = !c.diag; b.classList.toggle("on", c.diag); const el = document.querySelector(`[data-diags="${CSS.escape(d.cdiag)}"]`); if (el) { if (c.diag) el.innerHTML = cCardDiagHtml(d.cdiag); el.hidden = !c.diag; } return; }
     if (d.tune) { const c = CARDS[d.tune]; c.tune = !c.tune; b.classList.toggle("on", c.tune); const row = document.querySelector(`[data-tunes="${CSS.escape(d.tune)}"]`); if (row) row.hidden = !c.tune; return; }
-    if (d.shift) { const c = CARDS[d.id]; c.shift = Math.max(-6, Math.min(6, c.shift + +d.shift)); const was = CP.on === d.id; if (was) cpStop(); document.querySelector(`[data-bars="${CSS.escape(d.id)}"]`).innerHTML = cBarsHtml(d.id); document.querySelector(`[data-keyname="${CSS.escape(d.id)}"]`).textContent = cpShiftKey(c.p.key, c.shift); const save = document.querySelector(`[data-keysave="${CSS.escape(d.id)}"]`); if (save) save.hidden = !c.shift; if (was) cPlay(d.id); return; }
+    if (d.shift) { const c = CARDS[d.id]; c.shift = Math.max(-6, Math.min(6, c.shift + +d.shift)); const was = CP.on === d.id; if (was) cpStop(); document.querySelector(`[data-bars="${CSS.escape(d.id)}"]`).innerHTML = cBarsHtml(d.id); const dg = document.querySelector(`[data-diags="${CSS.escape(d.id)}"]`); if (dg && c.diag) dg.innerHTML = cCardDiagHtml(d.id); document.querySelector(`[data-keyname="${CSS.escape(d.id)}"]`).textContent = cpShiftKey(c.p.key, c.shift); const save = document.querySelector(`[data-keysave="${CSS.escape(d.id)}"]`); if (save) save.hidden = !c.shift; if (was) cPlay(d.id); return; }
     if (d.retry) return cSend(d.retry === "1" ? { retry: true } : { retry: true, model: d.retry });
     if (d.keep) { const m = CCHAT.msgs.find(x => x.id === d.keep), k = +d.k; b.disabled = true; put(await api(`/api/write/${w.id}/pieces`, jsonOpt("POST", Object.assign(cTransposed(`c:${m.id}:${k}`), { chat_id: m.id, chat_idx: k })))); toast("조각에 담았어요 · 위 '📌 담은 조각'에서 골라 소리로 만들 수 있어요"); return cLoad(); }
     if (d.note) { const m = CCHAT.msgs.find(x => x.id === d.note), k = +d.k; b.disabled = true; put(await api(`/api/write/${w.id}/decisions`, jsonOpt("POST", { text: m.remember[k], chat_id: m.id, chat_idx: k }))); toast("노트에 적었어요"); return cLoad(); }
@@ -4187,8 +4784,19 @@ function cPiecesDraw() {
   const ed = can("compose"), P = w.pieces || [], me = wMe();
   $("#cPiecesH").textContent = `📌 담은 조각${P.length ? " " + P.length : ""}`;
   wTabsVis();
-  $("#cPieceBar").innerHTML = ed ? `${P.length ? `<button class="btn xs ${CPICK ? "on" : ""}" id="cPickGo">${CPICK ? "× 고르기 끝" : "🎵 골라서 소리로 만들기"}</button>` : ""}<button class="btn xs" id="cNew">+ 직접 쓰기</button>` : "";
+  $("#cPieceBar").innerHTML = ed ? `${P.length ? `<button class="btn xs ${CPICK ? "on" : ""}" id="cPickGo">${CPICK ? "× 고르기 끝" : "🎵 골라서 소리로 만들기"}</button><button class="btn xs" id="cAllToGen">📥 전체 조각 → 2번 음원 탭 조합</button>` : ""}<button class="btn xs" id="cNew">+ 직접 쓰기</button>` : "";
   if ($("#cPickGo")) $("#cPickGo").onclick = () => { CPICK = !CPICK; if (!CPICK) CSEL.clear(); cPiecesDraw(); };
+  if ($("#cAllToGen")) $("#cAllToGen").onclick = () => {
+    const text = P.filter(p => p.kind !== "chords").map(p => `[${C_KIND[p.kind] || p.label || "벌스"}]${(p.lyrics || "").trim() ? "\n" + p.lyrics.trim() : ""}`).join("\n\n");
+    const chordsHint = P.filter(p => (p.chords || "").trim()).map(p => `${p.label || C_KIND[p.kind]}: ${p.chords}`).join("\n");
+    const bpm = P.find(p => p.bpm)?.bpm, key = P.find(p => p.key)?.key;
+    const patch = { lyrics: text || (chordsHint ? "" : w.lyrics || ""), inst: !text };
+    if (bpm) patch.tempo = bpm; if (key) patch.key = key;
+    if (chordsHint) patch.notes = [w.notes || "", chordsHint].filter(Boolean).join("\n\n").slice(0, 4000);
+    for (const k in patch) { w[k] = patch[k]; if (w._d && k in w._d) w._d[k] = patch[k]; }
+    wSaveSoon(patch); WTAB = "gen"; LS.set("wtab:" + w.id, "gen"); writeRender();
+    toast(text ? "전체 조각을 2번 음원 탭에 조합했어요!" : "코드 메모와 키/템포를 2번 음원 탭에 넘겼어요", 3500);
+  };
   if ($("#cNew")) $("#cNew").onclick = () => { CEDIT = "new"; cPiecesDraw(); };
   cPickDraw();
   box.innerHTML = (CEDIT === "new" ? cFormHtml({ kind: "verse", meter: "4/4" }) : "") + (P.length ? P.map((p, i) => CEDIT === p.id ? cFormHtml(p)
@@ -4278,11 +4886,45 @@ function cBookDraw() {
     ${C_BOOK.map(([n, deg, tx], i) => cCardHtml("k:" + i, { kind: "chords", label: n, key, chords: "| " + deg.map(x => cpBookChord(x, key)).join(" | ") + " |", explain: tx, meter: "4/4", bpm: 96 }, ed ? `<button class="btn xs" data-bookkeep="${i}">📌 담기</button><button class="btn xs" data-booktalk="${i}">💬 얘기하기</button>` : "")).join("")}`;
 }
 
+// ---- 공부/해설에서 작곡 조각으로 1클릭 전송 (2026-12-20e)
+async function sendToWritePiece(pieceObj) {
+  if (!can("compose")) return toast("작곡 권한이 필요해요");
+  const dlg = $("#sendWrDlg"); if (!dlg) return;
+  const clean = { kind: pieceObj.kind || "chords", label: String(pieceObj.label || "코드 진행").slice(0, 30), title: String(pieceObj.title || "").slice(0, 80), chords: String(pieceObj.chords || "").trim(), key: String(pieceObj.key || "").trim(), bpm: +pieceObj.bpm || 96, meter: pieceObj.meter || "4/4", explain: String(pieceObj.explain || "").slice(0, 2000), lyrics: String(pieceObj.lyrics || "") };
+  $("#swPreview").textContent = [clean.label, clean.key && clean.key + " 키", clean.chords].filter(Boolean).join(" · ");
+  $("#swNewTitle").value = clean.title || clean.label || "새 곡 아이디어";
+  $("#swList").innerHTML = `<div class="small mute">프로젝트 불러오는 중…</div>`;
+  dlg.showModal();
+  const postTo = async wid => {
+    await api(`/api/write/${wid}/pieces`, jsonOpt("POST", clean));
+    dlg.close();
+    toast("작곡 조각에 담았어요! 작곡 탭에서 바로 확인하세요", 3500);
+    if (!$("#vSong").hidden) { RETURN_TO = null; }
+    showMain("write", wid);
+  };
+  let list = [];
+  try { list = await api("/api/write"); } catch (e) { $("#swList").innerHTML = `<div class="small mute">${esc(e.message)}</div>`; }
+  $("#swList").innerHTML = list.length ? list.slice(0, 12).map(w => `<button type="button" class="sw-item" data-swid="${esc(w.id)}"><b>${esc(w.title)}</b><span class="small mute">${esc(wBandName(w.band) || "개인")} · ${w.nver || 0}판</span></button>`).join("") : `<div class="small mute">기존 프로젝트가 없어요. 아래에서 새로 만드세요.</div>`;
+  $$("#swList [data-swid]").forEach(b => b.onclick = async () => { b.disabled = true; try { await postTo(b.dataset.swid); } catch (e) { toast("실패: " + e.message); b.disabled = false; } });
+  $("#swCreate").onclick = async () => {
+    const title = $("#swNewTitle").value.trim() || "새 곡";
+    $("#swCreate").disabled = true;
+    try {
+      const w = await api("/api/write", jsonOpt("POST", { title, band: isAdmin() ? FOLDER : (AUTH?.band || ""), engine: "yue" }));
+      LS.set("wtab:" + w.id, "coach");
+      await postTo(w.id);
+    } catch (e) { toast("실패: " + e.message); }
+    finally { $("#swCreate").disabled = false; }
+  };
+  $("#swClose").onclick = () => dlg.close();
+}
+
 // ---- 첫 화면: 만들기 + 프로젝트 목록
 const bandsReady = async () => { if (!BANDS.length) try { BANDS = await api("/api/bands"); LS.set("bands", BANDS); } catch {} }; // 작곡 링크로 바로 들어온 새 기기 — 곡 목록을 안 거쳐 밴드 이름이 비어 있음
 async function writeHome() {
   location.hash = "write"; await wSaveNow(); WN = null; WPATCH = {}; WCONF = null; clearTimeout(WGEN); clearTimeout(WPOLL); // 실패해 남은 변경분이 다른 프로젝트로 가지 않게
   await bandsReady();
+  if (isAdmin() && FOLDER) { WDRAFT.band = FOLDER; LS.set("wDraft", WDRAFT); LS.set("wFolder", FOLDER); }
   const box = $("#writeBox"), ok = can("compose"); box.className = "wr";
   box.innerHTML = `<h1>✍️ 작곡</h1><div class="mute">${isAdmin() ? "아이디어 스케치부터 AI 데모 음원 만들기, 합주 연습용 곡 변환까지 한곳에서 진행해요." : `${esc(wBandName(AUTH?.band)) || "우리 밴드"} 곡 작업실이에요. 가사·코드 스케치는 바로 되고, AI 음원 만들기는 Benny 승인 뒤 진행돼요.`}</div>
     <div class="wr-steps">
@@ -4425,8 +5067,19 @@ function accessDraw() {
         <div class="small mute">${[esc(bn(r.band)), ago(r.at)].filter(Boolean).join(" · ")}${r.perm === "compose" ? (r.want === "today" ? " · 오늘만 원함" : " · 계속 원함") : ""}</div>${r.net ? `<div class="small mute">${esc(r.net)}</div>` : ""}${r.note ? `<div class="small">${esc(r.note)}</div>` : ""}</div>
       ${SPAN_LABEL.map(([k, l]) => `<button class="btn xs ${(r.want === "today" ? "today" : "always") === k ? "pri" : ""}" data-ac="${k}" data-h="${r.id}">${l}</button>`).join("")}<button class="btn xs" data-ac="deny" data-h="${r.id}">거절</button></div>`).join("")
       : `<div class="small mute" style="padding:8px 0">기다리는 요청이 없어요.</div>`)
-    + (D.length ? `<details class="devs" ${R.length ? "" : "open"}><summary class="small mute">허용한 기기 ${D.length}</summary>` + D.map(d => `<div class="rq"><div class="t small"><b>${esc(d.name)}</b> <span class="mute">${esc(bn(d.band))}</span><div>`
-        + Object.entries(d.perms).map(([p, x]) => `<span class="pchip ${x.expired ? "x" : ""}">${PERM_LABEL[p] || p} · ${left(x.until)} <button class="linkbtn small" data-ac="revoke" data-p="${p}" data-h="${d.id}">회수</button></span>`).join("") + `</div></div></div>`).join("") + `</details>` : "");
+    + (D.length ? `<details class="devs" ${R.length ? "" : "open"}><summary class="small mute">허용한 기기 ${D.length}</summary>` + D.map(d => {
+        const dbands = new Set(Array.isArray(d.bands) && d.bands.length ? d.bands : (d.band ? [d.band] : []));
+        return `<div class="rq"><div class="t small"><b>${esc(d.name)}</b> <span class="mute">${esc([...dbands].map(bn).filter(Boolean).join(", "))}</span>`
+          + (BANDS.length > 1 ? `<div class="band-chips-edit" data-h="${d.id}">${BANDS.map(b => `<label><input type="checkbox" value="${esc(b.key)}" ${dbands.has(b.key) ? "checked" : ""}>${esc(b.name)}</label>`).join("")}</div>` : "")
+          + `<div>` + Object.entries(d.perms).map(([p, x]) => `<span class="pchip ${x.expired ? "x" : ""}">${PERM_LABEL[p] || p} · ${left(x.until)} <button class="linkbtn small" data-ac="revoke" data-p="${p}" data-h="${d.id}">회수</button></span>`).join("") + `</div></div></div>`;
+      }).join("") + `</details>` : "");
+  $$("#reqList .band-chips-edit").forEach(grp => grp.querySelectorAll("input").forEach(inp => inp.onchange = async () => {
+    const bands = [...grp.querySelectorAll("input:checked")].map(x => x.value);
+    if (!bands.length) { inp.checked = true; return toast("최소 1개 밴드는 선택해야 해요"); }
+    try { await api(`/api/access/${grp.dataset.h}`, jsonOpt("POST", { action: "bands", bands })); toast("기기 밴드 권한을 저장했어요"); }
+    catch (e) { toast("실패: " + e.message); }
+    accessLoad();
+  }));
   $$("#reqList [data-ac]").forEach(b => b.onclick = async () => {
     const ac = b.dataset.ac;
     if (ac === "revoke" && !confirm(`이 기기의 '${PERM_LABEL[b.dataset.p]}' 허용을 회수할까요?`)) return;
@@ -4455,7 +5108,7 @@ async function writeOpen(id) {
   LS.set("wn:" + id, w);
   const sig = x => JSON.stringify([x.title, x.style, x.lyrics, x.inst, x.engine, x.key, x.tempo, x.sec, x.notes, x.brief]);
   if (!c || (sig(c) !== sig(w) && !WN._dirty)) { WN = w; writeRender(); }
-  else { const v0 = JSON.stringify(c.versions) !== JSON.stringify(w.versions); Object.assign(WN, { versions: w.versions, comments: w.comments, holds: w.holds, edits: w.edits, fv: w.fv, fby: w.fby, band: w.band, by: w.by, bm_song: w.bm_song, pieces: w.pieces, decisions: w.decisions }); if (v0) wVersDraw(); wCmDraw(); wHoldsDraw(); wEditsDraw(); wBandDraw(); cPiecesDraw(); cDecisionsDraw(); }
+  else { const v0 = JSON.stringify(c.versions) !== JSON.stringify(w.versions); Object.assign(WN, { versions: w.versions, comments: w.comments, holds: w.holds, edits: w.edits, fv: w.fv, fby: w.fby, band: w.band, by: w.by, bm_song: w.bm_song, pieces: w.pieces, decisions: w.decisions, memos: w.memos }); if (v0) wVersDraw(); wCmDraw(); wHoldsDraw(); wEditsDraw(); wBandDraw(); cPiecesDraw(); cDecisionsDraw(); wMemosDraw(); }
   LS.set("wseen:" + id, (w.comments || []).length);
   wGenPoll(); WPOLL = setTimeout(wPollTick, 20000);
 }
@@ -4483,6 +5136,7 @@ function wMerge(r) {
   else if (!wInUse()) { w.versions = r.versions; wVersDraw(); }       // 판이 늘었는데 듣는 중이면 다 듣고 나서
   if (JSON.stringify(w.pieces || []) !== JSON.stringify(r.pieces || [])) { w.pieces = r.pieces; if (!CEDIT) cPiecesDraw(); }
   if (JSON.stringify(w.decisions || []) !== JSON.stringify(r.decisions || [])) { w.decisions = r.decisions; cDecisionsDraw(); }
+  if (JSON.stringify(w.memos || []) !== JSON.stringify(r.memos || [])) { w.memos = r.memos; wMemosDraw(); }
   if (redraw) writeRender(); else wEditsDraw();
   if (said.length) toast(`${said.join(" · ")} 고쳤어요`, 3500);
 }
@@ -4576,6 +5230,7 @@ function writeRender() {
   w._d = { style: w.style || "", lyrics: w.lyrics || "", inst: w.inst === undefined ? !(w.lyrics || "").trim() : !!w.inst, key: w.key || "", tempo: w.tempo || 0, sec: w.sec || 120, engine: w.engine || "ace" }; // inst 없는 예전 프로젝트: 가사 없으면 연주곡
   $("#writeBox").innerHTML = `<button class="btn xs" id="wBack">← 작곡</button>
     <div class="hdr"><input class="ttl" id="wTitle" value="${esc(w.title)}" ${ed ? "" : "disabled"}></div>
+    <div class="wr-stage" id="wStage"></div>
     <details class="wset" id="wSet"><summary id="wSetSum">⚙ 설정</summary><div class="small mute" id="wSum"></div><div class="wband" id="wBand"></div><div class="small mute" id="cMeta" style="margin-top:6px"></div>
       ${ed && (isAdmin() || w.by === wMe()) ? `<div class="acts" style="margin-top:10px"><button class="btn xs" id="wDel">프로젝트 지우기</button></div>` : ""}</details>
     <div id="wConf"></div><div id="wHolds"></div>
@@ -4591,11 +5246,12 @@ function writeRender() {
       <div class="acts" style="margin-top:12px"><button class="btn pri" id="wGo">${wGoWord((w.versions || []).length + 1)}</button></div>
       <div class="small mute" style="margin-top:8px">바꾼 스타일 · 가사 · 키 · 템포로 새 판을 만들어요. 판마다 설정이 남아서 무엇을 바꿨는지 위에 보여요.
         만든 곡 오른쪽 <b>⋯ 활용</b>에서 다듬기 · 구간 다시 만들기 · 연습으로 보내기(트랙 분리·타브)를 할 수 있어요.${isAdmin() ? "" : " 요청은 Benny 가 승인하면 지금 또는 밤에 돌아가요."}</div></div>` : ""}
+    <div class="wcard" id="wMemoCard"><b>🎙 기타 리프 · 허밍 메모</b><div class="small mute" style="margin:2px 0 6px">짧은 리프나 멜로디 흥얼거림을 녹음·업로드해 멤버들과 같이 들어요 (최대 20MB).</div><div id="wMemoCtrls"></div><div id="wMemoList"></div></div>
     <details class="wnotes" ${w.notes ? "open" : ""}><summary class="small mute">메모</summary><textarea id="wNotes" ${ed ? "" : "disabled"} placeholder="아이디어, 고칠 점…">${esc(w.notes || "")}</textarea></details>
     <details class="wnotes" id="wEdits" hidden></details>
     </div>`;
   $("#writeBox").onclick = wBoxClick;
-  wVersDraw(); wBaseDraw(); wBandDraw(); wHoldsDraw(); wEditsDraw(); wConfDraw(); cBind(ed);
+  wVersDraw(); wBaseDraw(); wBandDraw(); wHoldsDraw(); wEditsDraw(); wConfDraw(); wMemosDraw(); cBind(ed);
   $("#wBack").onclick = () => writeHome();
   if (!ed) return;
   $("#wTitle").oninput = e => { w.title = e.target.value; wSaveSoon({ title: w.title }); };
@@ -4620,6 +5276,16 @@ function wTabsVis() {
   const t = $("#wTabs"), w = WN; if (!t || !w) return;
   t.hidden = false;
   const np = (w.pieces || []).length, nv = (w.versions || []).length;
+  const linkedSong = (w.versions || []).flatMap(v => v.takes || []).find(t => t.song)?.song || "";
+  const stEl = $("#wStage");
+  if (stEl) {
+    stEl.innerHTML = `<span class="st ${np ? "on" : ""}">① 조각 ${np}개</span><span class="small mute">→</span>` +
+      `<span class="st ${nv ? "on" : ""}">② 데모 ${nv}판</span><span class="small mute">→</span>` +
+      `<span class="st ${linkedSong || w.bm_song ? "on" : ""}">③ ${linkedSong ? "연습곡 연결" : w.bm_song ? "밴드매니저 등록" : "연습/투표"}</span>` +
+      (linkedSong ? `<button class="btn xs pri" id="wStageSong">🎧 연습곡 열기</button>` : "") +
+      (w.bm_song ? `<a class="btn xs" href="https://benny3s.github.io/band-manager/" target="_blank" rel="noopener" style="text-decoration:none">🗳 밴드매니저 ↗</a>` : "");
+    if ($("#wStageSong")) $("#wStageSong").onclick = () => { RETURN_TO = { view: "write", arg: w.id }; openSong(linkedSong); };
+  }
   const bC = t.querySelector('[data-t="coach"]'), bG = t.querySelector('[data-t="gen"]');
   if (bC) bC.textContent = `💬 1. 같이 쓰기${np ? ` (${np})` : ""}`;
   if (bG) bG.textContent = `🎤 2. 노래 음원${nv ? ` (${nv}판)` : ""}`;
@@ -4632,6 +5298,55 @@ function wTabsVis() {
       : (nv ? `각 판의 곡 오른쪽 <b>⋯ 활용</b>을 누르면 <b>이 곡으로 다듬기 · 구간 다시 만들기 · 🎸 연습으로 보내기(트랙 분리·타브)</b>를 할 수 있어요.`
         : `아래에서 스타일·가사를 정해 첫 AI 노래(<b>1판</b>)를 만들어요. AI와 코드·가사부터 함께 짜려면 <b>💬 1. 같이 쓰기</b> 탭을 열어 보세요.`);
   }
+}
+// ---- 작곡 오디오 메모 (기타 리프 · 허밍, write.py memos, 2026-12-20e)
+let WMR = null, WMR_CHUNKS = [], WMEMO_DEL = "";
+function wMemosDraw() {
+  const w = WN, ctrls = $("#wMemoCtrls"), list = $("#wMemoList"); if (!w || !ctrls || !list) return;
+  const ed = can("compose"), M = w.memos || [], me = wMe();
+  ctrls.innerHTML = ed ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+      <input id="wMemoLbl" placeholder="메모 이름 (예: 후렴 리프)" style="flex:1;min-width:130px;height:32px">
+      <button class="btn xs ${WMR ? "pri" : ""}" id="wMemoRec">${WMR ? "■ 녹음 저장" : "● 녹음"}</button>
+      <label class="btn xs" style="cursor:pointer">파일 올리기<input id="wMemoFile" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.webm" hidden></label>
+    </div>` : "";
+  list.innerHTML = M.length ? M.slice().reverse().map(m => `<div class="wr-memo">
+      <div style="flex:1;min-width:120px"><b>${esc(m.label || "오디오 메모")}</b> <span class="small mute">${esc(m.by || "")} · ${wDate(m.at)}</span></div>
+      <audio controls preload="none" src="${wFileOf(w.id, m.file)}"></audio>
+      ${ed && (isAdmin() || m.by === me || w.by === me) ? `<button class="btn xs" data-mdel="${esc(m.file)}">${WMEMO_DEL === m.file ? "확인" : "🗑"}</button>` : ""}
+    </div>`).join("") : `<div class="small mute">아직 녹음한 리프·허밍 메모가 없어요.</div>`;
+  const uploadMemo = async (blob, fname) => {
+    const fd = new FormData();
+    fd.append("file", blob, fname);
+    fd.append("label", ($("#wMemoLbl")?.value || "").trim());
+    try { const r = await api(`/api/write/${w.id}/memos`, { method: "POST", body: fd }); w.memos = r.memos; toast("오디오 메모를 저장했어요!"); wMemosDraw(); }
+    catch (e) { toast("업로드 실패: " + e.message, 4000); }
+  };
+  if ($("#wMemoFile")) $("#wMemoFile").onchange = async e => { const f = e.target.files?.[0]; if (f) await uploadMemo(f, f.name); e.target.value = ""; };
+  if ($("#wMemoRec")) $("#wMemoRec").onclick = async () => {
+    if (WMR) { WMR.stop(); return; }
+    if (!navigator.mediaDevices?.getUserMedia) return toast("이 브라우저에서는 녹음을 지원하지 않아요 (파일 올리기를 쓰세요)");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "";
+      WMR_CHUNKS = [];
+      WMR = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      WMR.ondataavailable = ev => { if (ev.data.size) WMR_CHUNKS.push(ev.data); };
+      WMR.onstop = async () => {
+        stream.getTracks().forEach(t => t.stop());
+        const ext = (WMR.mimeType || "").includes("mp4") ? ".m4a" : ".webm";
+        const blob = new Blob(WMR_CHUNKS, { type: WMR.mimeType || "audio/webm" });
+        WMR = null; wMemosDraw();
+        await uploadMemo(blob, `riff${ext}`);
+      };
+      WMR.start(); wMemosDraw(); toast("녹음 중… 멈추려면 '■ 녹음 저장'");
+    } catch (e) { toast("마이크 권한 필요: " + e.message, 3500); WMR = null; }
+  };
+  $$("#wMemoList [data-mdel]").forEach(b => b.onclick = async () => {
+    const fn = b.dataset.mdel;
+    if (WMEMO_DEL !== fn) { WMEMO_DEL = fn; wMemosDraw(); setTimeout(() => { if (WMEMO_DEL === fn) { WMEMO_DEL = ""; wMemosDraw(); } }, 3500); return; }
+    try { const r = await api(`/api/write/${w.id}/memos/${encodeURIComponent(fn)}`, { method: "DELETE" }); w.memos = r.memos; WMEMO_DEL = ""; toast("메모를 지웠어요"); wMemosDraw(); }
+    catch (e) { toast("삭제 실패: " + e.message); }
+  });
 }
 function wVersDraw() {
   const box = $("#wVers"); if (!box || !WN) return;
@@ -4791,6 +5506,8 @@ const RT_ALIVE_LOOPS = { all: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], sync: [0, 1, 2, 3,
 const RT_MODES = {
   alive: { name: "터치드 — Alive 콘서트 원곡 (106 BPM · 연습 기준)", baseBpm: 106 },
   alive_ash: { name: "참고: 12-13 합주 녹음 실측 (107 BPM · 비교용)", baseBpm: 107 },
+  funk16: { name: "16분음표 펑크/쨉쨉이 (118 BPM · 커팅)", baseBpm: 118 },
+  rock8: { name: "8분음표 록 드라이브 + 4& 당김 (120 BPM)", baseBpm: 120 },
   sync1: { name: "16분음표 기본 당김음 (1 · 3a · 4 · 2a)", baseBpm: 100 },
   sync3: { name: "마의 3연타 드릴 (1 · 3a · 4e · 4a → 다음 1박 쉼)", baseBpm: 100 },
   custom: { name: "내 패턴 직접 찍기 (칸을 눌러 변경)", baseBpm: 100 },
@@ -4811,6 +5528,14 @@ function rtIsPlaying() { return RT.playing; }
 function rtBars() {
   if (RT.mode === "alive") return RT_ALIVE_BARS;
   if (RT.mode === "alive_ash") return RT_ALIVE_ASH_BARS;
+  if (RT.mode === "funk16") return [
+    { id: 0, label: "1마디", sub: "16분 커팅", chord: "E7", hint: "오른손은 16분 흔들기 유지 → [1 · 1a · 2& · 3& · 4&] 짧게 뮤트 커팅!", hits: { 0: { dur: 0.7, type: "down" }, 3: { dur: 0.6, type: "sync", tag: "a" }, 6: { dur: 0.7, type: "sync", tag: "&" }, 10: { dur: 0.7, type: "down", tag: "&" }, 14: { dur: 0.7, type: "sync", tag: "&" } }, sus: [], drums: { 0: "kick", 4: "snarekick", 8: "kick", 12: "snarekick" }, synth: false, taps: [0, 3, 6, 10, 14] },
+    { id: 1, label: "2마디", sub: "당김 응답", chord: "A7", hint: "[1 · 2 · 2a · 3& · 4&] — 2a에서 한 번 당겨주고 4&로 1마디 복귀!", hits: { 0: { dur: 0.7, type: "down" }, 4: { dur: 0.7, type: "down" }, 7: { dur: 0.6, type: "sync", tag: "a" }, 10: { dur: 0.7, type: "down", tag: "&" }, 14: { dur: 0.7, type: "sync", tag: "&" } }, sus: [], drums: { 0: "kick", 4: "snarekick", 7: "kick", 12: "snarekick" }, synth: false, taps: [0, 4, 7, 10, 14] },
+  ];
+  if (RT.mode === "rock8") return [
+    { id: 0, label: "1마디", sub: "8분 드라이브", chord: "G5", hint: "고른 8분음표 다운스트로크! 2박·4박 스네어에 단단히 얹기", hits: { 0: { dur: 1.5, type: "down" }, 2: { dur: 1.2, type: "build" }, 4: { dur: 1.5, type: "down" }, 6: { dur: 1.2, type: "build" }, 8: { dur: 1.5, type: "down" }, 10: { dur: 1.2, type: "build" }, 12: { dur: 1.5, type: "down" }, 14: { dur: 1.2, type: "build" } }, sus: [], drums: { 0: "kick", 4: "snarekick", 8: "kick", 12: "snarekick" }, synth: false, taps: [0, 4, 8, 12] },
+    { id: 1, label: "2마디", sub: "2a 당김!", chord: "D5", hint: "1·1&·2·2a! [2a]에서 먼저 치고 3박으로 넘기는 록 푸시", hits: { 0: { dur: 1.5, type: "down" }, 2: { dur: 1.2, type: "build" }, 4: { dur: 1.5, type: "down" }, 7: { dur: 1.4, type: "sync", tag: "←3" }, 10: { dur: 1.2, type: "build" }, 12: { dur: 1.5, type: "down" }, 14: { dur: 1.5, type: "sync", tag: "←1" } }, sus: [8], drums: { 0: "kick", 4: "snarekick", 7: "crash", 12: "snarekick", 14: "crash" }, synth: false, taps: [0, 4, 7, 12, 14] },
+  ];
   if (RT.mode === "sync1") return [
     { id: 0, label: "1마디", sub: "정박+3a", chord: "E5", hint: "1박 치고 → 4박 바로 앞 [3a] 16분음표 당김!", hits: { 0: { dur: 1.7, type: "down" }, 11: { dur: 2.5, type: "sync", tag: "←4" } }, sus: [1, 12, 13], drums: { 0: "kick", 4: "snarekick", 8: "kick", 11: "crash" }, synth: false, taps: [0, 11] },
     { id: 1, label: "2마디", sub: "정박+2a", chord: "A5", hint: "1박 치고 → 3박 바로 앞 [2a] 16분음표 당김!", hits: { 0: { dur: 1.7, type: "down" }, 7: { dur: 2.5, type: "sync", tag: "←3" } }, sus: [1, 8, 9], drums: { 0: "kick", 4: "snarekick", 7: "crash", 12: "snarekick" }, synth: false, taps: [0, 7] },
@@ -5272,7 +5997,7 @@ function rtMount(box, song) {
   };
   $("#rtModeSel").onchange = e => {
     rtStop(); RT.mode = e.target.value;
-    RT.baseBpm = RT.mode === "alive" ? 106 : RT.mode === "alive_ash" ? 107 : Math.max(55, Math.min(180, Math.round(song?.tempo || 100)));
+    RT.baseBpm = RT_MODES[RT.mode]?.baseBpm || Math.max(55, Math.min(180, Math.round(song?.tempo || 100)));
     RT.bpm = RT.baseBpm;
     rtMount(box, song);
   };
@@ -5329,11 +6054,13 @@ async function boot() {
   if (online && m) { try { await openSong(m[1]); return; } catch {} }
   const bk = location.hash.match(BK_RE);
   if (online && bk) return showMain("book", bk[1]);
-  if (location.hash === "#rhythm" && !isLink()) return showMain("rhythm");
+  const rh = location.hash.match(/^#rehearsals(?:\/(.+))?$/);
+  if (online && rh) return showMain("rehearsals", rh[1] ? decodeURIComponent(rh[1]) : undefined);
+  if (location.hash === "#rhythm") return showMain("rhythm");
   const wr = location.hash.match(/^#write(?:\/([a-z0-9]+))?/);
   if (online && wr) return showMain("write", wr[1]);
   loadLib(); loadJobs();
-  setTimeout(() => { if (MAIN === "songs" && !isLink()) { bookLoad().catch(() => {}); api("/api/write").then(l => LS.set("writeCache", l)).catch(() => {}); } }, 2500); // 이론 책 · 작곡 목록 미리 받아 둠 → 탭 누르면 바로
+  setTimeout(() => { if (!isMobile) gtProbe(); if (MAIN === "songs" && !isLink()) { bookLoad().catch(() => {}); api("/api/write").then(l => LS.set("writeCache", l)).catch(() => {}); } }, 2000); // PC 스튜디오 감지 + 이론 책 · 작곡 목록 미리 받아 둠
 }
 setInterval(() => { if (!P.playing) ping(); }, 15000);
 setTimeout(() => { BOOTED = true; }, 3000);
