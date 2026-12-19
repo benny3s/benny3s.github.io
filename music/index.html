@@ -928,7 +928,7 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
 
 <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.5.0/dist/alphaTab.min.js" defer></script>
 <script>
-const BUILD = "2026-12-20c";
+const BUILD = "2026-12-20d";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -4805,6 +4805,7 @@ let RT = {
   playing: false, timer: null, raf: null, nextT: 0, seqI: 0, slotI: 0, inCnt: false, cntSlot: 0,
   q: [], targets: [], lastCell: null, stats: { hits: 0, perf: 0, errs: [] },
   ac: null, dist: null, noise: null, roomSend: null, gtrBus: null, cells: {},
+  calMs: +LS.get("rtCalMs", 0) || 0,
 };
 function rtIsPlaying() { return RT.playing; }
 function rtBars() {
@@ -5024,11 +5025,16 @@ function rtTick() {
   const s16 = (60 / RT.bpm) / 4;
   while (RT.nextT < ac.currentTime + 0.11) { rtSchedSlot(ac, RT.nextT); RT.nextT += s16; }
 }
+function rtOutLat(ac) {
+  const ol = typeof ac.outputLatency === "number" && ac.outputLatency > 0 ? ac.outputLatency : 0;
+  const bl = typeof ac.baseLatency === "number" && ac.baseLatency > 0 ? ac.baseLatency : 0;
+  return Math.min(0.35, ol || bl || 0.03);
+}
 function rtVisual() {
   if (!RT.playing || !RT.box) return;
   const ac = P.ac || RT.ac; if (!ac) return;
-  const now = ac.currentTime, bs = rtBars();
-  while (RT.q.length && RT.q[0].t <= now + 0.015) {
+  const now = ac.currentTime - rtOutLat(ac), bs = rtBars();
+  while (RT.q.length && RT.q[0].t <= now + 0.012) {
     const ev = RT.q.shift();
     const syl = ev.slot % 4;
     for (let i = 0; i < 4; i++) { const e = $("#rtSyl" + i); if (e) e.classList.toggle("cur", i === syl); }
@@ -5075,11 +5081,13 @@ function rtTap() {
   const v = $("#rtVerdict"), nd = $("#rtNeedle"), st = $("#rtStats");
   if (!RT.playing) { if (v) v.textContent = "먼저 ▶ 재생을 누른 뒤 스트로크하세요!"; return; }
   const ac = P.ac || RT.ac; if (!ac) return;
-  const now = ac.currentTime;
+  const rawNow = ac.currentTime;
+  const lat = rtOutLat(ac);
+  const now = rawNow - lat - ((RT.calMs || 0) / 1000);
   const o = ac.createOscillator(), g = ac.createGain();
-  o.type = "sine"; o.frequency.setValueAtTime(660, now); o.frequency.exponentialRampToValueAtTime(320, now + 0.045);
-  g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-  o.connect(g); g.connect(ac.destination); o.start(now); o.stop(now + 0.055);
+  o.type = "sine"; o.frequency.setValueAtTime(660, rawNow); o.frequency.exponentialRampToValueAtTime(320, rawNow + 0.045);
+  g.gain.setValueAtTime(0.16, rawNow); g.gain.exponentialRampToValueAtTime(0.001, rawNow + 0.05);
+  o.connect(g); g.connect(ac.destination); o.start(rawNow); o.stop(rawNow + 0.055);
   let best = null, bAbs = 0.19;
   for (const tg of RT.targets) { if (tg.judged) continue; const d = now - tg.t; if (Math.abs(d) < bAbs) { bAbs = Math.abs(d); best = { tg, ms: Math.round(d * 1000) }; } }
   if (!best) { if (v) { v.textContent = "❌ 쉼표 구간에 쳤어요! (히트 자리만)"; v.style.color = "var(--err)"; } return; }
@@ -5205,7 +5213,14 @@ function rtMount(box, song) {
         <div class="rt-syls">${RT_SYLS.map((s, i) => `<div id="rtSyl${i}" class="rt-syl${i === 3 ? " a" : ""}">${s} (${RT_SLOTS[i]})</div>`).join("")}</div>
       </div>
       <div class="rt-card" style="display:grid;gap:8px">
-        <div class="rt-row" style="justify-content:space-between"><b class="small">🎯 밀림·당김 실시간 채점 (±40ms PERFECT)</b><button class="btn xs" id="rtReset">초기화</button></div>
+        <div class="rt-row" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><b class="small">🎯 밀림·당김 실시간 채점 (±40ms PERFECT)</b>
+          <span class="rt-row" style="gap:4px">
+            <span class="small mute" id="rtCalTxt" style="font-family:ui-monospace,monospace">보정 ${RT.calMs >= 0 ? "+" : ""}${RT.calMs}ms</span>
+            <button class="btn xs" id="rtCalM" title="판정이 빠르다고 나올 때 누르세요">-10</button>
+            <button class="btn xs" id="rtCalP" title="판정이 늦다고 나올 때 누르세요">+10</button>
+            <button class="btn xs" id="rtCalZero" title="방금 평균 오차를 0ms 기준으로 보정">평균→0</button>
+            <button class="btn xs" id="rtReset">초기화</button>
+          </span></div>
         <div class="rt-tapbox">
           <button class="rt-tapbtn" id="rtTap">🎸 스트로크! (Space)</button>
           <div style="flex:1;min-width:0">
@@ -5241,6 +5256,20 @@ function rtMount(box, song) {
   $("#rtStop").onclick = rtStop;
   $("#rtTap").onpointerdown = e => { e.preventDefault(); rtTap(); };
   $("#rtReset").onclick = rtResetStats;
+  const updCal = ms => {
+    RT.calMs = Math.max(-250, Math.min(250, Math.round(ms)));
+    LS.set("rtCalMs", RT.calMs);
+    if ($("#rtCalTxt")) $("#rtCalTxt").textContent = `보정 ${RT.calMs >= 0 ? "+" : ""}${RT.calMs}ms`;
+  };
+  if ($("#rtCalM")) $("#rtCalM").onclick = () => updCal(RT.calMs - 10);
+  if ($("#rtCalP")) $("#rtCalP").onclick = () => updCal(RT.calMs + 10);
+  if ($("#rtCalZero")) $("#rtCalZero").onclick = () => {
+    if (!RT.stats.errs.length) { toast("먼저 4~5번 쳐주세요!", 1400); return; }
+    const avg = Math.round(RT.stats.errs.reduce((a, b) => a + b, 0) / RT.stats.errs.length);
+    updCal(RT.calMs + avg);
+    rtResetStats();
+    toast(`지연 보정 ${RT.calMs >= 0 ? "+" : ""}${RT.calMs}ms 적용!`, 1800);
+  };
   $("#rtModeSel").onchange = e => {
     rtStop(); RT.mode = e.target.value;
     RT.baseBpm = RT.mode === "alive" ? 106 : RT.mode === "alive_ash" ? 107 : Math.max(55, Math.min(180, Math.round(song?.tempo || 100)));
