@@ -1015,7 +1015,7 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
 
 <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.5.0/dist/alphaTab.min.js" defer></script>
 <script>
-const BUILD = "2026-12-20f";
+const BUILD = "2026-12-20g";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -5533,6 +5533,7 @@ let RT = {
   q: [], targets: [], lastCell: null, stats: { hits: 0, perf: 0, errs: [] },
   ac: null, dist: null, noise: null, roomSend: null, gtrBus: null, cells: {},
   calMs: +LS.get("rtCalMs", 0) || 0,
+  cntBeats: [0, 4, 8].includes(LS.get("rtCntBeats", 8)) ? LS.get("rtCntBeats", 8) : 8,
 };
 function rtIsPlaying() { return RT.playing; }
 function rtBars() {
@@ -5729,11 +5730,12 @@ function rtDrum(ac, t, kind) {
 function rtSchedSlot(ac, t) {
   const s16 = (60 / RT.bpm) / 4;
   if (RT.inCnt) {
-    if (RT.cntSlot % 4 === 0) rtClick(ac, t, RT.cntSlot === 0 ? "down" : "beat");
+    const cntTotal = (RT.cntBeats || 4) * 4;
+    if (RT.cntSlot % 4 === 0) rtClick(ac, t, (RT.cntSlot % 16) === 0 ? "down" : "beat");
     else if (RT.layers.sub) rtClick(ac, t, "sub");
-    RT.q.push({ t, cnt: true, beat: Math.floor(RT.cntSlot / 4) + 1, slot: RT.cntSlot });
+    RT.q.push({ t, cnt: true, beat: Math.floor(RT.cntSlot / 4) + 1, totalBeats: RT.cntBeats || 4, slot: RT.cntSlot });
     RT.cntSlot++;
-    if (RT.cntSlot >= 16) { RT.inCnt = false; RT.seqI = 0; RT.slotI = 0; }
+    if (RT.cntSlot >= cntTotal) { RT.inCnt = false; RT.seqI = 0; RT.slotI = 0; }
     return;
   }
   const bs = rtBars(), seq = rtLoopSeq(), bar = bs[seq[RT.seqI % seq.length]] || bs[0], slot = RT.slotI;
@@ -5776,10 +5778,11 @@ function rtVisual() {
     const syl = ev.slot % 4;
     for (let i = 0; i < 4; i++) { const e = $("#rtSyl" + i); if (e) e.classList.toggle("cur", i === syl); }
     if (ev.cnt) {
-      if ($("#rtSec")) $("#rtSec").textContent = `카운트인 준비! (${ev.beat}/4)`;
-      if ($("#rtBeat")) $("#rtBeat").textContent = ev.beat;
-      if ($("#rtSylBig")) $("#rtSylBig").textContent = `${ev.beat} - ${RT_SYLS[syl]}`;
-      if ($("#rtHint")) $("#rtHint").textContent = "발로 정박(1·2·3·4)을 밟고 진입 준비하세요!";
+      const tb = ev.totalBeats || 4, curBar = Math.floor((ev.beat - 1) / 4) + 1, totBars = Math.ceil(tb / 4), bInBar = ((ev.beat - 1) % 4) + 1;
+      if ($("#rtSec")) $("#rtSec").textContent = totBars > 1 ? `카운트인 ${curBar}/${totBars}마디 (${ev.beat}/${tb})` : `카운트인 준비! (${ev.beat}/${tb})`;
+      if ($("#rtBeat")) $("#rtBeat").textContent = bInBar;
+      if ($("#rtSylBig")) $("#rtSylBig").textContent = `${bInBar} - ${RT_SYLS[syl]}`;
+      if ($("#rtHint")) $("#rtHint").textContent = totBars > 1 && curBar === 1 ? "여유롭게 기타 잡고 박자만 느껴보세요!" : "발로 정박(1·2·3·4)을 밟고 진입 준비하세요!";
     } else {
       const bar = bs[ev.barId] || bs[0];
       if (RT.lastCell) RT.lastCell.classList.remove("cur", "pulse");
@@ -5800,8 +5803,10 @@ function rtStart() {
   if (P.playing) setPlaying(false);
   const ac = rtEnsureAudio();
   RT.playing = true; RT.q = []; RT.targets = [];
-  RT.inCnt = RT.layers.countIn; RT.cntSlot = 0; RT.seqI = 0; RT.slotI = 0;
-  RT.nextT = ac.currentTime + 0.06;
+  RT.inCnt = RT.cntBeats > 0; RT.layers.countIn = RT.cntBeats > 0; RT.cntSlot = 0; RT.seqI = 0; RT.slotI = 0;
+  RT.nextT = ac.currentTime + 0.45;
+  if ($("#rtSec")) $("#rtSec").textContent = RT.inCnt ? `준비… (${RT.cntBeats}박 카운트인 시작)` : "준비…";
+  if ($("#rtBeat")) $("#rtBeat").textContent = "·";
   const pb = $("#rtPlay"); if (pb) pb.textContent = "⏸ 일시정지";
   RT.timer = setInterval(rtTick, 20);
   RT.raf = requestAnimationFrame(rtVisual);
@@ -5911,7 +5916,8 @@ function rtMount(box, song) {
   const loopHtml = isAliveAny ? `<div class="rt-row" style="margin-top:6px"><span class="small mute">구간:</span>
     ${loopOpts.map(([k, lb]) => `<button class="btn xs${RT.loop === k ? " pri" : ""}" data-rl="${k}">${lb}</button>`).join("")}</div>` : "";
   const quickVerHtml = "";
-  const togList = [["click", "🔔 정박 1·2·3·4"], ["sub", "⏱ 16분음표 e·&·a"], ["guitar", "🎸 기타 가이드"], ...(RT.mode === "alive" ? [["synth", "🎹 신스 함정 (3칸씩)"]] : []), ["drums", "🥁 드럼"], ["countIn", "4박 카운트인"], ["autoRamp", "📈 자동 가속 +5%"]];
+  const cntLabel = RT.cntBeats === 8 ? "8박 카운트인 (2마디)" : RT.cntBeats === 4 ? "4박 카운트인 (1마디)" : "카운트인 끔";
+  const togList = [["click", "🔔 정박 1·2·3·4"], ["sub", "⏱ 16분음표 e·&·a"], ["guitar", "🎸 기타 가이드"], ...(RT.mode === "alive" ? [["synth", "🎹 신스 함정 (3칸씩)"]] : []), ["drums", "🥁 드럼"], ["countIn", cntLabel], ["autoRamp", "📈 자동 가속 +5%"]];
   box.innerHTML = `<div class="rt-wrap">
     <div class="rt-card">
       <div class="rt-top">
@@ -6041,7 +6047,16 @@ function rtMount(box, song) {
     rtDrawGrid();
   });
   box.querySelectorAll("[data-rt]").forEach(b => b.onclick = () => {
-    const k = b.dataset.rt; RT.layers[k] = !RT.layers[k]; b.classList.toggle("on", RT.layers[k]);
+    const k = b.dataset.rt;
+    if (k === "countIn") {
+      RT.cntBeats = RT.cntBeats === 8 ? 4 : RT.cntBeats === 4 ? 0 : 8;
+      RT.layers.countIn = RT.cntBeats > 0;
+      LS.set("rtCntBeats", RT.cntBeats);
+      b.classList.toggle("on", RT.cntBeats > 0);
+      b.textContent = RT.cntBeats === 8 ? "8박 카운트인 (2마디)" : RT.cntBeats === 4 ? "4박 카운트인 (1마디)" : "카운트인 끔";
+      return;
+    }
+    RT.layers[k] = !RT.layers[k]; b.classList.toggle("on", RT.layers[k]);
     if (k === "synth") box.querySelectorAll(".rt-sdot").forEach(d => d.classList.toggle("on", RT.layers.synth));
   });
   box.querySelectorAll("[data-rp]").forEach(b => b.onclick = () => {
