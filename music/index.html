@@ -1015,7 +1015,7 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
 
 <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.5.0/dist/alphaTab.min.js" defer></script>
 <script>
-const BUILD = "2026-12-20e";
+const BUILD = "2026-12-20f";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -5492,6 +5492,15 @@ const RT_ALIVE_BARS = [
   { id: 8, label: "M9", sub: "완전 정적 1", chord: "STOP", hint: "1박에 쾅!! 찍고 완전 멈춤 → 보컬 솔로 시작 (1/2마디)", hits: { 0: { dur: 1.5, type: "down", tag: "!" } }, sus: [], drums: { 0: "crash" }, synth: false, taps: [0] },
   { id: 9, label: "M10", sub: "보컬 쉼 2", chord: "REST", hint: "보컬 마무리 (2/2마디 · 총 8박 카운트) → 다음 1박 메인 리프 폭발!", hits: {}, sus: [], drums: {}, synth: false, taps: [] }
 ];
+// 12-20 나챗방(음성 261220_114019_XX.m4a) 실측 기반 "애쉬만루트 우리 버전" (108 BPM · 8분음표 당김)
+const RT_ALIVE_OUR_BARS = [
+  { id: 0, label: "M1", sub: "1 · 3&", chord: "E5", hint: "1박 쾅! → 2·3 쉼 → [3&] (2.5박 뒤, 8분 당김!)", hits: { 0: { dur: 1.8, type: "down" }, 10: { dur: 2.2, type: "sync", tag: "3&" } }, sus: [1, 11, 12], drums: { 0: "crash", 10: "crash" }, synth: false, taps: [0, 10] },
+  { id: 1, label: "M2", sub: "★ 4 · 4& → 1", chord: "D5", hint: "1박 쾅! → 2·3 쉼 → [4 · 4&] 8분음표 2연타 (다음 1박과 합쳐 딴!딴!딴! 3연타)", hits: { 0: { dur: 1.8, type: "down" }, 12: { dur: 1.0, type: "sync", tag: "①" }, 14: { dur: 1.0, type: "sync", tag: "②→" } }, sus: [1, 13, 15], drums: { 0: "crash", 12: "snarekick", 14: "snarekick" }, synth: false, taps: [0, 12, 14] },
+  { id: 2, label: "M3", sub: "1 · 3&", chord: "C5", hint: "M2 '4·4&'에서 이어 [1박 쾅!(③)] → [3&] (2.5박 뒤, 8분 당김!)", hits: { 0: { dur: 1.8, type: "down", tag: "③" }, 10: { dur: 2.2, type: "sync", tag: "3&" } }, sus: [1, 11, 12], drums: { 0: "crash", 10: "crash" }, synth: false, taps: [0, 10] },
+  { id: 3, label: "M4", sub: "정박 착지 (1·3)", chord: "A5", hint: "정박으로 착지! [1박 쾅!] · [3박 쾅!] 2박씩 맞추고 다음 마디 진입", hits: { 0: { dur: 3.5, type: "down" }, 8: { dur: 3.5, type: "down" } }, sus: [1, 2, 9, 10], drums: { 0: "kick", 4: "snarekick", 8: "kick", 12: "snarekick" }, synth: false, taps: [0, 8] },
+  { id: 4, label: "M5", sub: "풀밴드 진입!", chord: "E5", hint: "1박 쾅! 롱톤 울리며 풀밴드 / 보컬 진입 준비", hits: { 0: { dur: 8.0, type: "build", tag: "!" } }, sus: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15], drums: { 0: "crash" }, synth: false, taps: [0] }
+];
+const RT_ALIVE_OUR_LOOPS = { all: [0, 1, 2, 3, 4], sync: [0, 1, 2, 3], m34: [1, 2], end: [3, 4] };
 const RT_ALIVE_ASH_BARS = [
   { id: 0, label: "M1", sub: "팀 브레이크 1", chord: "E5", hint: "1박에 딱 한 방! 12-13 합주 레퍼런스 기준 (신스 없음)", hits: { 0: { dur: 1.7, type: "down" } }, sus: [1], drums: { 0: "crash" }, synth: false, taps: [0] },
   { id: 1, label: "M2", sub: "팀 브레이크 2", chord: "E5", hint: "1박 치고 → [3&] (콘서트 3a보다 1칸 일찍) → 다음 1박!", hits: { 0: { dur: 1.7, type: "down" }, 10: { dur: 2.2, type: "sync", tag: "3&" } }, sus: [1, 11, 12], drums: { 0: "crash", 10: "crash" }, synth: false, taps: [0, 10] },
@@ -5504,8 +5513,9 @@ const RT_ALIVE_ASH_BARS = [
 ];
 const RT_ALIVE_LOOPS = { all: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], sync: [0, 1, 2, 3, 4], m34: [2, 3], end: [4, 5, 6, 7, 8, 9] };
 const RT_MODES = {
-  alive: { name: "터치드 — Alive 콘서트 원곡 (106 BPM · 연습 기준)", baseBpm: 106 },
-  alive_ash: { name: "참고: 12-13 합주 녹음 실측 (107 BPM · 비교용)", baseBpm: 107 },
+  alive_our: { name: "애쉬만루트 — Alive 우리 버전 (108 BPM · 8분 당김 · 기본)", baseBpm: 108 },
+  alive: { name: "비교: 터치드 콘서트 원곡 (106 BPM · 16분 당김)", baseBpm: 106 },
+  alive_ash: { name: "참고: 12-13 합주 녹음 실측 (107 BPM · 구버전)", baseBpm: 107 },
   funk16: { name: "16분음표 펑크/쨉쨉이 (118 BPM · 커팅)", baseBpm: 118 },
   rock8: { name: "8분음표 록 드라이브 + 4& 당김 (120 BPM)", baseBpm: 120 },
   sync1: { name: "16분음표 기본 당김음 (1 · 3a · 4 · 2a)", baseBpm: 100 },
@@ -5513,7 +5523,7 @@ const RT_MODES = {
   custom: { name: "내 패턴 직접 찍기 (칸을 눌러 변경)", baseBpm: 100 },
 };
 let RT = {
-  box: null, mode: "alive", bpm: 106, baseBpm: 106, loop: "sync",
+  box: null, mode: "alive_our", bpm: 108, baseBpm: 108, loop: "all",
   layers: { click: true, sub: true, guitar: true, synth: false, drums: true, countIn: true, autoRamp: false },
   custom: LS.get("rtCustom", [
     { 0: "down", 11: "sync" },
@@ -5526,6 +5536,7 @@ let RT = {
 };
 function rtIsPlaying() { return RT.playing; }
 function rtBars() {
+  if (RT.mode === "alive_our") return RT_ALIVE_OUR_BARS;
   if (RT.mode === "alive") return RT_ALIVE_BARS;
   if (RT.mode === "alive_ash") return RT_ALIVE_ASH_BARS;
   if (RT.mode === "funk16") return [
@@ -5556,6 +5567,7 @@ function rtBars() {
 }
 function rtLoopSeq() {
   const bs = rtBars();
+  if (RT.mode === "alive_our") return (RT_ALIVE_OUR_LOOPS[RT.loop] || RT_ALIVE_OUR_LOOPS.all).filter(i => i < bs.length);
   if (RT.mode === "alive" || RT.mode === "alive_ash") return (RT_ALIVE_LOOPS[RT.loop] || RT_ALIVE_LOOPS.sync).filter(i => i < bs.length);
   return bs.map((_, i) => i);
 }
@@ -5877,24 +5889,27 @@ function rtMount(box, song) {
   if (RT.box && RT.box !== box) { rtStop(); RT.box.innerHTML = ""; }
   RT.box = box;
   const isAliveSong = song && (song.youtube_id === "BGKa3OWynXw" || /alive/i.test(song.title || ""));
-  if (song && !isAliveSong && RT.mode === "alive" && !box.dataset.init) {
+  if (song && !isAliveSong && (RT.mode === "alive_our" || RT.mode === "alive") && !box.dataset.init) {
     RT.mode = "sync1"; RT.baseBpm = Math.max(55, Math.min(180, Math.round(song.tempo || 100))); RT.bpm = RT.baseBpm;
   } else if (isAliveSong && !box.dataset.init) {
-    RT.mode = "alive"; RT.baseBpm = 106; RT.bpm = 106; RT.loop = "sync";
+    RT.mode = "alive_our"; RT.baseBpm = 108; RT.bpm = 108; RT.loop = "all";
   }
   box.dataset.init = "1";
   const pct = Math.round((RT.bpm / RT.baseBpm) * 100);
   const aliveLoopBtn = song && isAliveSong && P.bars?.length > 33
     ? `<button class="btn xs pri" id="rtRealLoop">🎧 원곡 브레이크 (24~33마디) 구간 반복</button>` : "";
-  const presetsHtml = (RT.mode === "alive" || RT.mode === "alive_ash") ? `<div class="rt-presets">
-    <button class="rt-pbtn" data-rp="1"><b>1단계 · 뼈대 입문</b><span>65% (${Math.round(RT.baseBpm * 0.65)} BPM) · 신스 OFF · M1~M5</span></button>
-    <button class="rt-pbtn" data-rp="2"><b style="color:var(--warn)">2단계 · 마의 3연타</b><span>75% (${Math.round(RT.baseBpm * 0.75)} BPM) · M3~M4 집중</span></button>
-    <button class="rt-pbtn" data-rp="3"><b>3단계 · 합주실 실전(신스 OFF)</b><span>100% (${RT.baseBpm} BPM) · 드럼+정박 · 전체</span></button>
-    <button class="rt-pbtn" data-rp="4"><b style="color:var(--accent)">4단계 · 콘서트 원속</b><span>100% (${RT.baseBpm} BPM) · ${RT.mode === "alive" ? "신스 ON" : "팀 레퍼런스"} · 전체</span></button>
+  const isAliveAny = RT.mode === "alive_our" || RT.mode === "alive" || RT.mode === "alive_ash";
+  const presetsHtml = isAliveAny ? `<div class="rt-presets">
+    <button class="rt-pbtn" data-rp="1"><b>1단계 · 천천히 감 잡기</b><span>65% (${Math.round(RT.baseBpm * 0.65)} BPM) · 핵심 구간</span></button>
+    <button class="rt-pbtn" data-rp="2"><b style="color:var(--warn)">2단계 · 3연타 집중</b><span>75% (${Math.round(RT.baseBpm * 0.75)} BPM) · ${RT.mode === "alive_our" ? "M2→M3 (4·4&·1)" : "M3→M4"}</span></button>
+    <button class="rt-pbtn" data-rp="3"><b>3단계 · 합주실 실전</b><span>100% (${RT.baseBpm} BPM) · 드럼+정박 · 전체</span></button>
+    <button class="rt-pbtn" data-rp="4"><b style="color:var(--accent)">4단계 · 원속 완성</b><span>100% (${RT.baseBpm} BPM) · ${RT.mode === "alive" ? "신스 ON" : "우리 버전"} · 전체</span></button>
   </div>` : "";
-  const loopHtml = (RT.mode === "alive" || RT.mode === "alive_ash") ? `<div class="rt-row" style="margin-top:6px"><span class="small mute">구간:</span>
-    ${[["all", RT.mode === "alive" ? "전체 M1~M10" : "전체 M1~M8"], ["sync", "핵심 M1~M5"], ["m34", "★ 3연타 M3~M4"], ["end", RT.mode === "alive" ? "빌드업 M5~M10" : "빌드업 M5~M8"]].map(([k, lb]) =>
-      `<button class="btn xs${RT.loop === k ? " pri" : ""}" data-rl="${k}">${lb}</button>`).join("")}</div>` : "";
+  const loopOpts = RT.mode === "alive_our"
+    ? [["all", "전체 M1~M5"], ["sync", "핵심 M1~M4"], ["m34", "★ 3연타 M2~M3"], ["end", "착지→진입 M4~M5"]]
+    : [["all", RT.mode === "alive" ? "전체 M1~M10" : "전체 M1~M8"], ["sync", "핵심 M1~M5"], ["m34", "★ 3연타 M3~M4"], ["end", RT.mode === "alive" ? "빌드업 M5~M10" : "빌드업 M5~M8"]];
+  const loopHtml = isAliveAny ? `<div class="rt-row" style="margin-top:6px"><span class="small mute">구간:</span>
+    ${loopOpts.map(([k, lb]) => `<button class="btn xs${RT.loop === k ? " pri" : ""}" data-rl="${k}">${lb}</button>`).join("")}</div>` : "";
   const quickVerHtml = "";
   const togList = [["click", "🔔 정박 1·2·3·4"], ["sub", "⏱ 16분음표 e·&·a"], ["guitar", "🎸 기타 가이드"], ...(RT.mode === "alive" ? [["synth", "🎹 신스 함정 (3칸씩)"]] : []), ["drums", "🥁 드럼"], ["countIn", "4박 카운트인"], ["autoRamp", "📈 자동 가속 +5%"]];
   box.innerHTML = `<div class="rt-wrap">
@@ -5966,7 +5981,11 @@ function rtMount(box, song) {
       </div>
       <div class="rt-gridwrap"><div class="rt-grid" id="rtGrid"></div></div>
     </div>
-    <div class="rt-tips">${RT.mode === "alive_ash" ? `
+    <div class="rt-tips">${RT.mode === "alive_our" ? `
+      <div class="rt-card"><b>① M1 · M3: 정박 1 + 3&amp; (8분 당김!)</b>원곡의 16분('3a') 대신 <b>2.5박 뒤인 '3&amp;'</b>에 딱 칩니다. 속으로 "원-투-쓰리-<b>앤!</b>" 세면 안 밀립니다.</div>
+      <div class="rt-card"><b style="color:var(--warn)">② M2→M3: 마의 3연타 = 4 · 4&amp; · 1</b>"원-투-쓰리-<b>포-앤-원!</b>" — <b>8분음표 3연타</b>로 깔끔하게 연결 (16분음표보다 훨씬 안정적!).</div>
+      <div class="rt-card"><b style="color:var(--accent)">③ M4: 1박 · 3박 정박 착지 → M5 진입</b>M4(A5)는 <b>1박·3박</b> 2방으로 딱 잡아 주고, M5(E5) 1박 쾅!으로 풀밴드 진입합니다.</div>
+    ` : RT.mode === "alive_ash" ? `
       <div class="rt-card"><b>① M2만 콘서트보다 1칸 일찍 (3&amp;)</b>1박 치고 <b>3&amp;</b>에 딱 한 방! (원곡 3a보다 반의 반박 빨리 들어옵니다)</div>
       <div class="rt-card"><b style="color:var(--warn)">② M3(3연타) → M4(2a·4e)</b>M3 "3a·4e·4a" 3연타는 원곡과 같고, M4는 1박 비우고 <b>2a → 4e</b>로 반마디 당겨집니다.</div>
       <div class="rt-card"><b style="color:var(--accent)">③ M6 정박 4방만! → M7 연타 → M8 정지</b>콘서트 8방이 아닌 <b>1·2·3·4 딱 4방</b> 치고 16분 크레센도 후 <b>쾅! 정지</b>입니다.</div>
