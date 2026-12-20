@@ -1015,7 +1015,7 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
 
 <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.5.0/dist/alphaTab.min.js" defer></script>
 <script>
-const BUILD = "2026-12-20h";
+const BUILD = "2026-12-20i";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -1151,17 +1151,24 @@ function joinDraw(r) {
     return;
   }
   const bands = r.bands || [], my = LS.get("myBand", AUTH?.band || bands[0]?.key || "");
-  box.innerHTML = `<p class="small mute" style="margin-top:0">밴드매니저 합주곡의 <b>🎧 연습</b> 버튼으로 오면 그 밴드 곡 보기·분석은 바로 돼요.
-      전부 쓰려면 이름을 적고 요청해 주세요 — Benny 가 허용하면 이 기기에서 계속 쓸 수 있어요.</p>
+  const autoHint = !!LAST_BM;
+  box.innerHTML = `<p class="small mute" style="margin-top:0">${autoHint
+      ? `밴드 링크로 확인됐어요 — 이름만 적으면 <b>승인 대기 없이 바로</b> 들어옵니다.`
+      : `밴드매니저 합주곡의 <b>🎧 연습</b> 버튼으로 오면 그 밴드 곡 보기·분석은 바로 돼요. 전부 쓰려면 이름을 적고 요청해 주세요 — Benny 가 허용하면 이 기기에서 계속 쓸 수 있어요.`}</p>
     ${r.status === "denied" ? `<div class="small" style="color:var(--warn);margin-bottom:6px">지난 요청은 허용되지 않았어요. 다시 요청할 수 있어요.</div>` : ""}
     <input id="joinName" placeholder="이름 또는 닉네임" maxlength="20" value="${esc(r.name || LS.get("myName", ""))}" autocomplete="nickname">
     <div class="bandpick">${bands.map(b => `<label><input type="radio" name="jb" value="${esc(b.key)}" ${b.key === my ? "checked" : ""}>${esc(b.name)}</label>`).join("")}</div>
-    <button type="button" class="btn pri" id="joinGo" style="width:100%">🙋 들어가기 요청</button>`;
+    <button type="button" class="btn pri" id="joinGo" style="width:100%">${autoHint ? "✅ 바로 들어가기" : "🙋 들어가기 요청"}</button>`;
   $("#joinGo").onclick = async () => {
     const name = $("#joinName").value.trim(), band = $$("#joinBox [name=jb]").find(x => x.checked)?.value;
     if (!name) return toast("이름을 적어 주세요"); if (!band) return toast("밴드를 골라 주세요");
     LS.set("myName", name); LS.set("myBand", band); $("#joinGo").disabled = true; $("#loginErr").textContent = "";
-    try { await api("/api/join", jsonOpt("POST", { name, band })); joinDraw({ status: "pending", name }); JOINT = setTimeout(joinCheck, 5000); }
+    try {
+      const payload = LAST_BM ? { name, band, bm: LAST_BM } : { name, band };
+      const res = await api("/api/join", jsonOpt("POST", payload));
+      if (res?.status === "ok" && res?.token) return joinIn(res);
+      joinDraw({ status: "pending", name }); JOINT = setTimeout(joinCheck, 5000);
+    }
     catch (e) { $("#loginErr").textContent = e.message; $("#joinGo").disabled = false; }
   };
 }
