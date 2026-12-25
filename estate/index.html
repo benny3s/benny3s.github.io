@@ -183,6 +183,143 @@
     border: 1px solid var(--bn-line-strong); background: var(--bn-surface-2); color: var(--bn-ink);
     font: 12.5px/1.5 var(--bn-font); resize: vertical;
   }
+
+  /* Timeline & Permit Guide (Tab 4) */
+  .mode-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .mode-btn {
+    flex: 1 1 240px; text-align: left; padding: 11px 13px; border-radius: var(--bn-r-md);
+    border: 1px solid var(--bn-line); background: var(--bn-surface-2); color: var(--bn-ink);
+    font: 600 13px var(--bn-font); cursor: pointer; transition: .15s;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .mode-btn:hover { border-color: var(--bn-accent); }
+  .mode-btn.active {
+    border-color: var(--bn-accent); background: var(--bn-accent-faint);
+    box-shadow: 0 0 0 1px var(--bn-accent) inset;
+  }
+  .mode-btn-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .mode-btn-desc { font-size: 11.5px; font-weight: 500; color: var(--bn-ink-2); }
+  .mode-summary {
+    background: var(--bn-surface-2); border: 1px solid var(--bn-line); border-radius: var(--bn-r-md);
+    padding: 12px 14px; font-size: 12.5px; line-height: 1.55; margin-bottom: 14px;
+  }
+  .mode-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+  @media (max-width: 900px) { .mode-summary-grid { grid-template-columns: 1fr; } }
+  .mode-meta-box {
+    padding: 8px 10px; border-radius: var(--bn-r-sm); font-size: 12px; line-height: 1.5;
+    background: var(--bn-surface); border: 1px solid var(--bn-line);
+  }
+  .mode-meta-box.pros { background: var(--bn-ok-soft); border-color: rgba(40,112,71,.22); }
+  .mode-meta-box.caution { background: var(--bn-warn-soft); border-color: rgba(156,74,26,.22); }
+
+  .tl-list { position: relative; display: flex; flex-direction: column; gap: 12px; padding-left: 34px; }
+  .tl-list::before {
+    content: ""; position: absolute; left: 13px; top: 14px; bottom: 14px;
+    width: 2px; background: var(--bn-line-strong);
+  }
+  .tl-item {
+    position: relative; background: var(--bn-surface-2); border: 1px solid var(--bn-line);
+    border-radius: var(--bn-r-md); padding: 12px 14px; transition: opacity .15s, border-color .15s;
+  }
+  .tl-item:hover { border-color: var(--bn-accent); }
+  .tl-item.done { opacity: .68; background: var(--bn-fill); }
+  .tl-item.done .tl-title-txt { text-decoration: line-through; }
+  .tl-dot {
+    position: absolute; left: -34px; top: 12px; width: 28px; height: 28px;
+    border-radius: 999px; background: var(--bn-accent); color: var(--bn-on-accent);
+    display: flex; align-items: center; justify-content: center;
+    font: 800 12px/1 var(--bn-font); border: 3px solid var(--bn-surface);
+    box-shadow: 0 1px 3px rgba(0,0,0,.12);
+  }
+  .tl-item.done .tl-dot { background: var(--bn-ink-2); }
+  .tl-head {
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px;
+    margin-bottom: 6px;
+  }
+  .tl-check {
+    display: inline-flex; align-items: flex-start; gap: 8px; cursor: pointer;
+    font-size: 13.5px; font-weight: 800; line-height: 1.4; flex: 1 1 220px; min-width: 0;
+  }
+  .tl-check input[type="checkbox"] {
+    margin-top: 2px; width: 16px; height: 16px; accent-color: var(--bn-accent); flex-shrink: 0; cursor: pointer;
+  }
+  .tl-badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .tl-money { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .mchip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 8px;
+    font-size: 11.5px; font-weight: 700; border: 1px solid transparent; line-height: 1.35;
+    max-width: 100%; overflow-wrap: anywhere;
+  }
+  .mchip.in { background: var(--bn-ok-soft); color: var(--bn-ok); border-color: rgba(40,112,71,.18); }
+  .mchip.out { background: var(--bn-bad-soft); color: var(--bn-bad); border-color: rgba(163,54,27,.18); }
+  .mchip.net { background: var(--bn-info-soft); color: var(--bn-info); border-color: rgba(44,90,160,.18); }
+  .tl-tasks { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--bn-ink); line-height: 1.55; }
+  .tl-tasks li + li { margin-top: 3px; }
+  .tl-warn {
+    margin-top: 8px; padding: 8px 10px; border-radius: var(--bn-r-sm);
+    background: var(--bn-warn-soft); border: 1px solid var(--bn-warn-line);
+    color: var(--bn-warn); font-size: 12px; font-weight: 600; line-height: 1.45;
+  }
+
+  .rule-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .rule-grid .rule-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  @media (max-width: 900px) { .rule-grid { grid-template-columns: 1fr; } .rule-grid .rule-card:last-child:nth-child(odd) { grid-column: auto; } }
+  .rule-card {
+    background: var(--bn-surface-2); border: 1px solid var(--bn-line);
+    border-radius: var(--bn-r-md); padding: 12px 14px; font-size: 12.5px; line-height: 1.55;
+  }
+  .rule-card-hd { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+  .rule-card-hd strong { font-size: 13px; }
+  .rule-card ul { margin: 0; padding-left: 18px; }
+  .rule-card li + li { margin-top: 3px; }
+
+  /* Native Accordion (Modern Web Guidance) */
+  .accordion-list { display: flex; flex-direction: column; gap: 8px; }
+  details.faq-item {
+    border: 1px solid var(--bn-line); border-radius: var(--bn-r-md);
+    background: var(--bn-surface-2); overflow: clip;
+  }
+  details.faq-item[open] { border-color: var(--bn-accent-line); background: var(--bn-surface); }
+  details.faq-item > summary {
+    list-style: none; display: flex; align-items: center; gap: 8px;
+    padding: 11px 14px; font-size: 13px; font-weight: 700; color: var(--bn-ink);
+    cursor: pointer; user-select: none; line-height: 1.45;
+  }
+  details.faq-item > summary::-webkit-details-marker { display: none; }
+  details.faq-item > summary:hover { background: var(--bn-fill); }
+  details.faq-item > summary::before {
+    content: ""; inline-size: 14px; block-size: 14px; flex-shrink: 0;
+    background-color: var(--bn-ink-2);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
+    rotate: -90deg;
+  }
+  details.faq-item[open] > summary::before { rotate: 0deg; background-color: var(--bn-accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    details.faq-item > summary::before { transition: rotate 0.2s ease; }
+    details.faq-item::details-content {
+      transition: block-size, content-visibility, display;
+      transition-duration: 0.25s;
+      transition-timing-function: ease-in-out;
+      transition-behavior: allow-discrete;
+    }
+  }
+  details.faq-item::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
+  details.faq-item:not([open])::details-content { block-size: 0; }
+  .faq-body {
+    padding: 0 14px 13px 36px; font-size: 12.5px; line-height: 1.6; color: var(--bn-ink);
+    border-top: 1px solid var(--bn-line); padding-top: 10px;
+  }
+  .faq-body p { margin: 0 0 6px; }
+  .faq-body p:last-child { margin-bottom: 0; }
+  .faq-body ul { margin: 4px 0 0; padding-left: 18px; }
+  .faq-body li + li { margin-top: 3px; }
+  [command="--toggle-all"][aria-expanded="true"] .expand,
+  [command="--toggle-all"][aria-expanded="false"] .collapse { display: none; }
 </style>
 </head>
 <body>
@@ -219,6 +356,7 @@
         <button type="button" class="tab-btn active" data-tab="funding">💰 1. 매수 비용 · 자금 조달</button>
         <button type="button" class="tab-btn" data-tab="repay">📈 2. 월별 상환 (58개월)</button>
         <button type="button" class="tab-btn" data-tab="guide">📋 3. 임장 · 계약 체크</button>
+        <button type="button" class="tab-btn" data-tab="roadmap">🗓️ 4. 타임라인 · 토허제</button>
       </div>
       <button type="button" id="btnCloudSave" class="btn primary sm">💾 설정 저장</button>
     </div>
@@ -534,6 +672,50 @@
       </div>
     </div>
   </section>
+
+  <!-- TAB 4: Timeline & Permit Guide -->
+  <section id="panelRoadmap" class="stack hidden">
+    <div class="card" style="padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="pill info" id="roadmapProgress">진행 0 / 0</span>
+        <span style="font-size:12px;color:var(--bn-ink-2);" id="roadmapSubtitle">전 과정 타임라인 · 자금 흐름 · 허가 절차 안내</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" id="btnSaveRoadmap" class="btn primary sm">💾 진행 저장</button>
+      </div>
+    </div>
+
+    <div id="roadmapStatusGrid" class="three-col"></div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>🗓️ 단계별 실행 타임라인</h2>
+        <span style="font-size:11.5px;color:var(--bn-ink-2);">시나리오를 전환하면 잔금·중도금·현금 흐름이 바뀝니다</span>
+      </div>
+      <div id="roadmapModeBar" class="mode-bar" role="group" aria-label="일정 시나리오 선택"></div>
+      <div id="roadmapModeSummary" class="mode-summary"></div>
+      <div id="roadmapTimeline" class="tl-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>🛡️ 꼭 지켜야 할 핵심 원칙</h2>
+        <span style="font-size:11.5px;color:var(--bn-ink-2);">일정·대출·계약 전 필수 대조</span>
+      </div>
+      <div id="roadmapRulesGrid" class="rule-grid"></div>
+    </div>
+
+    <section class="card accordion" id="roadmapFaqSection" aria-labelledby="faqHeading">
+      <div class="card-hd">
+        <h2 id="faqHeading">📖 허가제 · 실전 Q&amp;A</h2>
+        <button type="button" id="btnToggleAllFaq" class="btn sm" commandfor="roadmapFaqList" command="--toggle-all" aria-expanded="false">
+          <span class="expand">모두 펼치기</span>
+          <span class="collapse">모두 접기</span>
+        </button>
+      </div>
+      <div id="roadmapFaqList" class="accordion-list"></div>
+    </section>
+  </section>
 </div>
 
 <div id="toast" class="toast hidden"></div>
@@ -765,9 +947,10 @@
     $("barSupply").innerHTML = seg(res.sellNet, "#2c5aa0", "매도 " + (res.sellNet/10000).toFixed(2) + "억") + seg(res.extraCash, "#287047", "현금·퇴직 " + (res.extraCash/10000).toFixed(2) + "억") + seg(res.usedEsrm, "#4f46e5", "사내 " + (res.usedEsrm/10000).toFixed(1) + "억") + seg(res.usedBobo, "#c26d1f", "보보대 " + (res.usedBobo/10000).toFixed(1) + "억") + seg(res.usedWifeCredit, "#c0392b", "신용 " + fmt(res.usedWifeCredit) + "만");
 
     const st1Ok = res.depCashNeed <= f.cash;
-    $("st1Badge").textContent = st1Ok ? "현금 충분" : "마통 일부";
+    const st1Diff = f.cash - res.depCashNeed;
+    $("st1Badge").textContent = st1Ok ? "현금 충분" : "추가 보강 필요";
     $("st1Badge").className = "pill " + (st1Ok ? "ok" : "warn");
-    $("st1Body").innerHTML = "매도 계약금 +" + fmt(res.sellDep) + "만<br>매수 계약금 -" + fmt(res.buyDep) + "만<br>필요 차액 <strong style='color:var(--bn-ink)'>" + fmt(res.depCashNeed) + "만</strong>";
+    $("st1Body").innerHTML = "매도 계약금 +" + fmt(res.sellDep) + "만<br>매수 계약금 -" + fmt(res.buyDep) + "만<br>필요 차액 <strong style='color:var(--bn-ink)'>" + fmt(res.depCashNeed) + "만</strong><br>보유 현금 잔여 <strong style='color:" + (st1Diff >= 0 ? "var(--bn-ok)" : "var(--bn-bad)") + "'>" + (st1Diff >= 0 ? "여유 +" : "부족 ") + fmt(st1Diff) + "만</strong>";
 
     $("st2Badge").textContent = res.bridgeCovered ? "자체 해결" : "브릿지 필요";
     $("st2Badge").className = "pill " + (res.bridgeCovered ? "ok" : "bad");
@@ -1030,10 +1213,146 @@
     $("panelFunding").classList.toggle("hidden", tab !== "funding");
     $("panelRepay").classList.toggle("hidden", tab !== "repay");
     $("panelGuide").classList.toggle("hidden", tab !== "guide");
+    $("panelRoadmap").classList.toggle("hidden", tab !== "roadmap");
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     if (tab === "repay") { renderRepay(); setTimeout(() => rState.lastResult && drawChart(rState.lastResult), 30); }
     else if (tab === "guide") renderGuide();
+    else if (tab === "roadmap") renderRoadmap();
     else renderFunding(false);
+  }
+
+  let activeRoadmapMode = null;
+
+  function ensureRoadmap() {
+    if (!CFG.roadmap) {
+      CFG.roadmap = { subtitle: "", statusCards: [], modes: [], rules: [], faqs: [], doneSteps: {} };
+    }
+    if (!Array.isArray(CFG.roadmap.statusCards)) CFG.roadmap.statusCards = [];
+    if (!Array.isArray(CFG.roadmap.modes)) CFG.roadmap.modes = [];
+    if (!Array.isArray(CFG.roadmap.rules)) CFG.roadmap.rules = [];
+    if (!Array.isArray(CFG.roadmap.faqs)) CFG.roadmap.faqs = [];
+    if (!CFG.roadmap.doneSteps || typeof CFG.roadmap.doneSteps !== "object") CFG.roadmap.doneSteps = {};
+    return CFG.roadmap;
+  }
+
+  function syncFaqToggleBtn() {
+    const list = $("roadmapFaqList"), btn = $("btnToggleAllFaq");
+    if (!list || !btn) return;
+    const items = list.querySelectorAll(":scope > details");
+    const allOpen = items.length > 0 && Array.prototype.every.call(items, d => d.open);
+    btn.setAttribute("aria-expanded", String(allOpen));
+  }
+
+  function renderRoadmap() {
+    const rm = ensureRoadmap();
+    $("roadmapSubtitle").textContent = rm.subtitle || "전 과정 타임라인 · 자금 흐름 · 허가 절차 안내";
+
+    $("roadmapStatusGrid").innerHTML = rm.statusCards.map(c =>
+      '<div class="kpi">' +
+        '<div class="lbl" style="display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
+          '<span>' + escHtml(c.label) + '</span>' +
+          (c.badge ? '<span class="pill ' + escHtml(c.tone || "info") + '">' + escHtml(c.badge) + '</span>' : '') +
+        '</div>' +
+        '<div class="val num" style="font-size:17px;">' + escHtml(c.value) + '</div>' +
+        '<div class="sub">' + escHtml(c.sub) + '</div>' +
+      '</div>'
+    ).join("");
+
+    if (!activeRoadmapMode || !rm.modes.some(m => m.id === activeRoadmapMode)) {
+      activeRoadmapMode = rm.modes.length ? rm.modes[0].id : null;
+    }
+
+    $("roadmapModeBar").innerHTML = rm.modes.map(m =>
+      '<button type="button" class="mode-btn ' + (m.id === activeRoadmapMode ? "active" : "") + '" data-mode="' + escHtml(m.id) + '" aria-pressed="' + (m.id === activeRoadmapMode ? "true" : "false") + '">' +
+        '<div class="mode-btn-top"><span>' + escHtml(m.title) + '</span>' +
+          (m.badge ? '<span class="pill ' + (m.id === activeRoadmapMode ? "ok" : "info") + '">' + escHtml(m.badge) + '</span>' : '') +
+        '</div>' +
+        (m.gapLabel ? '<div class="mode-btn-desc">' + escHtml(m.gapLabel) + '</div>' : '') +
+      '</button>'
+    ).join("");
+
+    $("roadmapModeBar").querySelectorAll(".mode-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeRoadmapMode = btn.dataset.mode;
+        renderRoadmap();
+      };
+    });
+
+    const curMode = rm.modes.find(m => m.id === activeRoadmapMode);
+    if (!curMode) {
+      $("roadmapModeSummary").innerHTML = "등록된 일정 시나리오가 없습니다.";
+      $("roadmapTimeline").innerHTML = "";
+      $("roadmapProgress").textContent = "진행 0 / 0";
+    } else {
+      $("roadmapModeSummary").innerHTML =
+        '<div><strong>' + escHtml(curMode.title) + '</strong></div>' +
+        '<div style="color:var(--bn-ink-2);margin-top:3px;">' + escHtml(curMode.summary || "") + '</div>' +
+        '<div class="mode-summary-grid">' +
+          '<div class="mode-meta-box pros"><strong>✅ 장점:</strong> ' + escHtml(curMode.pros || "-") + '</div>' +
+          '<div class="mode-meta-box caution"><strong>⚠️ 주의:</strong> ' + escHtml(curMode.caution || "-") + '</div>' +
+        '</div>';
+
+      const steps = Array.isArray(curMode.steps) ? curMode.steps : [];
+      let doneCnt = 0;
+      $("roadmapTimeline").innerHTML = steps.map((st, idx) => {
+        const isDone = !!rm.doneSteps[st.id];
+        if (isDone) doneCnt++;
+        const moneyChips = [];
+        if (st.moneyIn) moneyChips.push('<span class="mchip in num">유입 ' + escHtml(st.moneyIn) + '</span>');
+        if (st.moneyOut) moneyChips.push('<span class="mchip out num">지출 ' + escHtml(st.moneyOut) + '</span>');
+        if (st.netCash) moneyChips.push('<span class="mchip net num">잔여 ' + escHtml(st.netCash) + '</span>');
+        const tasksHtml = (st.tasks || []).length
+          ? '<ul class="tl-tasks">' + st.tasks.map(t => '<li>' + escHtml(t) + '</li>').join("") + '</ul>'
+          : '';
+        return '<div class="tl-item ' + (isDone ? "done" : "") + '">' +
+          '<div class="tl-dot num">' + (idx + 1) + '</div>' +
+          '<div class="tl-head">' +
+            '<label class="tl-check">' +
+              '<input type="checkbox" data-sid="' + escHtml(st.id) + '" ' + (isDone ? "checked" : "") + '>' +
+              '<span class="tl-title-txt">' + escHtml(st.title) + '</span>' +
+            '</label>' +
+            '<div class="tl-badges">' +
+              (st.when ? '<span class="pill info num">' + escHtml(st.when) + '</span>' : '') +
+              (st.track ? '<span class="pill ' + escHtml(st.trackTone || "") + '">' + escHtml(st.track) + '</span>' : '') +
+            '</div>' +
+          '</div>' +
+          (moneyChips.length ? '<div class="tl-money">' + moneyChips.join("") + '</div>' : '') +
+          tasksHtml +
+          (st.warn ? '<div class="tl-warn">⚠️ ' + escHtml(st.warn) + '</div>' : '') +
+        '</div>';
+      }).join("");
+
+      $("roadmapProgress").textContent = "진행 " + doneCnt + " / " + steps.length;
+      $("roadmapTimeline").querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.onchange = () => {
+          rm.doneSteps[cb.dataset.sid] = cb.checked;
+          renderRoadmap();
+        };
+      });
+    }
+
+    $("roadmapRulesGrid").innerHTML = rm.rules.map(r =>
+      '<div class="rule-card">' +
+        '<div class="rule-card-hd"><strong>' + escHtml(r.title) + '</strong>' +
+          (r.badge ? '<span class="pill ' + escHtml(r.tone || "warn") + '">' + escHtml(r.badge) + '</span>' : '') +
+        '</div>' +
+        ((r.points || []).length ? '<ul>' + r.points.map(pt => '<li>' + escHtml(pt) + '</li>').join("") + '</ul>' : '<div>' + escHtml(r.body || "") + '</div>') +
+      '</div>'
+    ).join("");
+
+    const faqListEl = $("roadmapFaqList");
+    if (!faqListEl.dataset.built) {
+      faqListEl.innerHTML = rm.faqs.map((fq, i) => {
+        const paras = (fq.paragraphs || (fq.a ? [fq.a] : [])).map(p => '<p>' + escHtml(p) + '</p>').join("");
+        const bullets = (fq.bullets || []).length ? '<ul>' + fq.bullets.map(b => '<li>' + escHtml(b) + '</li>').join("") + '</ul>' : "";
+        return '<details class="faq-item"' + (i === 0 ? " open" : "") + '>' +
+          '<summary>' + escHtml(fq.q) + '</summary>' +
+          '<div class="faq-body">' + paras + bullets + '</div>' +
+        '</details>';
+      }).join("");
+      faqListEl.dataset.built = "1";
+    }
+    syncFaqToggleBtn();
   }
 
   function escHtml(s) {
@@ -1154,7 +1473,23 @@
       toast("클라우드에 저장했어요");
     } catch (e) { toast(e.message || "저장 실패"); }
   };
-  $("btnSaveGuide").onclick = $("btnSaveNote").onclick = () => $("btnCloudSave").click();
+  $("btnSaveGuide").onclick = $("btnSaveNote").onclick = $("btnSaveRoadmap").onclick = () => $("btnCloudSave").click();
+  function toggleAllFaq(btn, list) {
+    if (!btn || !list) return;
+    const expand = btn.getAttribute("aria-expanded") !== "true";
+    for (const d of list.querySelectorAll(":scope > details")) d.open = expand;
+    syncFaqToggleBtn();
+  }
+  document.addEventListener("command", e => {
+    if (e.command !== "--toggle-all") return;
+    toggleAllFaq(e.source, e.target);
+  }, { capture: true });
+  if (!Object.hasOwn(HTMLButtonElement.prototype, "commandForElement")) {
+    $("btnToggleAllFaq").addEventListener("click", () => toggleAllFaq($("btnToggleAllFaq"), $("roadmapFaqList")));
+  }
+  document.addEventListener("toggle", e => {
+    if (e.target && e.target.matches && e.target.matches("#roadmapFaqList > details")) syncFaqToggleBtn();
+  }, { capture: true });
   $("btnResetChecks").onclick = () => {
     const g = ensureGuide();
     g.checked = {};
