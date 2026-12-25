@@ -320,6 +320,49 @@
   .faq-body li + li { margin-top: 3px; }
   [command="--toggle-all"][aria-expanded="true"] .expand,
   [command="--toggle-all"][aria-expanded="false"] .collapse { display: none; }
+
+  /* 10-Year Heatmap (Tab 5) */
+  .hm-ctrl-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .hm-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 3px; border-radius: var(--bn-r-sm); background: var(--bn-track); }
+  .hm-group .btn { border: 0; background: transparent; color: var(--bn-ink-2); min-height: 30px; padding: 4px 10px; font-size: 12px; }
+  .hm-group .btn.active { background: var(--bn-surface); color: var(--bn-accent); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .hm-legend { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--bn-ink-2); flex-wrap: wrap; }
+  .hm-bar {
+    width: 160px; height: 10px; border-radius: 999px; border: 1px solid var(--bn-line-strong);
+    background: linear-gradient(90deg, #08306b 0%, #2171b5 20%, #6baed6 38%, #deebf7 48%, #f8fafc 50%, #fee5d9 52%, #fcae91 62%, #de2d26 80%, #800026 100%);
+  }
+  .hm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .hm-card {
+    background: var(--bn-surface); border: 1px solid var(--bn-line); border-radius: var(--bn-r-md);
+    padding: 10px 11px; cursor: pointer; transition: border-color .15s, box-shadow .15s;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .hm-card:hover { border-color: var(--bn-accent); box-shadow: var(--bn-shadow-1); }
+  .hm-card-hd { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .hm-card-title { font-size: 13.5px; font-weight: 800; color: var(--bn-ink); }
+  .hm-card-meta { font-size: 11px; color: var(--bn-ink-2); }
+  .hm-svg { width: 100%; height: auto; display: block; user-select: none; }
+  .hm-svg path { stroke: #334155; stroke-width: 0.7; cursor: pointer; transition: opacity .12s; }
+  .hm-svg path.sel { stroke: #0f172a; stroke-width: 2.8; }
+  .hm-svg text { pointer-events: none; font-family: var(--bn-font); text-anchor: middle; dominant-baseline: central; }
+  .hm-focus-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  @media (max-width: 900px) { .hm-focus-grid { grid-template-columns: 1fr; } }
+  .hm-stage { position: relative; background: var(--bn-surface-2); border: 1px solid var(--bn-line); border-radius: var(--bn-r-md); padding: 10px; }
+  .hm-tip {
+    position: absolute; z-index: 12; pointer-events: none; min-width: 150px;
+    background: var(--bn-surface); border: 1px solid var(--bn-line-strong);
+    border-radius: 9px; padding: 7px 10px; font-size: 12px; box-shadow: var(--bn-shadow-2);
+  }
+  .hm-player { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .hm-player input[type="range"] { flex: 1 1 180px; }
+  .hm-rank-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .hm-rank-box { background: var(--bn-surface-2); border: 1px solid var(--bn-line); border-radius: var(--bn-r-sm); padding: 8px 10px; font-size: 12px; }
+  .hm-rank-box h4 { margin: 0 0 6px; font-size: 11.5px; color: var(--bn-ink-2); }
+  .hm-rank-row { display: flex; justify-content: space-between; align-items: center; padding: 2px 0; cursor: pointer; border-radius: 4px; }
+  .hm-rank-row:hover { background: var(--bn-fill); }
+  .hm-bar-wrap { position: relative; width: 100%; height: 195px; margin-top: 8px; }
+  .hm-bar-wrap canvas { width: 100%; height: 100%; display: block; }
+  @media (max-width: 520px) { .hm-grid { grid-template-columns: 1fr; } .hm-rank-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -357,6 +400,7 @@
         <button type="button" class="tab-btn" data-tab="repay">📈 2. 월별 상환 (58개월)</button>
         <button type="button" class="tab-btn" data-tab="guide">📋 3. 임장 · 계약 체크</button>
         <button type="button" class="tab-btn" data-tab="roadmap">🗓️ 4. 타임라인 · 토허제</button>
+        <button type="button" class="tab-btn" data-tab="heatmap">🗺️ 5. 10년 히트맵</button>
       </div>
       <button type="button" id="btnCloudSave" class="btn primary sm">💾 설정 저장</button>
     </div>
@@ -715,6 +759,96 @@
       </div>
       <div id="roadmapFaqList" class="accordion-list"></div>
     </section>
+  </section>
+
+  <!-- TAB 5: 10-Year Regional Heatmap -->
+  <section id="panelHeatmap" class="stack hidden">
+    <div class="card stack" style="gap:10px;padding:12px 14px;">
+      <div class="hm-ctrl-row">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <div class="hm-group" role="group" aria-label="주기 선택">
+            <button type="button" class="btn hm-cyc-btn active" data-cyc="yearly">1년 주기 (10)</button>
+            <button type="button" class="btn hm-cyc-btn" data-cyc="half">반년 주기 (20)</button>
+            <button type="button" class="btn hm-cyc-btn" data-cyc="quarter">분기 주기 (40)</button>
+          </div>
+          <div class="hm-group" role="group" aria-label="매매 전세 선택">
+            <button type="button" class="btn hm-deal-btn active" data-deal="sale">🏠 매매</button>
+            <button type="button" class="btn hm-deal-btn" data-deal="jeonse">🔑 전세</button>
+          </div>
+          <div class="hm-group" role="group" aria-label="보기 방식 선택">
+            <button type="button" class="btn hm-view-btn active" data-view="grid">🗂️ 한눈에 비교</button>
+            <button type="button" class="btn hm-view-btn" data-view="focus">🔎 크게 보기 · 재생</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;" id="hmGridOpts">
+          <select id="hmRangeSel" aria-label="기간 범위" style="padding:5px 8px;border-radius:6px;border:1px solid var(--bn-line-strong);background:var(--bn-surface-2);font:600 12px var(--bn-font);">
+            <option value="all">전체 10년 (2017~2026)</option>
+            <option value="recent5">최근 5년 (2022~2026)</option>
+            <option value="first5">앞 5년 (2017~2021)</option>
+          </select>
+          <select id="hmSortSel" aria-label="정렬 순서" style="padding:5px 8px;border-radius:6px;border:1px solid var(--bn-line-strong);background:var(--bn-surface-2);font:600 12px var(--bn-font);">
+            <option value="desc">최신순 (2026→2017)</option>
+            <option value="asc">시간순 (2017→2026)</option>
+          </select>
+        </div>
+      </div>
+      <div class="hm-ctrl-row" style="padding-top:6px;border-top:1px solid var(--bn-line);">
+        <div class="hm-legend">
+          <span id="hmLegendMin" class="num">-15%</span>
+          <span class="hm-bar" aria-hidden="true"></span>
+          <span id="hmLegendMax" class="num">+15%</span>
+          <span id="hmLegendNote" style="margin-left:4px;">파랑 하락 · 빨강 상승 · 카드를 클릭하면 확대 비교</span>
+        </div>
+        <div id="hmSource" style="font-size:11.5px;color:var(--bn-ink-2);">데이터 불러오는 중…</div>
+      </div>
+    </div>
+
+    <div id="hmGrid" class="hm-grid"></div>
+
+    <div id="hmFocusWrap" class="hm-focus-grid hidden">
+      <div class="card">
+        <div class="card-hd" style="margin-bottom:10px;">
+          <div>
+            <h2 id="hmFocusTitle">-</h2>
+            <div id="hmFocusSub" class="num" style="font-size:11.5px;color:var(--bn-ink-2);margin-top:2px;">-</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span id="hmFocusBadge" class="pill info num">-</span>
+            <button type="button" id="btnHmPng" class="btn sm">📥 현재 지도 PNG 저장</button>
+          </div>
+        </div>
+        <div class="hm-stage" id="hmStage">
+          <svg id="hmFocusSvg" class="hm-svg" viewBox="0 0 600 660" role="img" aria-label="수도권 지역별 변동률 지도"></svg>
+          <div id="hmTip" class="hm-tip hidden"></div>
+        </div>
+        <div class="hm-player">
+          <button type="button" id="btnHmPrev" class="btn sm" aria-label="이전 기간">◀</button>
+          <button type="button" id="btnHmPlay" class="btn primary sm">▶ 재생</button>
+          <button type="button" id="btnHmNext" class="btn sm" aria-label="다음 기간">▶</button>
+          <input id="hmSlider" type="range" min="0" max="9" value="9" aria-label="기간 슬라이더">
+          <span id="hmSliderLbl" class="num" style="font-size:12px;font-weight:700;min-width:74px;text-align:right;">-</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2 id="hmRegionTitle">지역 선택</h2>
+          <span id="hmRegionVal" class="pill info num">-</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--bn-ink-2);">지도의 지역을 클릭하면 최근 10년 추이를 비교할 수 있습니다.</div>
+        <div class="hm-bar-wrap"><canvas id="hmBarChart"></canvas></div>
+        <div class="hm-rank-grid">
+          <div class="hm-rank-box">
+            <h4>🔺 해당 기간 상승 TOP 5</h4>
+            <div id="hmTopList" class="num"></div>
+          </div>
+          <div class="hm-rank-box">
+            <h4>🔻 해당 기간 하락 · 하위 5</h4>
+            <div id="hmBotList" class="num"></div>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 </div>
 
@@ -1210,14 +1344,17 @@
 
   function switchTab(tab) {
     activeTab = tab;
+    if (tab !== "heatmap" && typeof stopHmPlay === "function") stopHmPlay();
     $("panelFunding").classList.toggle("hidden", tab !== "funding");
     $("panelRepay").classList.toggle("hidden", tab !== "repay");
     $("panelGuide").classList.toggle("hidden", tab !== "guide");
     $("panelRoadmap").classList.toggle("hidden", tab !== "roadmap");
+    $("panelHeatmap").classList.toggle("hidden", tab !== "heatmap");
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     if (tab === "repay") { renderRepay(); setTimeout(() => rState.lastResult && drawChart(rState.lastResult), 30); }
     else if (tab === "guide") renderGuide();
     else if (tab === "roadmap") renderRoadmap();
+    else if (tab === "heatmap") ensureHeatmapLoaded();
     else renderFunding(false);
   }
 
@@ -1490,6 +1627,278 @@
   document.addEventListener("toggle", e => {
     if (e.target && e.target.matches && e.target.matches("#roadmapFaqList > details")) syncFaqToggleBtn();
   }, { capture: true });
+
+  // ── Tab 5: 10-Year Regional Heatmap (lazy-loaded public stats JSON) ──
+  let HM = null;
+  let hmLoading = false;
+  const hmState = { cyc: "yearly", deal: "sale", view: "grid", range: "all", sort: "desc", idx: 0, selCode: "11240", timer: null };
+  const HM_VLIM = { yearly: 15, half: 8, quarter: 4.5 };
+  const HM_STOPS = [
+    [0.00, [8, 48, 107]], [0.20, [33, 113, 181]], [0.38, [107, 174, 214]], [0.48, [222, 235, 247]],
+    [0.50, [248, 250, 252]],
+    [0.52, [254, 229, 217]], [0.62, [252, 174, 145]], [0.80, [222, 45, 38]], [1.00, [128, 0, 38]]
+  ];
+  function hmColor(val, vlim) {
+    const t = Math.max(0, Math.min(1, (val + vlim) / (2 * vlim)));
+    for (let i = 1; i < HM_STOPS.length; i++) {
+      if (t <= HM_STOPS[i][0]) {
+        const [t0, c0] = HM_STOPS[i - 1], [t1, c1] = HM_STOPS[i];
+        const f = (t - t0) / (t1 - t0);
+        const r = Math.round(c0[0] + (c1[0] - c0[0]) * f);
+        const g = Math.round(c0[1] + (c1[1] - c0[1]) * f);
+        const b = Math.round(c0[2] + (c1[2] - c0[2]) * f);
+        return "rgb(" + r + "," + g + "," + b + ")";
+      }
+    }
+    return "rgb(128,0,38)";
+  }
+  function hmTextColor(val, vlim) { return Math.abs(val) / vlim >= 0.56 ? "#ffffff" : "#0f172a"; }
+  function hmShortName(n) {
+    if (n === "중구") return "중구";
+    return n.replace("서대문구", "서대문").replace("동대문구", "동대문").replace("영등포구", "영등포").replace(/시|구$/, "");
+  }
+  function stopHmPlay() {
+    if (hmState.timer) { clearInterval(hmState.timer); hmState.timer = null; }
+    const b = $("btnHmPlay");
+    if (b) b.textContent = "▶ 재생";
+  }
+  function hmPeriods() { return HM ? HM[hmState.deal][hmState.cyc] : []; }
+  async function ensureHeatmapLoaded() {
+    if (HM) { renderHeatmap(); return; }
+    if (hmLoading) return;
+    hmLoading = true;
+    $("hmSource").textContent = "데이터 불러오는 중…";
+    try {
+      const r = await fetch("./heatmap_data.json?v=20261226");
+      if (!r.ok) throw new Error("히트맵 데이터 로드 실패 (" + r.status + ")");
+      HM = await r.json();
+      const ps = hmPeriods();
+      hmState.idx = Math.max(0, ps.length - 1);
+      if (!HM.regions.some(rg => rg.c === hmState.selCode)) hmState.selCode = HM.regions[0].c;
+      $("hmSource").textContent = "출처: " + HM.meta.source + " (" + HM.meta.range + ") · 업데이트 " + HM.meta.updated;
+      renderHeatmap();
+    } catch (e) {
+      $("hmSource").textContent = e.message || "불러오기 오류";
+      $("hmGrid").innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;color:var(--bn-bad);">데이터를 불러오지 못했습니다.</div>';
+    } finally {
+      hmLoading = false;
+    }
+  }
+  function hmSvgMarkup(period, vlim, opts) {
+    const compact = !!opts.compact;
+    const sel = opts.selCode || "";
+    const regions = HM.regions;
+    const fsName = compact ? 10.5 : 10.2;
+    const fsVal = compact ? 9.8 : 9.4;
+    let body = "";
+    for (let i = 0; i < regions.length; i++) {
+      const rg = regions[i];
+      const v = period.values[rg.c];
+      const fill = hmColor(v, vlim);
+      body += '<path d="' + rg.d + '" data-code="' + rg.c + '" fill="' + fill + '"' + (sel === rg.c ? ' class="sel"' : '') + '></path>';
+    }
+    for (let i = 0; i < regions.length; i++) {
+      const rg = regions[i];
+      const v = period.values[rg.c];
+      const tc = hmTextColor(v, vlim);
+      const nm = hmShortName(rg.n);
+      const sign = v > 0 ? "+" : "";
+      const txt = sign + v.toFixed(compact ? 1 : 2) + (compact ? "" : "%");
+      body += '<text x="' + rg.lx + '" y="' + (rg.ly - (compact ? 4.4 : 4.8)) + '" fill="' + tc + '" font-size="' + fsName + '" font-weight="700">' + escHtml(nm) + '</text>';
+      body += '<text x="' + rg.lx + '" y="' + (rg.ly + (compact ? 5.6 : 5.8)) + '" fill="' + tc + '" font-size="' + fsVal + '" font-weight="600">' + txt + '</text>';
+    }
+    return body;
+  }
+  function renderHeatmap() {
+    if (!HM) return;
+    document.querySelectorAll(".hm-cyc-btn").forEach(b => b.classList.toggle("active", b.dataset.cyc === hmState.cyc));
+    document.querySelectorAll(".hm-deal-btn").forEach(b => b.classList.toggle("active", b.dataset.deal === hmState.deal));
+    document.querySelectorAll(".hm-view-btn").forEach(b => b.classList.toggle("active", b.dataset.view === hmState.view));
+    const vlim = HM_VLIM[hmState.cyc] || 15;
+    $("hmLegendMin").textContent = "-" + vlim + "%";
+    $("hmLegendMax").textContent = "+" + vlim + "%";
+    const isGrid = hmState.view === "grid";
+    $("hmGrid").classList.toggle("hidden", !isGrid);
+    $("hmGridOpts").classList.toggle("hidden", !isGrid);
+    $("hmRangeSel").classList.toggle("hidden", hmState.cyc === "yearly");
+    $("hmFocusWrap").classList.toggle("hidden", isGrid);
+    if (isGrid) renderHmGrid(vlim);
+    else renderHmFocus(vlim);
+  }
+  function renderHmGrid(vlim) {
+    const all = hmPeriods();
+    let list = all.map((p, i) => ({ p, i }));
+    if (hmState.cyc !== "yearly") {
+      if (hmState.range === "recent5") list = list.filter(x => Number(x.p.id.slice(0, 4)) >= 2022);
+      else if (hmState.range === "first5") list = list.filter(x => Number(x.p.id.slice(0, 4)) <= 2021);
+    }
+    if (hmState.sort === "desc") list.reverse();
+    $("hmGrid").innerHTML = list.map(({ p, i }) => {
+      const cls = p.seoulAvg > 0 ? "bad" : (p.seoulAvg < 0 ? "info" : "");
+      return '<div class="hm-card" data-hm-idx="' + i + '" role="button" tabindex="0" aria-label="' + escHtml(p.label) + ' 크게 보기">' +
+        '<div class="hm-card-hd">' +
+          '<span class="hm-card-title">' + escHtml(p.label) + '</span>' +
+          '<span class="pill ' + cls + ' num">서울 ' + (p.seoulAvg > 0 ? "+" : "") + p.seoulAvg.toFixed(2) + '% (↑' + p.seoulUp + '/↓' + p.seoulDn + ')</span>' +
+        '</div>' +
+        '<div class="hm-card-meta num">' + escHtml(p.start) + ' ~ ' + escHtml(p.end) + '</div>' +
+        '<svg class="hm-svg" viewBox="' + HM.meta.viewBox + '" aria-hidden="true">' + hmSvgMarkup(p, vlim, { compact: true }) + '</svg>' +
+      '</div>';
+    }).join("");
+    $("hmGrid").querySelectorAll(".hm-card").forEach(card => {
+      const open = () => { hmState.idx = Number(card.dataset.hmIdx); hmState.view = "focus"; renderHeatmap(); };
+      card.onclick = open;
+      card.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
+    });
+  }
+  function renderHmFocus(vlim) {
+    const ps = hmPeriods();
+    if (!ps.length) return;
+    hmState.idx = Math.max(0, Math.min(ps.length - 1, hmState.idx));
+    const p = ps[hmState.idx];
+    const dealLbl = hmState.deal === "sale" ? "매매" : "전세";
+    $("hmFocusTitle").textContent = p.label + " · " + dealLbl + " 변동률";
+    $("hmFocusSub").textContent = p.start + " ~ " + p.end + " (기준: " + HM.meta.source + ")";
+    $("hmFocusBadge").textContent = "서울 평균 " + (p.seoulAvg > 0 ? "+" : "") + p.seoulAvg.toFixed(2) + "% · ↑" + p.seoulUp + " / ↓" + p.seoulDn;
+    $("hmFocusBadge").className = "pill num " + (p.seoulAvg > 0 ? "bad" : (p.seoulAvg < 0 ? "info" : ""));
+    $("hmSlider").max = String(ps.length - 1);
+    $("hmSlider").value = String(hmState.idx);
+    $("hmSliderLbl").textContent = p.label;
+
+    const svg = $("hmFocusSvg");
+    svg.setAttribute("viewBox", HM.meta.viewBox);
+    svg.innerHTML = hmSvgMarkup(p, vlim, { compact: false, selCode: hmState.selCode });
+    svg.querySelectorAll("path[data-code]").forEach(el => {
+      el.onclick = () => { hmState.selCode = el.dataset.code; renderHmFocus(vlim); };
+      el.onmousemove = ev => {
+        const rg = HM.regions.find(r => r.c === el.dataset.code);
+        if (!rg) return;
+        const v = p.values[rg.c];
+        const rect = $("hmStage").getBoundingClientRect();
+        const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+        const tip = $("hmTip");
+        tip.innerHTML = '<strong>' + escHtml(rg.fn) + '</strong> <span style="color:var(--bn-ink-2)">(' + escHtml(rg.s) + ')</span>' +
+          '<div class="num" style="margin-top:3px;font-weight:800;color:' + (v > 0 ? "var(--bn-bad)" : (v < 0 ? "var(--bn-info)" : "var(--bn-ink)")) + '">' + (v > 0 ? "+" : "") + v.toFixed(2) + '%</div>' +
+          '<div class="num" style="font-size:11px;color:var(--bn-ink-2)">' + escHtml(p.start) + ' ~ ' + escHtml(p.end) + '</div>';
+        tip.classList.remove("hidden");
+        tip.style.left = Math.min(rect.width - 170, Math.max(8, mx + 14)) + "px";
+        tip.style.top = Math.max(8, my - 12) + "px";
+      };
+      el.onmouseleave = () => $("hmTip").classList.add("hidden");
+    });
+
+    // Selected region panel & ranking
+    const selRg = HM.regions.find(r => r.c === hmState.selCode) || HM.regions[0];
+    const selVal = p.values[selRg.c];
+    $("hmRegionTitle").textContent = selRg.fn + " (" + selRg.s + ") 추이";
+    $("hmRegionVal").textContent = (selVal > 0 ? "+" : "") + selVal.toFixed(2) + "%";
+    $("hmRegionVal").className = "pill num " + (selVal > 0 ? "bad" : (selVal < 0 ? "info" : ""));
+
+    const ranked = HM.regions.map(rg => ({ rg, v: p.values[rg.c] })).sort((a, b) => b.v - a.v);
+    const fmtRow = x => '<div class="hm-rank-row" data-code="' + x.rg.c + '"><span>' + escHtml(x.rg.n) + '</span><strong style="color:' + (x.v > 0 ? "var(--bn-bad)" : (x.v < 0 ? "var(--bn-info)" : "var(--bn-ink)")) + '">' + (x.v > 0 ? "+" : "") + x.v.toFixed(2) + '%</strong></div>';
+    $("hmTopList").innerHTML = ranked.slice(0, 5).map(fmtRow).join("");
+    $("hmBotList").innerHTML = ranked.slice(-5).reverse().map(fmtRow).join("");
+    document.querySelectorAll(".hm-rank-row").forEach(row => {
+      row.onclick = () => { hmState.selCode = row.dataset.code; renderHmFocus(vlim); };
+    });
+    drawHmBarChart(ps, selRg.c, hmState.idx);
+  }
+  function drawHmBarChart(ps, code, curIdx) {
+    const cv = $("hmBarChart"), rect = cv.getBoundingClientRect();
+    if (rect.width < 20) return;
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.floor(rect.width * dpr); cv.height = Math.floor(rect.height * dpr);
+    const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
+    const W = rect.width, H = rect.height, pad = { l: 38, r: 8, t: 10, b: 24 };
+    const cw = W - pad.l - pad.r, ch = H - pad.t - pad.b;
+    const vals = ps.map(p => p.values[code]);
+    const maxAbs = Math.max(1, ...vals.map(Math.abs)) * 1.15;
+    const yOf = v => pad.t + ch / 2 - (v / maxAbs) * (ch / 2);
+    const y0 = yOf(0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(W - pad.r, y0); ctx.stroke();
+    ctx.fillStyle = "#65655e"; ctx.font = "10px sans-serif"; ctx.textAlign = "right";
+    ctx.fillText("+" + maxAbs.toFixed(0) + "%", pad.l - 4, pad.t + 8);
+    ctx.fillText("0%", pad.l - 4, y0 + 3);
+    ctx.fillText("-" + maxAbs.toFixed(0) + "%", pad.l - 4, H - pad.b - 2);
+    const step = cw / ps.length;
+    const bw = Math.max(2, step * 0.72);
+    for (let i = 0; i < ps.length; i++) {
+      const v = vals[i], x = pad.l + i * step + (step - bw) / 2;
+      const y = v >= 0 ? yOf(v) : y0;
+      const h = Math.max(1.5, Math.abs(yOf(v) - y0));
+      ctx.fillStyle = i === curIdx ? (v >= 0 ? "#991b1b" : "#1e3a8a") : (v >= 0 ? "#ef4444" : "#3b82f6");
+      ctx.globalAlpha = i === curIdx ? 1.0 : 0.65;
+      ctx.fillRect(x, y, bw, h);
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#65655e"; ctx.textAlign = "center";
+    const lblStep = ps.length <= 10 ? 1 : (ps.length <= 20 ? 4 : 8);
+    for (let i = 0; i < ps.length; i++) {
+      if (i === 0 || i === ps.length - 1 || i % lblStep === 0) {
+        ctx.fillText(ps[i].id.slice(2, 4), pad.l + i * step + step / 2, H - 7);
+      }
+    }
+  }
+  function exportHmPng() {
+    if (!HM) return;
+    const ps = hmPeriods(), p = ps[hmState.idx];
+    if (!p) return;
+    const svg = $("hmFocusSvg");
+    const cloned = svg.cloneNode(true);
+    cloned.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    const vbW = HM.meta.width, vbH = HM.meta.height;
+    cloned.setAttribute("width", String(vbW * 2));
+    cloned.setAttribute("height", String(vbH * 2));
+    const xml = new XMLSerializer().serializeToString(cloned);
+    const img = new Image();
+    img.onload = () => {
+      const cw = vbW * 2 + 80, ch = vbH * 2 + 150;
+      const cv = document.createElement("canvas");
+      cv.width = cw; cv.height = ch;
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, cw, ch);
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 34px sans-serif"; ctx.textAlign = "center";
+      const dealLbl = hmState.deal === "sale" ? "매매" : "전세";
+      ctx.fillText(p.label + " 수도권 37개 지역 " + dealLbl + " 변동률", cw / 2, 54);
+      ctx.fillStyle = "#475569"; ctx.font = "20px sans-serif";
+      ctx.fillText(p.start + " ~ " + p.end + " · 서울 평균 " + (p.seoulAvg > 0 ? "+" : "") + p.seoulAvg.toFixed(2) + "% (↑" + p.seoulUp + " / ↓" + p.seoulDn + ")", cw / 2, 88);
+      ctx.drawImage(img, 40, 108, vbW * 2, vbH * 2);
+      ctx.fillStyle = "#64748b"; ctx.font = "16px sans-serif"; ctx.textAlign = "right";
+      ctx.fillText("출처: " + HM.meta.source, cw - 36, ch - 18);
+      const a = document.createElement("a");
+      a.download = "heatmap_" + hmState.deal + "_" + p.id + ".png";
+      a.href = cv.toDataURL("image/png");
+      a.click();
+    };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
+  }
+  document.querySelectorAll(".hm-cyc-btn").forEach(b => b.onclick = () => {
+    stopHmPlay(); hmState.cyc = b.dataset.cyc; hmState.idx = Math.max(0, hmPeriods().length - 1); renderHeatmap();
+  });
+  document.querySelectorAll(".hm-deal-btn").forEach(b => b.onclick = () => {
+    stopHmPlay(); hmState.deal = b.dataset.deal; renderHeatmap();
+  });
+  document.querySelectorAll(".hm-view-btn").forEach(b => b.onclick = () => {
+    stopHmPlay(); hmState.view = b.dataset.view; renderHeatmap();
+  });
+  $("hmRangeSel").onchange = e => { hmState.range = e.target.value; renderHeatmap(); };
+  $("hmSortSel").onchange = e => { hmState.sort = e.target.value; renderHeatmap(); };
+  $("hmSlider").oninput = e => { stopHmPlay(); hmState.idx = Number(e.target.value); renderHmFocus(HM_VLIM[hmState.cyc]); };
+  $("btnHmPrev").onclick = () => { stopHmPlay(); hmState.idx = Math.max(0, hmState.idx - 1); renderHmFocus(HM_VLIM[hmState.cyc]); };
+  $("btnHmNext").onclick = () => { stopHmPlay(); hmState.idx = Math.min(hmPeriods().length - 1, hmState.idx + 1); renderHmFocus(HM_VLIM[hmState.cyc]); };
+  $("btnHmPlay").onclick = () => {
+    if (hmState.timer) { stopHmPlay(); return; }
+    const ps = hmPeriods();
+    if (hmState.idx >= ps.length - 1) hmState.idx = 0;
+    $("btnHmPlay").textContent = "⏸ 정지";
+    hmState.timer = setInterval(() => {
+      hmState.idx++;
+      if (hmState.idx >= hmPeriods().length) { hmState.idx = hmPeriods().length - 1; stopHmPlay(); }
+      renderHmFocus(HM_VLIM[hmState.cyc]);
+    }, hmState.cyc === "yearly" ? 1100 : (hmState.cyc === "half" ? 800 : 550));
+  };
+  $("btnHmPng").onclick = exportHmPng;
   $("btnResetChecks").onclick = () => {
     const g = ensureGuide();
     g.checked = {};
@@ -1557,7 +1966,10 @@
     a.download = "estate_repayment_" + rState.scen + ".csv"; a.click();
   };
 
-  window.addEventListener("resize", () => { if (activeTab === "repay" && rState.lastResult) drawChart(rState.lastResult); });
+  window.addEventListener("resize", () => {
+    if (activeTab === "repay" && rState.lastResult) drawChart(rState.lastResult);
+    if (activeTab === "heatmap" && hmState.view === "focus" && HM) drawHmBarChart(hmPeriods(), hmState.selCode, hmState.idx);
+  });
 
   // Auth Bootstrap
   async function boot() {
