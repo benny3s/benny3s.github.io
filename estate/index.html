@@ -332,6 +332,25 @@
     background: linear-gradient(90deg, #08306b 0%, #2171b5 20%, #6baed6 38%, #deebf7 48%, #f8fafc 50%, #fee5d9 52%, #fcae91 62%, #de2d26 80%, #800026 100%);
   }
   .hm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .hm-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hm-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hm-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 900px) {
+    .hm-grid.cols-3, .hm-grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .hm-study-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 8px; border-top: 1px solid var(--bn-line); }
+  .hm-study-bar .btn.active { background: var(--bn-accent-faint); border-color: var(--bn-accent); color: var(--bn-accent); }
+  .hm-card-actions { display: inline-flex; align-items: center; gap: 3px; }
+  .hm-pin-btn, .hm-ord-btn {
+    border: 1px solid var(--bn-line); background: var(--bn-surface-2); color: var(--bn-ink-2);
+    border-radius: 6px; padding: 2px 6px; font: 700 11px/1.3 var(--bn-font); cursor: pointer;
+  }
+  .hm-pin-btn:hover, .hm-ord-btn:hover { border-color: var(--bn-accent); color: var(--bn-accent); }
+  .hm-pin-btn.pinned { background: var(--bn-accent); border-color: var(--bn-accent); color: var(--bn-on-accent); }
+  .hm-sel-ctrl {
+    padding: 5px 8px; border-radius: 6px; border: 1px solid var(--bn-line-strong);
+    background: var(--bn-surface-2); color: var(--bn-ink); font: 600 12px var(--bn-font);
+  }
   .hm-card {
     background: var(--bn-surface); border: 1px solid var(--bn-line); border-radius: var(--bn-r-md);
     padding: 10px 11px; cursor: pointer; transition: border-color .15s, box-shadow .15s;
@@ -362,7 +381,10 @@
   .hm-rank-row:hover { background: var(--bn-fill); }
   .hm-bar-wrap { position: relative; width: 100%; height: 195px; margin-top: 8px; }
   .hm-bar-wrap canvas { width: 100%; height: 100%; display: block; }
-  @media (max-width: 520px) { .hm-grid { grid-template-columns: 1fr; } .hm-rank-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) {
+    .hm-grid, .hm-grid.cols-2, .hm-grid.cols-3, .hm-grid.cols-4 { grid-template-columns: 1fr; }
+    .hm-rank-grid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -398,9 +420,8 @@
       <div class="tabs" role="tablist">
         <button type="button" class="tab-btn active" data-tab="funding">💰 1. 매수 비용 · 자금 조달</button>
         <button type="button" class="tab-btn" data-tab="repay">📈 2. 월별 상환 (58개월)</button>
-        <button type="button" class="tab-btn" data-tab="guide">📋 3. 임장 · 계약 체크</button>
-        <button type="button" class="tab-btn" data-tab="roadmap">🗓️ 4. 타임라인 · 토허제</button>
-        <button type="button" class="tab-btn" data-tab="heatmap">🗺️ 5. 10년 히트맵</button>
+        <button type="button" class="tab-btn" data-tab="roadmap">🗓️ 3. 실행 가이드</button>
+        <button type="button" class="tab-btn" data-tab="heatmap">🗺️ 4. 10년 히트맵</button>
       </div>
       <button type="button" id="btnCloudSave" class="btn primary sm">💾 설정 저장</button>
     </div>
@@ -665,21 +686,48 @@
     </div>
   </section>
 
-  <!-- TAB 3: Field Visit & Contract Checklist + KB Tracker -->
-  <section id="panelGuide" class="stack hidden">
+  <!-- TAB 3: Unified Execution Guide (Timeline + Rules + FAQ + KB Calc + Field Notes) -->
+  <section id="panelRoadmap" class="stack hidden">
     <div class="card" style="padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span class="pill info" id="guideProgress">진행 0/0</span>
-        <span style="font-size:12px;color:var(--bn-ink-2);" id="guideSubtitle">임장 · 계약 · 잔금 단계별 필수 점검</span>
+        <span class="pill info" id="roadmapProgress">진행 0 / 0</span>
+        <span style="font-size:12px;color:var(--bn-ink-2);" id="roadmapSubtitle">전 과정 타임라인 · 자금 흐름 · 허가 절차 안내</span>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" id="btnResetChecks" class="btn sm">체크 초기화</button>
-        <button type="button" id="btnSaveGuide" class="btn primary sm">💾 체크·메모 저장</button>
+        <button type="button" id="btnSaveRoadmap" class="btn primary sm">💾 진행·메모 저장</button>
       </div>
     </div>
 
-    <div id="guideAlertGrid" class="two-col"></div>
-    <div id="guideStepsGrid" class="two-col"></div>
+    <div id="roadmapStatusGrid" class="three-col"></div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>🗓️ 단계별 실행 타임라인</h2>
+        <span style="font-size:11.5px;color:var(--bn-ink-2);">시나리오를 전환하면 잔금·중도금·현금 흐름이 바뀝니다</span>
+      </div>
+      <div id="roadmapModeBar" class="mode-bar" role="group" aria-label="일정 시나리오 선택"></div>
+      <div id="roadmapModeSummary" class="mode-summary"></div>
+      <div id="roadmapTimeline" class="tl-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>🛡️ 꼭 지켜야 할 핵심 원칙</h2>
+        <span style="font-size:11.5px;color:var(--bn-ink-2);">일정·대출·계약 전 필수 대조</span>
+      </div>
+      <div id="roadmapRulesGrid" class="rule-grid"></div>
+    </div>
+
+    <section class="card accordion" id="roadmapFaqSection" aria-labelledby="faqHeading">
+      <div class="card-hd">
+        <h2 id="faqHeading">📖 허가제 · 실전 Q&amp;A</h2>
+        <button type="button" id="btnToggleAllFaq" class="btn sm" commandfor="roadmapFaqList" command="--toggle-all" aria-expanded="false">
+          <span class="expand">모두 펼치기</span>
+          <span class="collapse">모두 접기</span>
+        </button>
+      </div>
+      <div id="roadmapFaqList" class="accordion-list"></div>
+    </section>
 
     <div class="two-col">
       <div class="card">
@@ -717,51 +765,7 @@
     </div>
   </section>
 
-  <!-- TAB 4: Timeline & Permit Guide -->
-  <section id="panelRoadmap" class="stack hidden">
-    <div class="card" style="padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span class="pill info" id="roadmapProgress">진행 0 / 0</span>
-        <span style="font-size:12px;color:var(--bn-ink-2);" id="roadmapSubtitle">전 과정 타임라인 · 자금 흐름 · 허가 절차 안내</span>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" id="btnSaveRoadmap" class="btn primary sm">💾 진행 저장</button>
-      </div>
-    </div>
-
-    <div id="roadmapStatusGrid" class="three-col"></div>
-
-    <div class="card">
-      <div class="card-hd">
-        <h2>🗓️ 단계별 실행 타임라인</h2>
-        <span style="font-size:11.5px;color:var(--bn-ink-2);">시나리오를 전환하면 잔금·중도금·현금 흐름이 바뀝니다</span>
-      </div>
-      <div id="roadmapModeBar" class="mode-bar" role="group" aria-label="일정 시나리오 선택"></div>
-      <div id="roadmapModeSummary" class="mode-summary"></div>
-      <div id="roadmapTimeline" class="tl-list"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-hd">
-        <h2>🛡️ 꼭 지켜야 할 핵심 원칙</h2>
-        <span style="font-size:11.5px;color:var(--bn-ink-2);">일정·대출·계약 전 필수 대조</span>
-      </div>
-      <div id="roadmapRulesGrid" class="rule-grid"></div>
-    </div>
-
-    <section class="card accordion" id="roadmapFaqSection" aria-labelledby="faqHeading">
-      <div class="card-hd">
-        <h2 id="faqHeading">📖 허가제 · 실전 Q&amp;A</h2>
-        <button type="button" id="btnToggleAllFaq" class="btn sm" commandfor="roadmapFaqList" command="--toggle-all" aria-expanded="false">
-          <span class="expand">모두 펼치기</span>
-          <span class="collapse">모두 접기</span>
-        </button>
-      </div>
-      <div id="roadmapFaqList" class="accordion-list"></div>
-    </section>
-  </section>
-
-  <!-- TAB 5: 10-Year Regional Heatmap -->
+  <!-- TAB 4: 10-Year Regional Heatmap -->
   <section id="panelHeatmap" class="stack hidden">
     <div class="card stack" style="gap:10px;padding:12px 14px;">
       <div class="hm-ctrl-row">
@@ -781,16 +785,31 @@
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;" id="hmGridOpts">
-          <select id="hmRangeSel" aria-label="기간 범위" style="padding:5px 8px;border-radius:6px;border:1px solid var(--bn-line-strong);background:var(--bn-surface-2);font:600 12px var(--bn-font);">
-            <option value="all">전체 10년 (2017~2026)</option>
-            <option value="recent5">최근 5년 (2022~2026)</option>
-            <option value="first5">앞 5년 (2017~2021)</option>
+          <span style="font-size:11.5px;color:var(--bn-ink-2);">범위:</span>
+          <select id="hmFromSel" class="hm-sel-ctrl" aria-label="시작 기간"></select>
+          <span style="font-size:11.5px;color:var(--bn-ink-2);">~</span>
+          <select id="hmToSel" class="hm-sel-ctrl" aria-label="끝 기간"></select>
+          <select id="hmSortSel" class="hm-sel-ctrl" aria-label="정렬 순서">
+            <option value="desc">최신순 (최신→과거)</option>
+            <option value="asc">시간순 (과거→최신)</option>
           </select>
-          <select id="hmSortSel" aria-label="정렬 순서" style="padding:5px 8px;border-radius:6px;border:1px solid var(--bn-line-strong);background:var(--bn-surface-2);font:600 12px var(--bn-font);">
-            <option value="desc">최신순 (2026→2017)</option>
-            <option value="asc">시간순 (2017→2026)</option>
+          <select id="hmColsSel" class="hm-sel-ctrl" aria-label="그리드 열 수">
+            <option value="auto">열: 자동</option>
+            <option value="2">2열 (크게)</option>
+            <option value="3">3열</option>
+            <option value="4">4열</option>
           </select>
+          <button type="button" id="btnHmPinOnly" class="btn sm">📌 선택만 보기 (0)</button>
+          <button type="button" id="btnHmPinClear" class="btn sm hidden">선택 비우기</button>
         </div>
+      </div>
+      <div class="hm-study-bar" id="hmStudyBar" role="group" aria-label="비교 프리셋">
+        <span style="font-size:11.5px;font-weight:700;color:var(--bn-ink-2);margin-right:2px;">공부용 빠른 비교:</span>
+        <button type="button" class="btn sm hm-study-btn" data-study="all">전체 10년</button>
+        <button type="button" class="btn sm hm-study-btn" data-study="s1819">📉 18~19 규제조정 (18Q3~20Q2)</button>
+        <button type="button" class="btn sm hm-study-btn" data-study="s2223">❄️ 22~23 금리급등 (22Q1~24Q2)</button>
+        <button type="button" class="btn sm hm-study-btn" data-study="s2426">🔥 최근 흐름 (24Q3~26Q4)</button>
+        <button type="button" class="btn sm hm-study-btn" data-study="similar5">⚖️ 강남 주춤기 5종 비교</button>
       </div>
       <div class="hm-ctrl-row" style="padding-top:6px;border-top:1px solid var(--bn-line);">
         <div class="hm-legend">
@@ -1347,12 +1366,10 @@
     if (tab !== "heatmap" && typeof stopHmPlay === "function") stopHmPlay();
     $("panelFunding").classList.toggle("hidden", tab !== "funding");
     $("panelRepay").classList.toggle("hidden", tab !== "repay");
-    $("panelGuide").classList.toggle("hidden", tab !== "guide");
     $("panelRoadmap").classList.toggle("hidden", tab !== "roadmap");
     $("panelHeatmap").classList.toggle("hidden", tab !== "heatmap");
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     if (tab === "repay") { renderRepay(); setTimeout(() => rState.lastResult && drawChart(rState.lastResult), 30); }
-    else if (tab === "guide") renderGuide();
     else if (tab === "roadmap") renderRoadmap();
     else if (tab === "heatmap") ensureHeatmapLoaded();
     else renderFunding(false);
@@ -1490,6 +1507,8 @@
       faqListEl.dataset.built = "1";
     }
     syncFaqToggleBtn();
+    syncKbAndNoteInputs();
+    renderKb();
   }
 
   function escHtml(s) {
@@ -1537,39 +1556,13 @@
     }).join("") || "<tr><td colspan='5' style='text-align:center;color:var(--bn-ink-2)'>기록 없음</td></tr>";
   }
 
-  function renderGuide() {
+  function syncKbAndNoteInputs() {
     const g = ensureGuide();
-    $("guideSubtitle").textContent = g.subtitle || "임장 · 계약 · 잔금 단계별 필수 점검";
-    $("guideAlertGrid").innerHTML = (g.alerts || []).map(a =>
-      '<div class="rule-box ' + (a.tone === "ok" ? "ok" : "warn") + '"><div style="font-weight:800;margin-bottom:4px;">' + escHtml(a.title) + '</div><div>' + escHtml(a.body) + '</div></div>'
-    ).join("");
-
-    let total = 0, done = 0;
-    $("guideStepsGrid").innerHTML = (g.steps || []).map(st => {
-      const itemsHtml = (st.items || []).map(it => {
-        total++;
-        const isDone = !!g.checked[it.id];
-        if (isDone) done++;
-        const tag = it.tag ? '<span class="chk-tag ' + (it.tone || "key") + '">' + escHtml(it.tag) + '</span>' : "";
-        return '<label class="chk-item ' + (isDone ? "done" : "") + '"><input type="checkbox" data-cid="' + escHtml(it.id) + '" ' + (isDone ? "checked" : "") + '><span class="chk-txt">' + tag + '<strong>' + escHtml(it.head) + '</strong> ' + escHtml(it.desc) + '</span></label>';
-      }).join("");
-      return '<div class="card"><div class="card-hd"><h3>' + escHtml(st.title) + '</h3>' + (st.badge ? '<span class="pill">' + escHtml(st.badge) + '</span>' : "") + '</div><div class="chk-list">' + itemsHtml + '</div></div>';
-    }).join("");
-
-    $("guideProgress").textContent = "체크 " + done + " / " + total;
-    $("guideStepsGrid").querySelectorAll('input[type="checkbox"]').forEach(cb => {
-      cb.onchange = () => {
-        g.checked[cb.dataset.cid] = cb.checked;
-        renderGuide();
-      };
-    });
-
     $("inKbHigh").value = g.kb.high;
     $("inKbLow").value = g.kb.low;
     $("inKbCap").value = g.kb.cap;
     $("inKbDrop").value = g.kb.dropPct;
     $("inFieldNote").value = g.note || "";
-    renderKb();
   }
 
   function mountApp(cfg) {
@@ -1610,7 +1603,7 @@
       toast("클라우드에 저장했어요");
     } catch (e) { toast(e.message || "저장 실패"); }
   };
-  $("btnSaveGuide").onclick = $("btnSaveNote").onclick = $("btnSaveRoadmap").onclick = () => $("btnCloudSave").click();
+  $("btnSaveNote").onclick = $("btnSaveRoadmap").onclick = () => $("btnCloudSave").click();
   function toggleAllFaq(btn, list) {
     if (!btn || !list) return;
     const expand = btn.getAttribute("aria-expanded") !== "true";
@@ -1628,10 +1621,15 @@
     if (e.target && e.target.matches && e.target.matches("#roadmapFaqList > details")) syncFaqToggleBtn();
   }, { capture: true });
 
-  // ── Tab 5: 10-Year Regional Heatmap (lazy-loaded public stats JSON) ──
+  // ── Tab 4: 10-Year Regional Heatmap (lazy-loaded public stats JSON) ──
   let HM = null;
   let hmLoading = false;
-  const hmState = { cyc: "yearly", deal: "sale", view: "grid", range: "all", sort: "desc", idx: 0, selCode: "11240", timer: null };
+  const hmState = {
+    cyc: "yearly", deal: "sale", view: "grid",
+    fromId: "", toId: "", sort: "desc", cols: "auto",
+    pins: [], pinOnly: false, activeStudy: "all",
+    idx: 0, selCode: "11240", timer: null
+  };
   const HM_VLIM = { yearly: 15, half: 8, quarter: 4.5 };
   const HM_STOPS = [
     [0.00, [8, 48, 107]], [0.20, [33, 113, 181]], [0.38, [107, 174, 214]], [0.48, [222, 235, 247]],
@@ -1663,8 +1661,19 @@
     if (b) b.textContent = "▶ 재생";
   }
   function hmPeriods() { return HM ? HM[hmState.deal][hmState.cyc] : []; }
+  function syncHmRangeOptions() {
+    const ps = hmPeriods();
+    if (!ps.length) return;
+    if (!hmState.fromId || !ps.some(p => p.id === hmState.fromId)) hmState.fromId = ps[0].id;
+    if (!hmState.toId || !ps.some(p => p.id === hmState.toId)) hmState.toId = ps[ps.length - 1].id;
+    const opts = ps.map(p => '<option value="' + escHtml(p.id) + '">' + escHtml(p.label) + '</option>').join("");
+    $("hmFromSel").innerHTML = opts;
+    $("hmToSel").innerHTML = opts;
+    $("hmFromSel").value = hmState.fromId;
+    $("hmToSel").value = hmState.toId;
+  }
   async function ensureHeatmapLoaded() {
-    if (HM) { renderHeatmap(); return; }
+    if (HM) { syncHmRangeOptions(); renderHeatmap(); return; }
     if (hmLoading) return;
     hmLoading = true;
     $("hmSource").textContent = "데이터 불러오는 중…";
@@ -1674,7 +1683,10 @@
       HM = await r.json();
       const ps = hmPeriods();
       hmState.idx = Math.max(0, ps.length - 1);
+      hmState.fromId = ps[0].id;
+      hmState.toId = ps[ps.length - 1].id;
       if (!HM.regions.some(rg => rg.c === hmState.selCode)) hmState.selCode = HM.regions[0].c;
+      syncHmRangeOptions();
       $("hmSource").textContent = "출처: " + HM.meta.source + " (" + HM.meta.range + ") · 업데이트 " + HM.meta.updated;
       renderHeatmap();
     } catch (e) {
@@ -1714,40 +1726,101 @@
     document.querySelectorAll(".hm-cyc-btn").forEach(b => b.classList.toggle("active", b.dataset.cyc === hmState.cyc));
     document.querySelectorAll(".hm-deal-btn").forEach(b => b.classList.toggle("active", b.dataset.deal === hmState.deal));
     document.querySelectorAll(".hm-view-btn").forEach(b => b.classList.toggle("active", b.dataset.view === hmState.view));
+    document.querySelectorAll(".hm-study-btn").forEach(b => b.classList.toggle("active", b.dataset.study === hmState.activeStudy));
     const vlim = HM_VLIM[hmState.cyc] || 15;
     $("hmLegendMin").textContent = "-" + vlim + "%";
     $("hmLegendMax").textContent = "+" + vlim + "%";
     const isGrid = hmState.view === "grid";
     $("hmGrid").classList.toggle("hidden", !isGrid);
     $("hmGridOpts").classList.toggle("hidden", !isGrid);
-    $("hmRangeSel").classList.toggle("hidden", hmState.cyc === "yearly");
+    $("hmStudyBar").classList.toggle("hidden", !isGrid);
     $("hmFocusWrap").classList.toggle("hidden", isGrid);
+    $("hmSortSel").value = hmState.sort;
+    $("hmColsSel").value = hmState.cols;
+    const pinBtn = $("btnHmPinOnly");
+    pinBtn.textContent = hmState.pinOnly
+      ? "전체 보기 (선택 " + hmState.pins.length + "개)"
+      : "📌 선택만 보기 (" + hmState.pins.length + ")";
+    pinBtn.classList.toggle("primary", hmState.pinOnly);
+    $("btnHmPinClear").classList.toggle("hidden", hmState.pins.length === 0);
     if (isGrid) renderHmGrid(vlim);
     else renderHmFocus(vlim);
   }
   function renderHmGrid(vlim) {
+    const grid = $("hmGrid");
+    grid.classList.remove("cols-2", "cols-3", "cols-4");
+    if (hmState.cols !== "auto") grid.classList.add("cols-" + hmState.cols);
+
     const all = hmPeriods();
-    let list = all.map((p, i) => ({ p, i }));
-    if (hmState.cyc !== "yearly") {
-      if (hmState.range === "recent5") list = list.filter(x => Number(x.p.id.slice(0, 4)) >= 2022);
-      else if (hmState.range === "first5") list = list.filter(x => Number(x.p.id.slice(0, 4)) <= 2021);
+    const byId = {};
+    all.forEach((p, i) => { byId[p.id] = { p, i }; });
+
+    let list = [];
+    if (hmState.pinOnly) {
+      if (!hmState.pins.length) {
+        grid.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;color:var(--bn-ink-2);padding:28px;">선택된 비교 기간이 없습니다. 전체 보기에서 카드 상단의 <strong>📌</strong> 버튼을 눌러 담아보세요. <button type="button" id="btnHmEmptyAll" class="btn sm" style="margin-left:8px;">전체 보기</button></div>';
+        const ea = $("btnHmEmptyAll");
+        if (ea) ea.onclick = () => { hmState.pinOnly = false; renderHeatmap(); };
+        return;
+      }
+      list = hmState.pins.map(id => byId[id]).filter(Boolean);
+    } else {
+      let fIdx = all.findIndex(p => p.id === hmState.fromId);
+      let tIdx = all.findIndex(p => p.id === hmState.toId);
+      if (fIdx < 0) fIdx = 0;
+      if (tIdx < 0) tIdx = all.length - 1;
+      if (fIdx > tIdx) { const tmp = fIdx; fIdx = tIdx; tIdx = tmp; }
+      for (let i = fIdx; i <= tIdx; i++) list.push({ p: all[i], i });
+      if (hmState.sort === "desc") list.reverse();
     }
-    if (hmState.sort === "desc") list.reverse();
-    $("hmGrid").innerHTML = list.map(({ p, i }) => {
+
+    grid.innerHTML = list.map(({ p, i }, pos) => {
       const cls = p.seoulAvg > 0 ? "bad" : (p.seoulAvg < 0 ? "info" : "");
+      const pinned = hmState.pins.includes(p.id);
+      const actions = hmState.pinOnly
+        ? '<span class="hm-card-actions">' +
+            '<button type="button" class="hm-ord-btn" data-act="left" data-pid="' + escHtml(p.id) + '" title="앞으로 이동"' + (pos === 0 ? ' disabled style="opacity:.35"' : '') + '>◀</button>' +
+            '<button type="button" class="hm-ord-btn" data-act="right" data-pid="' + escHtml(p.id) + '" title="뒤로 이동"' + (pos === list.length - 1 ? ' disabled style="opacity:.35"' : '') + '>▶</button>' +
+            '<button type="button" class="hm-ord-btn" data-act="remove" data-pid="' + escHtml(p.id) + '" title="비교에서 빼기">✕</button>' +
+          '</span>'
+        : '<button type="button" class="hm-pin-btn ' + (pinned ? "pinned" : "") + '" data-act="pin" data-pid="' + escHtml(p.id) + '" title="' + (pinned ? "비교 담기 해제" : "비교 담기") + '">' + (pinned ? "📌 담김" : "📌") + '</button>';
       return '<div class="hm-card" data-hm-idx="' + i + '" role="button" tabindex="0" aria-label="' + escHtml(p.label) + ' 크게 보기">' +
         '<div class="hm-card-hd">' +
           '<span class="hm-card-title">' + escHtml(p.label) + '</span>' +
+          actions +
+        '</div>' +
+        '<div class="hm-card-hd">' +
+          '<span class="hm-card-meta num">' + escHtml(p.start) + ' ~ ' + escHtml(p.end) + '</span>' +
           '<span class="pill ' + cls + ' num">서울 ' + (p.seoulAvg > 0 ? "+" : "") + p.seoulAvg.toFixed(2) + '% (↑' + p.seoulUp + '/↓' + p.seoulDn + ')</span>' +
         '</div>' +
-        '<div class="hm-card-meta num">' + escHtml(p.start) + ' ~ ' + escHtml(p.end) + '</div>' +
         '<svg class="hm-svg" viewBox="' + HM.meta.viewBox + '" aria-hidden="true">' + hmSvgMarkup(p, vlim, { compact: true }) + '</svg>' +
       '</div>';
     }).join("");
-    $("hmGrid").querySelectorAll(".hm-card").forEach(card => {
+
+    grid.querySelectorAll(".hm-card").forEach(card => {
       const open = () => { hmState.idx = Number(card.dataset.hmIdx); hmState.view = "focus"; renderHeatmap(); };
       card.onclick = open;
       card.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
+    });
+    grid.querySelectorAll("[data-act]").forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const act = btn.dataset.act, pid = btn.dataset.pid;
+        const k = hmState.pins.indexOf(pid);
+        if (act === "pin") {
+          if (k >= 0) hmState.pins.splice(k, 1);
+          else hmState.pins.push(pid);
+          hmState.activeStudy = "";
+        } else if (act === "remove" && k >= 0) {
+          hmState.pins.splice(k, 1);
+          if (!hmState.pins.length) hmState.pinOnly = false;
+        } else if (act === "left" && k > 0) {
+          const t = hmState.pins[k - 1]; hmState.pins[k - 1] = hmState.pins[k]; hmState.pins[k] = t;
+        } else if (act === "right" && k >= 0 && k < hmState.pins.length - 1) {
+          const t = hmState.pins[k + 1]; hmState.pins[k + 1] = hmState.pins[k]; hmState.pins[k] = t;
+        }
+        renderHeatmap();
+      };
     });
   }
   function renderHmFocus(vlim) {
@@ -1874,7 +1947,17 @@
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
   }
   document.querySelectorAll(".hm-cyc-btn").forEach(b => b.onclick = () => {
-    stopHmPlay(); hmState.cyc = b.dataset.cyc; hmState.idx = Math.max(0, hmPeriods().length - 1); renderHeatmap();
+    stopHmPlay();
+    hmState.cyc = b.dataset.cyc;
+    hmState.pins = [];
+    hmState.pinOnly = false;
+    hmState.activeStudy = "all";
+    const ps = hmPeriods();
+    hmState.fromId = ps.length ? ps[0].id : "";
+    hmState.toId = ps.length ? ps[ps.length - 1].id : "";
+    hmState.idx = Math.max(0, ps.length - 1);
+    syncHmRangeOptions();
+    renderHeatmap();
   });
   document.querySelectorAll(".hm-deal-btn").forEach(b => b.onclick = () => {
     stopHmPlay(); hmState.deal = b.dataset.deal; renderHeatmap();
@@ -1882,8 +1965,74 @@
   document.querySelectorAll(".hm-view-btn").forEach(b => b.onclick = () => {
     stopHmPlay(); hmState.view = b.dataset.view; renderHeatmap();
   });
-  $("hmRangeSel").onchange = e => { hmState.range = e.target.value; renderHeatmap(); };
+  $("hmFromSel").onchange = e => {
+    hmState.fromId = e.target.value;
+    hmState.pinOnly = false;
+    hmState.activeStudy = "";
+    const ps = hmPeriods();
+    const fi = ps.findIndex(p => p.id === hmState.fromId);
+    const ti = ps.findIndex(p => p.id === hmState.toId);
+    if (fi > ti) { hmState.toId = hmState.fromId; $("hmToSel").value = hmState.toId; }
+    renderHeatmap();
+  };
+  $("hmToSel").onchange = e => {
+    hmState.toId = e.target.value;
+    hmState.pinOnly = false;
+    hmState.activeStudy = "";
+    const ps = hmPeriods();
+    const fi = ps.findIndex(p => p.id === hmState.fromId);
+    const ti = ps.findIndex(p => p.id === hmState.toId);
+    if (ti < fi) { hmState.fromId = hmState.toId; $("hmFromSel").value = hmState.fromId; }
+    renderHeatmap();
+  };
   $("hmSortSel").onchange = e => { hmState.sort = e.target.value; renderHeatmap(); };
+  $("hmColsSel").onchange = e => { hmState.cols = e.target.value; renderHeatmap(); };
+  $("btnHmPinOnly").onclick = () => {
+    if (!hmState.pinOnly && !hmState.pins.length) {
+      toast("먼저 카드의 📌 버튼을 눌러 비교할 기간을 담아주세요");
+      return;
+    }
+    hmState.pinOnly = !hmState.pinOnly;
+    renderHeatmap();
+  };
+  $("btnHmPinClear").onclick = () => {
+    hmState.pins = [];
+    hmState.pinOnly = false;
+    hmState.activeStudy = "";
+    renderHeatmap();
+  };
+  document.querySelectorAll(".hm-study-btn").forEach(b => b.onclick = () => {
+    stopHmPlay();
+    const k = b.dataset.study;
+    hmState.view = "grid";
+    hmState.activeStudy = k;
+    if (k === "all") {
+      hmState.pinOnly = false;
+      const ps = hmPeriods();
+      hmState.fromId = ps[0].id;
+      hmState.toId = ps[ps.length - 1].id;
+      syncHmRangeOptions();
+    } else if (k === "s1819") {
+      hmState.cyc = "quarter"; hmState.pinOnly = false; hmState.sort = "asc";
+      hmState.fromId = "2018-Q3"; hmState.toId = "2020-Q2";
+      syncHmRangeOptions();
+    } else if (k === "s2223") {
+      hmState.cyc = "quarter"; hmState.pinOnly = false; hmState.sort = "asc";
+      hmState.fromId = "2022-Q1"; hmState.toId = "2024-Q2";
+      syncHmRangeOptions();
+    } else if (k === "s2426") {
+      hmState.cyc = "quarter"; hmState.pinOnly = false; hmState.sort = "asc";
+      hmState.fromId = "2024-Q3"; hmState.toId = "2026-Q4";
+      syncHmRangeOptions();
+    } else if (k === "similar5") {
+      hmState.cyc = "quarter"; hmState.sort = "asc";
+      hmState.pins = ["2018-Q4", "2019-Q1", "2019-Q2", "2020-Q1", "2026-Q4"];
+      hmState.pinOnly = true;
+      hmState.cols = "3";
+      syncHmRangeOptions();
+    }
+    renderHeatmap();
+  });
   $("hmSlider").oninput = e => { stopHmPlay(); hmState.idx = Number(e.target.value); renderHmFocus(HM_VLIM[hmState.cyc]); };
   $("btnHmPrev").onclick = () => { stopHmPlay(); hmState.idx = Math.max(0, hmState.idx - 1); renderHmFocus(HM_VLIM[hmState.cyc]); };
   $("btnHmNext").onclick = () => { stopHmPlay(); hmState.idx = Math.min(hmPeriods().length - 1, hmState.idx + 1); renderHmFocus(HM_VLIM[hmState.cyc]); };
@@ -1899,12 +2048,6 @@
     }, hmState.cyc === "yearly" ? 1100 : (hmState.cyc === "half" ? 800 : 550));
   };
   $("btnHmPng").onclick = exportHmPng;
-  $("btnResetChecks").onclick = () => {
-    const g = ensureGuide();
-    g.checked = {};
-    renderGuide();
-    toast("체크를 초기화했어요 (저장 버튼을 눌러 반영)");
-  };
   $("inFieldNote").addEventListener("input", () => { ensureGuide().note = $("inFieldNote").value; });
   [["inKbHigh","high"],["inKbLow","low"],["inKbCap","cap"],["inKbDrop","dropPct"]].forEach(([id, k]) => {
     $(id).addEventListener("input", () => { ensureGuide().kb[k] = Number($(id).value) || 0; renderKb(); });
