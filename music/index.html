@@ -10,7 +10,7 @@
 :root{
   --bg:#0b0d0f; --panel:#14171b; --panel2:#1b1f24; --line:#262b31; --text:#e9edf1; --mute:#8b949e;
   --accent:#19d3b5; --warn:#f2b84b; --err:#ff6b6b; --chip:#20262c;
-  --vocals:#7aa2ff; --drums:#ff8f6b; --bass:#c08bff; --guitar:#19d3b5; --piano:#f2b84b; --other:#9aa4ad;
+  --vocals:#7aa2ff; --drums:#ff8f6b; --bass:#c08bff; --guitar:#19d3b5; --e_guitar:#19d3b5; --ac_guitar:#5ce1a0; --piano:#f2b84b; --keys:#f59e0b; --strings:#e879f9; --wind:#38bdf8; --pitched_perc:#fb7185; --sitar:#fbbf24; --sfx:#94a3b8; --other:#9aa4ad;
   --s-intro:#3b4652; --s-verse:#2f5d8a; --s-pre:#5b4a8a; --s-chorus:#1f8a74; --s-bridge:#8a5b2f; --s-solo:#a33f5c; --s-inst:#4f5b66; --s-outro:#3b4652;
 }
 *{box-sizing:border-box} [hidden]{display:none !important}
@@ -765,9 +765,12 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
       </form>
       <div class="alt admin" data-perm="add">또는 <label for="file">내 음원 파일 올리기</label> (mp3 · wav · m4a)<input id="file" type="file" accept="audio/*,video/*" hidden></div>
     </div>
-    <div class="card offline" id="offline" hidden style="margin-top:14px">
-      <b>Benny PC 가 잠시 연결되지 않아요</b>
-      <div class="small mute" style="margin-top:6px">분석과 재생은 Benny 집 PC 에서 돌아가요. 다시 연결되면 저절로 이어져요 (15초마다 확인).</div>
+    <div class="card offline" id="offline" role="status" aria-live="polite" hidden style="margin-top:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <b>Benny PC 가 잠시 연결되지 않아요</b>
+        <button type="button" class="btn sm" id="retryConn" style="min-block-size:44px">🔄 지금 다시 연결</button>
+      </div>
+      <div class="small mute" style="margin-top:6px">분석과 재생은 Benny 집 PC 에서 돌아가요. 다시 연결되면 저절로 이어져요 (15초마다 자동 확인).</div>
       <div class="small mute" data-perm="manage" style="margin-top:6px">Benny: PC 가 켜져 있는지, 작업 스케줄러 <code>MusicLab Server</code> 가 도는지 확인해 주세요.
       크롬에서 "로컬 네트워크 접근" 허용을 물으면 <b>허용</b>. 그래도 안 되면 PC 에서 <a href="http://127.0.0.1:8765/" target="_blank">127.0.0.1:8765</a> 로 바로 열 수 있어요.</div>
     </div>
@@ -1015,7 +1018,7 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
 
 <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.5.0/dist/alphaTab.min.js" defer></script>
 <script>
-const BUILD = "2026-12-20i";
+const BUILD = "2026-12-27a";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -1036,7 +1039,13 @@ async function pickServer() { // 이 PC면 127.0.0.1(가장 빠름), 아니면 �
   try { const c = new AbortController(); setTimeout(() => c.abort(), 900); const r = await fetch("http://127.0.0.1:8765/api/health", { signal: c.signal }); if (r.ok) { SRV = "http://127.0.0.1:8765"; return; } } catch {}
   SRV = DEFAULT_SRV;
 }
-const STEM_LABEL = { vocals: "보컬", drums: "드럼", bass: "베이스", guitar: "기타", piano: "피아노", other: "그 외" };
+const STEM_LABEL = {
+  vocals: "보컬", drums: "드럼", bass: "베이스", guitar: "기타",
+  e_guitar: "일렉 기타", ac_guitar: "어쿠스틱 기타", piano: "피아노",
+  keys: "키보드/신스", strings: "스트링", wind: "관악기",
+  pitched_perc: "타악 멜로디", sitar: "시타르", sfx: "효과음", other: "그 외"
+};
+let SERVER_ENGINES = {};
 const STEP_ORDER = ["download", "convert", "separate", "analyze", "encode", "done"];
 const SEC_LABELS = ["인트로", "벌스", "프리코러스", "코러스", "브릿지", "기타 솔로", "간주", "아웃트로"];
 const SEC_COLOR = { "인트로": "--s-intro", "벌스": "--s-verse", "프리코러스": "--s-pre", "코러스": "--s-chorus", "브릿지": "--s-bridge", "기타 솔로": "--s-solo", "간주": "--s-inst", "아웃트로": "--s-outro" };
@@ -1214,7 +1223,16 @@ $("#newVer").onclick = () => { const u = new URL(location.href); u.searchParams.
 async function ping() {
   const was = online;
   try {
-    const h = await api("/api/health");
+    // 공개 /api/health 는 커스텀 헤더 없이 단순 GET 호출 → CORS Preflight(OPTIONS) 제거로 카톡 인앱·모바일 연결 실패 방지
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 5000);
+    let r;
+    try { r = await fetch(SRV + "/api/health", { cache: "no-store", signal: ctrl.signal }); }
+    finally { clearTimeout(tid); }
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const h = await r.json();
+    SERVER_ENGINES = h.engines || {};
+    if ($("#tsWarn") && !$("#tsWarn").hidden) $("#tsWarn").hidden = true;
     online = true; $("#cdot").classList.add("on");
     $("#ctext").textContent = "PC 연결됨";
     $("#offline").hidden = true;
@@ -1234,6 +1252,12 @@ async function ping() {
   }
   return online;
 }
+if ($("#retryConn")) $("#retryConn").onclick = async () => {
+  const b = $("#retryConn"); b.disabled = true; b.textContent = "확인 중…";
+  const ok = await ping();
+  b.disabled = false; b.textContent = "🔄 지금 다시 연결";
+  toast(ok ? "PC 에 다시 연결됐어요" : "아직 연결되지 않아요 · 잠시 뒤 다시 눌러 주세요");
+};
 
 /* ---------------- home ---------------- */
 let jobsTimer = null;
@@ -1528,8 +1552,8 @@ function buildChMix() {
   box.innerHTML = s.stems.map(n => {
     const m = P.mixer[n] || { vol: VOL0, mute: false, solo: false };
     const ex = (s.extra || []).find(e => e.id === n);
-    return `<div class="row" data-stem="${n}"><span class="sw" style="background:${ex ? "var(--mute)" : `var(--${n})`}"></span>` +
-      `<span class="nm">${ex ? esc(ex.part || ex.name) : STEM_LABEL[n]}</span>` +
+    return `<div class="row" data-stem="${n}"><span class="sw" style="background:${ex ? "var(--mute)" : `var(--${n}, var(--other))`}"></span>` +
+      `<span class="nm">${ex ? esc(ex.part || ex.name) : (STEM_LABEL[n] || esc(n))}</span>` +
       `<button class="ms m">M</button><button class="ms s">S</button>` +
       `<input type="range" min="0" max="1" step="0.01" value="${m.vol}"></div>`;
   }).join("");
@@ -2258,8 +2282,8 @@ function buildMixer() {
     P.mixer[n] = saved?.[n] || { vol: VOL0, mute: false, solo: false };
     if (Math.abs(P.mixer[n].vol - 0.85) < 0.001) P.mixer[n].vol = VOL0; // 예전 기본값(0.85) → 새 기본값
     const ex = (s.extra || []).find(e => e.id === n); // 올린 파트 트랙 (편곡 탭)
-    return `<div class="row" data-stem="${n}"><span class="sw" style="background:${ex ? "var(--mute)" : `var(--${n})`}"></span>
-      <span class="nm">${ex ? `${esc(ex.part || ex.name)}<div class="small mute" style="font-weight:400">${esc(ex.by || "")} 트랙</div>` : STEM_LABEL[n]}${quiet(n) ? '<div class="small mute" style="font-weight:400">거의 없음</div>' : ""}</span>
+    return `<div class="row" data-stem="${n}"><span class="sw" style="background:${ex ? "var(--mute)" : `var(--${n}, var(--other))`}"></span>
+      <span class="nm">${ex ? `${esc(ex.part || ex.name)}<div class="small mute" style="font-weight:400">${esc(ex.by || "")} 트랙</div>` : (STEM_LABEL[n] || esc(n))}${quiet(n) ? '<div class="small mute" style="font-weight:400">거의 없음</div>' : ""}</span>
       <button class="ms m">M</button><button class="ms s">S</button>
       <input type="range" min="0" max="1" step="0.01" value="${P.mixer[n].vol}"></div>`;
   }).join("");
@@ -2292,9 +2316,10 @@ function buildMixer() {
       `<button class="btn xs" data-mp="all">↺ 전체</button>`;
     const setPreset = kind => {
       P.metroSolo = false;
+      const isGtr = n => n === "guitar" || n === "e_guitar" || n === "ac_guitar";
       for (const [n, m] of Object.entries(P.mixer)) {
-        if (kind === "nogtr") { m.mute = n === "guitar"; m.solo = false; }
-        else if (kind === "onlygtr") { m.mute = false; m.solo = n === "guitar"; }
+        if (kind === "nogtr") { m.mute = isGtr(n); m.solo = false; }
+        else if (kind === "onlygtr") { m.mute = false; m.solo = isGtr(n); }
         else if (kind === "rhythm") { m.mute = false; m.solo = (n === "drums" || n === "bass"); }
         else { m.mute = false; m.solo = false; m.vol = VOL0; const inp = document.querySelector(`#mixer .row[data-stem="${n}"] input`); if (inp) inp.value = VOL0; }
       }
@@ -2499,7 +2524,7 @@ function splitAtBar(k) {
 // 코드 출처 (2026-10-19): best = 추천(서버 chords.build_best: 영상 악보 > Songsterr 음표 계산 > 자동, 반 마디마다) / score = 영상 악보 / ss = Songsterr 계산 / auto
 // band = 우리 편곡 (멤버가 고친 코드표, 서버 collab.py — 있으면 이게 기본. 분석 결과는 그대로 남아서 언제든 돌아감, 11-05)
 const CH_SRC = [["band", "우리 편곡", s => s.chords_band, s => s.keys_best], ["best", "추천", s => s.chords_best, s => s.keys_best], ["score", "영상 악보", s => s.chords_score, s => s.keys_score],
-  ["ss", "Songsterr", s => s.chords_ss, () => null], ["auto", "자동 분석", s => s.chords_auto, s => s.keys_auto]];
+  ["ss", "Songsterr", s => s.chords_ss, () => null], ["auto", "자동 분석", s => s.chords_auto, s => s.keys_auto], ["dsp", "DSP 분석", s => s.chords_dsp, s => s.keys_auto]];
 const chSrcOf = s => LS.get("chsrc:" + s.id, s.chords_band?.length ? "band" : "best"); // 손으로 고른 적 없으면 우리 편곡부터
 function useChordSrc(s, src) {
   const avail = CH_SRC.filter(([k, , g]) => g(s)?.length);
@@ -2687,14 +2712,45 @@ function buildInfo() {
       <li><b>키</b>: ${esc(keysText())}${P.semi ? ` (원키 ${esc(s.key)})` : ""}${(s.keys || []).length > 1 ? " <span class=\"mute\">· 중간에 키가 바뀌어요(전조)</span>" : ""} · <b>템포</b>: 약 ${Math.round(s.tempo)} BPM · <b>길이</b>: ${fmt(s.duration)}</li>
       <li><b>구조</b>: ${secs().map(x => esc(x.name)).join(" → ") || "-"}</li>
       <li><b>많이 나오는 코드</b>: ${top.map(esc).join(", ") || "-"}</li>
-      <li><b>기타에서 찾은 음</b>: ${s.guitar_notes || 0}개 ${s.tab ? "→ 타브 초안 있음" : "→ 기타 소리가 작아 타브를 만들지 못했어요"}</li>
+      <li><b>기타에서 찾은 음</b>: ${s.guitar_notes || 0}개 ${s.tab ? `→ 타브 초안 있음${s.tab_engine ? ` (${esc(s.tab_engine)})` : ""}` : "→ 기타 소리가 작아 타브를 만들지 못했어요"}${s.bass_tab ? ` · <b>베이스</b>: ${s.bass_notes || 0}개 (4현 타브)` : ""}</li>
+      <li><b>AI 엔진</b>: 분리 ${esc(s.separator || "BS-Roformer-SW")} · 분석 ${esc(s.analysis_engine || "DSP (기존)")}${s.has_abc ? ` · <a href="${fileUrl(s.id, "score.abc")}" download>ABC 악보</a>` : ""}${s.has_melody_mid ? ` · <a href="${fileUrl(s.id, "melody_vocal.mid")}" download>보컬 멜로디 MIDI</a>` : ""}</li>
     </ul>
     <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap">
       ${isAdmin() ? `<label class="small mute">폴더 <select id="songBand">${[["", "Benny 만"], ...BANDS.map(b => [b.key, b.name])].map(([k, n]) => `<option value="${esc(k)}" ${(s.band ?? "ash") === k ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>` : ""}
-      <span data-perm="manage"><button class="btn xs" id="songDel">🗑 이 곡 지우기</button></span></div>`;
+      <span data-perm="manage" style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <button class="btn xs" id="songRean" title="SheetSage2·beat_this·YourMT3+로 코드·박자·구조·타브 업그레이드">🔄 AI 다시 분석</button>
+        <label class="small mute" style="display:inline-flex;gap:4px;align-items:center">분리
+          <select id="sepEng" aria-label="분리 엔진 선택" style="padding:3px 6px;border-radius:6px;background:var(--panel2);border:1px solid var(--line)">
+            <option value="sw">BS-Roformer-SW (6트랙·빠름)</option>
+            ${SERVER_ENGINES.deformer_s ? `<option value="deformer_s">DeFormer-S (12트랙·어쿠/일렉/신스)</option>` : ""}
+            ${SERVER_ENGINES.deformer_m ? `<option value="deformer_m">DeFormer-M (12트랙·최고품질)</option>` : ""}
+          </select>
+        </label>
+        <button class="btn xs" id="songResep">🎛 다시 분리</button>
+        <button class="btn xs" id="songDel">🗑 이 곡 지우기</button>
+      </span></div>`;
   if ($("#songBand")) $("#songBand").onchange = async e => {
     try { await api(`/api/songs/${s.id}/band`, jsonOpt("PUT", { band: e.target.value })); s.band = e.target.value; toast("폴더를 옮겼어요"); }
     catch (err) { toast("실패: " + err.message); }
+  };
+  if ($("#songRean")) $("#songRean").onclick = async () => {
+    if (!confirm(`'${s.title}' 곡을 최신 AI 엔진(SheetSage2 · beat_this · YourMT3+ · 베이스 타브)으로 다시 분석할까요? (약 1~2분)`)) return;
+    const done = busy("최신 AI 엔진으로 코드·박자·구조·타브를 다시 분석하는 중… (1~2분)");
+    try {
+      const r = await api(`/api/songs/${s.id}/reanalyze`, jsonOpt("POST", { engine: "auto" }));
+      toast(`업그레이드 완료 (${r.analysis_engine || "AI"} · ${r.tab_engine || ""})`, 3500);
+      openSong(s.id);
+    } catch (e) { toast("다시 분석 실패: " + e.message, 4000); }
+    done();
+  };
+  if ($("#songResep")) $("#songResep").onclick = async () => {
+    const eng = $("#sepEng")?.value || "sw";
+    const desc = eng === "sw" ? "BS-Roformer-SW 6트랙 (1~2분)" : eng === "deformer_s" ? "DeFormer-S 12트랙 (약 4분)" : "DeFormer-M 12트랙 (약 12분)";
+    if (!confirm(`'${s.title}' 트랙을 ${desc}으로 다시 분리할까요? (뒤에서 진행돼요)`)) return;
+    try {
+      await api(`/api/songs/${s.id}/reseparate`, jsonOpt("POST", { engine: eng }));
+      toast(`${desc} 분리를 시작했어요 · 홈 작업 목록에서 진행 상황을 볼 수 있어요`, 4000);
+    } catch (e) { toast("다시 분리 실패: " + e.message); }
   };
   /* 곡 지우기 — 서버 DELETE 는 있었는데 화면 버튼이 없었음 (2026-10-27 Benny "실수로 추가했는데 삭제가 안돼"). 서버는 trash 로 옮김(30일 보관) */
   $("#songDel").onclick = async () => {
@@ -3135,7 +3191,7 @@ function partSrcs(s, part) {
   if (s.pdfs?.[part]?.pages?.length) out.push({ mode: "pdf", done: true });
   if (ssOk(s)) { const k = ss.kinds || [], g = k.map((x, i) => x === "guitar" ? i : -1).filter(i => i >= 0), ti = part === "bass" ? k.indexOf("bass") : g[vp - 1];
     if (ti != null && ti >= 0) out.push({ mode: "ss", ti }); }
-  if (part === "g1") out.push({ mode: "auto" });
+  if (part === "g1" || (part === "bass" && s.bass_tab)) out.push({ mode: "auto" });
   return out;
 }
 function partState(s, part) { const S = partSrcs(s, part);
@@ -3147,7 +3203,9 @@ const curPdf = () => P.song?.pdfs?.[tabPart];
 function activeScore() { const s = P.song; return tabMode === "score" ? s.score : tabMode === "ss" && ssOk(s) ? s.songsterr : (tabMode === "vid" || tabMode === "orig") && vidOk(s) ? s.videotab : null; }
 function tabNote() {
   const ss = P.song.songsterr;
-  $("#tabNote").innerHTML = (tabMode === "auto" ? "자동 채보 <b>초안</b>이에요. 디스토션 리프나 빠른 솔로는 틀린 음이 섞일 수 있어요. 기타 트랙을 솔로로 들으며 확인해 주세요."
+  $("#tabNote").innerHTML = (tabMode === "auto" ? (tabPart === "bass"
+      ? "베이스 4현 자동 채보 <b>초안</b>이에요 (튜닝 E-A-D-G). 베이스 트랙을 솔로로 들으며 확인해 주세요."
+      : `기타 자동 채보 <b>초안</b>이에요${P.song.tab_engine ? ` (${esc(P.song.tab_engine)})` : ""}. 디스토션 리프나 빠른 솔로는 틀린 음이 섞일 수 있어요. 기타 트랙을 솔로로 들으며 확인해 주세요.`)
     : !tabMode ? `${PARTS.find(p => p[0] === tabPart)[1]} 악보가 아직 없어요. <b>⬆ 올리기</b>에서 이 파트가 나오는 유튜브 타브 영상 링크나 악보 파일을 넣어 주세요.`
     : tabMode === "ss" ? `Songsterr 타브 <b>${esc(ss.ref || "")}</b>의 <b>${esc(ss.tracks?.[partSrc()?.ti] || "")}</b> 트랙${ss.ai ? " (AI가 만든 타브라 틀린 곳이 있을 수 있어요)" : " (사람이 만든 타브)"}을 이 음원 마디에 맞췄어요 · ${ss.mapped}/${ss.bars}마디.`
     : tabMode === "orig" ? `타브 영상의 <b>원본 악보 그림</b>이에요. 재생하면 지금 마디에 표시되고 자동으로 넘어가요. 마디를 누르면 그 위치로 가요. 개인 연습용이에요. <a href="https://youtu.be/${esc(P.song.videotab.video)}" target="_blank">원본 영상 ↗</a>`
@@ -3174,7 +3232,9 @@ function buildTabBar() {
       ${!ss ? mi("ssFind", "🔎 Songsterr에서 찾기") : ""}
       ${tabMode === "score" ? mi("bar1", "지금 위치를 1마디로") + mi("scoreDel", "올린 악보 지우기") : ""}
       ${tabMode === "pdf" ? mi("pdfDel", "올린 PDF 지우기") : ""}
-      <a class="btn xs" href="${fileUrl(s.id, "guitar.mid")}" download style="text-decoration:none">기타 MIDI 받기</a></div>`;
+      <a class="btn xs" href="${fileUrl(s.id, "guitar.mid")}" download style="text-decoration:none">기타 MIDI 받기</a>
+      ${s.bass_tab ? `<a class="btn xs" href="${fileUrl(s.id, "bass.mid")}" download style="text-decoration:none">베이스 MIDI 받기</a>` : ""}
+      ${s.has_melody_mid ? `<a class="btn xs" href="${fileUrl(s.id, "melody_vocal.mid")}" download style="text-decoration:none">보컬 멜로디 MIDI</a>` : ""}</div>`;
   if ($("#tabSrc")) $("#tabSrc").onchange = e => { tabMode = e.target.value; LS.set(`tsrc:${s.id}:${tabPart}`, tabMode); tabbarMenu = false; loadTab(); };
   $$("#tabbar [data-part]").forEach(b => b.onclick = () => { tabPart = b.dataset.part; LS.set("tpart:" + s.id, tabPart); tabMode = defaultTabMode(s); tabbarMenu = false; loadTab(); });
   $("#tabUp").onclick = () => { tabbarMenu = !tabbarMenu; $("#upMenu").hidden = !tabbarMenu; $("#tabUp").classList.toggle("on", tabbarMenu); };
@@ -3315,9 +3375,11 @@ async function loadTab() {
     atApi.load(fileUrl(s.id, sc.file) + "&v=" + (sc.v || "")); // 파일은 30일 캐시 → 다시 만들면 v 가 바뀌어 새로 받음
     return;
   }
-  if (!s.tab) { box.innerHTML = `<div class="mute" style="padding:20px">기타 소리를 충분히 찾지 못해 타브를 만들지 못했어요.</div>`; return; }
-  const tex = await (await fetch(fileUrl(s.id, "guitar.atex"), { cache: "no-cache" })).text(); // 다시 분석하면 바뀜
-  tabBars = s.tab_bar_times || [];
+  const isBassAuto = tabPart === "bass";
+  if (isBassAuto ? !s.bass_tab : !s.tab) { box.innerHTML = `<div class="mute" style="padding:20px">${isBassAuto ? "베이스" : "기타"} 소리를 충분히 찾지 못해 타브를 만들지 못했어요.</div>`; return; }
+  const texFile = isBassAuto ? "bass.atex" : "guitar.atex";
+  const tex = await (await fetch(fileUrl(s.id, texFile), { cache: "no-cache" })).text(); // 다시 분석하면 바뀜
+  tabBars = (isBassAuto ? s.bass_tab_bar_times : s.tab_bar_times) || [];
   try { makeApi(); atApi.tex(tex); } catch (e) { box.innerHTML = `<pre style="padding:12px;white-space:pre-wrap">${esc(tex)}</pre>`; }
 }
 let hlEl = null, lastTabBar = -2;
