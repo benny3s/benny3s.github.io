@@ -66,14 +66,20 @@
   .btn.primary:hover { background: var(--bn-accent-strong); }
   .btn.sm { min-height: 30px; padding: 4px 10px; font-size: 12px; }
   .tabs {
-    display: inline-flex; gap: 4px; padding: 4px; border-radius: var(--bn-r-md);
-    background: var(--bn-track);
+    display: inline-flex; flex-wrap: nowrap; gap: 4px; padding: 4px; border-radius: var(--bn-r-md);
+    background: var(--bn-track); overflow-x: auto; max-width: 100%;
+    scroll-snap-type: inline proximity; -webkit-overflow-scrolling: touch; scrollbar-width: thin;
   }
   .tab-btn {
+    position: relative; flex: none; scroll-snap-align: start; white-space: nowrap;
     border: 0; background: transparent; color: var(--bn-ink-2); padding: 7px 14px;
     border-radius: var(--bn-r-sm); font: 700 12.5px var(--bn-font); cursor: pointer; transition: .15s;
   }
-  .tab-btn.active { background: var(--bn-surface); color: var(--bn-accent); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .tab-btn.active, .tab-btn[aria-selected="true"] { background: var(--bn-surface); color: var(--bn-accent); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .tab-btn[aria-selected="true"]::after {
+    content: ""; position: absolute; inset: auto 10px 2px; border-block-end: 2.5px solid var(--bn-accent);
+    border-radius: 999px; pointer-events: none;
+  }
 
   /* Cards & Grids */
   .stack { display: flex; flex-direction: column; gap: 16px; }
@@ -160,7 +166,6 @@
     font-size: 13px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.22);
   }
   /* Checklist & Guide (Tab 3) */
-  .tabs { flex-wrap: wrap; }
   .chk-list { display: flex; flex-direction: column; gap: 7px; }
   .chk-item {
     display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px;
@@ -385,6 +390,76 @@
     .hm-grid, .hm-grid.cols-2, .hm-grid.cols-3, .hm-grid.cols-4 { grid-template-columns: 1fr; }
     .hm-rank-grid { grid-template-columns: 1fr; }
   }
+
+  /* Tab 5: Macro Indicators & Correlations */
+  .corr-ctrl-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .corr-group { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; border-radius: var(--bn-r-sm); background: var(--bn-track); }
+  .corr-group .btn { border: 0; background: transparent; color: var(--bn-ink-2); min-height: 30px; padding: 4px 10px; font-size: 12px; }
+  .corr-group .btn.active { background: var(--bn-surface); color: var(--bn-accent); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .corr-rng-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 8px; border-top: 1px solid var(--bn-line); }
+  .corr-rng-btn.active { background: var(--bn-accent-faint); border-color: var(--bn-accent); color: var(--bn-accent); }
+  .corr-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: var(--bn-ink-2); align-items: center; }
+  .corr-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+  .corr-chart-box { position: relative; width: 100%; height: 286px; }
+  .corr-chart-box.sm { height: 230px; }
+  .corr-chart-box canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .corr-tip {
+    position: absolute; z-index: 14; pointer-events: none; min-width: 175px; max-width: 260px;
+    background: var(--bn-surface); border: 1px solid var(--bn-line-strong);
+    border-radius: 9px; padding: 8px 10px; font-size: 12px; line-height: 1.5;
+    box-shadow: 0 6px 18px rgba(0,0,0,.14);
+  }
+  .corr-tbl-wrap {
+    overflow: auto; max-inline-size: 100%; container-type: inline-size;
+    border: 1px solid var(--bn-line); border-radius: var(--bn-r-md);
+  }
+  .corr-tbl-wrap table {
+    border-collapse: separate; border-spacing: 0; width: 100%; min-width: 760px; font-size: 12px;
+    --label-2: "레벨 r";
+    --label-3: "YoY 동시 r";
+    --label-4: "최적 시차 (YoY)";
+    --label-5: "최근 3년 이동 r";
+    --label-6: "상대비율 (σ · 백분위)";
+    --label-7: "현재 YoY Z-score";
+  }
+  .corr-tbl-wrap caption {
+    text-align: left; font-size: 11.5px; color: var(--bn-ink-2);
+    padding: 8px 10px 6px; background: var(--bn-surface-2); border-bottom: 1px solid var(--bn-line);
+  }
+  .corr-tbl-wrap thead { position: sticky; inset-block-start: 0; z-index: 2; }
+  .corr-tbl-wrap th { position: static; background: var(--bn-surface-2); }
+  .corr-tbl-wrap tbody th {
+    position: sticky; inset-inline-start: 0; z-index: 1; background: var(--bn-surface);
+    text-align: left; font-weight: 700; white-space: nowrap;
+  }
+  .corr-tbl-wrap tbody tr { cursor: pointer; transition: background .12s; }
+  .corr-tbl-wrap tbody tr:hover td, .corr-tbl-wrap tbody tr:hover th { background: var(--bn-surface-2); }
+  .corr-tbl-wrap tbody tr.corr-row-sel td, .corr-tbl-wrap tbody tr.corr-row-sel th { background: var(--bn-accent-faint); }
+  @container (width < 600px) {
+    .corr-tbl-wrap table { min-width: 0; }
+    .corr-tbl-wrap table, .corr-tbl-wrap thead, .corr-tbl-wrap tbody, .corr-tbl-wrap tr, .corr-tbl-wrap th, .corr-tbl-wrap td { display: block; }
+    .corr-tbl-wrap thead { display: none; }
+    .corr-tbl-wrap caption { display: block; }
+    .corr-tbl-wrap tbody tr { margin: 8px; border: 1px solid var(--bn-line); border-radius: var(--bn-r-sm); overflow: hidden; }
+    .corr-tbl-wrap tbody th { position: sticky; inset-block-start: 0; background: var(--bn-surface-2); border-bottom: 1px solid var(--bn-line); padding: 8px 10px; }
+    .corr-tbl-wrap tbody td { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--bn-line); }
+    .corr-tbl-wrap tbody td:last-child { border-bottom: 0; }
+    .corr-tbl-wrap tbody td::before { font-weight: 600; color: var(--bn-ink-2); text-align: left; }
+    .corr-tbl-wrap tbody td:nth-child(2)::before { content: var(--label-2); }
+    .corr-tbl-wrap tbody td:nth-child(3)::before { content: var(--label-3); }
+    .corr-tbl-wrap tbody td:nth-child(4)::before { content: var(--label-4); }
+    .corr-tbl-wrap tbody td:nth-child(5)::before { content: var(--label-5); }
+    .corr-tbl-wrap tbody td:nth-child(6)::before { content: var(--label-6); }
+    .corr-tbl-wrap tbody td:nth-child(7)::before { content: var(--label-7); }
+  }
+  .corr-guide { display: flex; flex-direction: column; gap: 8px; }
+  .corr-guide details { border: 1px solid var(--bn-line); border-radius: var(--bn-r-md); background: var(--bn-surface-2); padding: 9px 12px; }
+  .corr-guide summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--bn-ink); }
+  .corr-guide p { margin: 7px 0 0; font-size: 12.5px; color: var(--bn-ink-2); line-height: 1.55; }
+  @media (max-width: 600px) {
+    .corr-chart-box { height: 245px; }
+    .corr-chart-box.sm { height: 210px; }
+  }
 </style>
 </head>
 <body>
@@ -417,11 +492,12 @@
       <div id="appSubtitle" style="font-size:12px;color:var(--bn-ink-2);margin-top:4px;"></div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      <div class="tabs" role="tablist">
-        <button type="button" class="tab-btn active" data-tab="funding">💰 1. 매수 비용 · 자금 조달</button>
-        <button type="button" class="tab-btn" data-tab="repay">📈 2. 월별 상환 (58개월)</button>
-        <button type="button" class="tab-btn" data-tab="roadmap">🗓️ 3. 실행 가이드</button>
-        <button type="button" class="tab-btn" data-tab="heatmap">🗺️ 4. 10년 히트맵</button>
+      <div class="tabs" role="tablist" aria-label="시뮬레이터 탭">
+        <button type="button" id="tabFunding" class="tab-btn active" role="tab" aria-selected="true" data-tab="funding">💰 1. 매수 비용 · 자금 조달</button>
+        <button type="button" id="tabRepay" class="tab-btn" role="tab" aria-selected="false" data-tab="repay">📈 2. 월별 상환 (58개월)</button>
+        <button type="button" id="tabRoadmap" class="tab-btn" role="tab" aria-selected="false" data-tab="roadmap">🗓️ 3. 실행 가이드</button>
+        <button type="button" id="tabHeatmap" class="tab-btn" role="tab" aria-selected="false" data-tab="heatmap">🗺️ 4. 10년 히트맵</button>
+        <button type="button" id="tabCorr" class="tab-btn" role="tab" aria-selected="false" data-tab="corr">📊 5. 거시 · 상관계수</button>
       </div>
       <button type="button" id="btnCloudSave" class="btn primary sm">💾 설정 저장</button>
     </div>
@@ -866,6 +942,209 @@
             <div id="hmBotList" class="num"></div>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: Macro Indicators & Correlations (lazy-loaded public stats JSON) -->
+  <section id="panelCorr" class="stack hidden" role="tabpanel" aria-labelledby="tabCorr">
+    <div class="card stack" style="gap:10px;padding:12px 14px;">
+      <div class="corr-ctrl-row">
+        <div class="corr-group" role="group" aria-label="비교 지표 선택">
+          <button type="button" class="btn corr-ind-btn active" data-ind="m2">💵 M2 광의통화</button>
+          <button type="button" class="btn corr-ind-btn" data-ind="kospi">📈 코스피</button>
+          <button type="button" class="btn corr-ind-btn" data-ind="jeonse">🔑 서울 전세</button>
+          <button type="button" class="btn corr-ind-btn" data-ind="wolse">🏠 서울 월세</button>
+        </div>
+        <div class="corr-group" role="group" aria-label="분석 보기 모드">
+          <button type="button" class="btn corr-view-btn active" data-view="detail">📉 지수 · 전년비 · 시차</button>
+          <button type="button" class="btn corr-view-btn" data-view="ratio">⚖️ 기준점 무관 (상대비율)</button>
+          <button type="button" class="btn corr-view-btn" data-view="rolling">🌊 3년 이동 상관 · Z-score</button>
+        </div>
+      </div>
+      <div class="corr-rng-row" style="justify-content:space-between;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+          <span style="font-size:11.5px;font-weight:700;color:var(--bn-ink-2);">분석 기간:</span>
+          <button type="button" class="btn sm corr-rng-btn active" data-rng="all">전체 20년</button>
+          <button type="button" class="btn sm corr-rng-btn" data-rng="10y">최근 10년</button>
+          <button type="button" class="btn sm corr-rng-btn" data-rng="covid">코로나 이후</button>
+          <button type="button" class="btn sm corr-rng-btn" data-rng="rate">금리급등 이후</button>
+          <select id="corrFromYr" class="hm-sel-ctrl" aria-label="시작 연도"></select>
+          <span style="font-size:11.5px;color:var(--bn-ink-2);">~</span>
+          <select id="corrToYr" class="hm-sel-ctrl" aria-label="끝 연도"></select>
+        </div>
+        <div id="corrSource" style="font-size:11.5px;color:var(--bn-ink-2);">데이터 불러오는 중…</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2 id="corrTblHeading">핵심 상관계수 한눈에 비교</h2>
+        <span id="corrTblRangePill" class="pill info num">-</span>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="corrTblCap" class="corr-tbl-wrap">
+        <table id="corrSummaryTable">
+          <caption id="corrTblCap">행을 클릭(또는 Enter)하면 아래 그래프가 해당 지표로 전환됩니다. 기간을 바꾸면 레벨·전년비·최적 시차가 재계산됩니다 (최근 3년 이동 r · 상대비율 · 현재 Z-score는 전체 이력 기준).</caption>
+          <thead>
+            <tr>
+              <th scope="col">비교 지표</th>
+              <th scope="col" class="r">레벨 r</th>
+              <th scope="col" class="r">YoY 동시 r</th>
+              <th scope="col" class="r">최적 시차 (YoY)</th>
+              <th scope="col" class="r">최근 3년 이동 r</th>
+              <th scope="col" class="r">상대비율 (σ · 백분위)</th>
+              <th scope="col" class="r">현재 YoY Z-score</th>
+            </tr>
+          </thead>
+          <tbody id="corrSummaryBody" class="num"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="corrKpiGrid" class="kpi-grid"></div>
+
+    <!-- View 1: Detail (Level + YoY% + Cross-Lag) -->
+    <div id="corrViewDetail" class="stack">
+      <div class="card">
+        <div class="card-hd">
+          <h2 id="corrLvlTitle">A. 수준(레벨) 추이</h2>
+          <div id="corrLvlLegend" class="corr-legend"></div>
+        </div>
+        <div class="corr-chart-box">
+          <canvas id="corrLvlChart" role="img" aria-label="수준 추이 비교 그래프"></canvas>
+          <div id="corrTipLvl" class="corr-tip hidden"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2 id="corrYoyTitle">B. 전년동월비(YoY %) 비교</h2>
+          <div id="corrYoyLegend" class="corr-legend"></div>
+        </div>
+        <div class="corr-chart-box">
+          <canvas id="corrYoyChart" role="img" aria-label="전년동월비 비교 그래프"></canvas>
+          <div id="corrTipYoy" class="corr-tip hidden"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2 id="corrLagTitle">C. 시차별(Cross-Lag) 상관계수 (YoY %)</h2>
+          <span id="corrLagHint" style="font-size:11.5px;color:var(--bn-ink-2);">-</span>
+        </div>
+        <div class="corr-chart-box sm">
+          <canvas id="corrLagChart" role="img" aria-label="시차별 상관계수 막대 그래프"></canvas>
+          <div id="corrTipLag" class="corr-tip hidden"></div>
+        </div>
+        <div style="font-size:11.5px;color:var(--bn-ink-2);margin-top:6px;">
+          왼쪽(-개월): 서울 매매가 먼저 움직임 · 가운데(0): 동행 · 오른쪽(+개월): 선택 지표가 서울 매매보다 먼저 움직임
+        </div>
+      </div>
+    </div>
+
+    <!-- View 2: Base-year-invariant Ratios -->
+    <div id="corrViewRatio" class="stack hidden">
+      <div class="card">
+        <div class="card-hd">
+          <h2>A. 서울 매매 ÷ M2 광의통화 (평균=100, ±1σ 밴드)</h2>
+          <div class="corr-legend">
+            <span><span class="corr-dot" style="background:#d97706;"></span>매매÷M2</span>
+            <span><span class="corr-dot" style="background:#1d4ed8;"></span>최근 10년 평균</span>
+            <span><span class="corr-dot" style="background:#fef3c7;border:1px solid #d97706;"></span>±1σ 밴드</span>
+          </div>
+        </div>
+        <div class="corr-chart-box sm">
+          <canvas id="corrRatioM2Chart" role="img" aria-label="서울 매매 대비 M2 상대비율 그래프"></canvas>
+          <div id="corrTipRatioM2" class="corr-tip hidden"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>B. 서울 매매 ÷ 코스피 (평균=100, ±1σ 밴드)</h2>
+          <div class="corr-legend">
+            <span><span class="corr-dot" style="background:#dc2626;"></span>매매÷코스피</span>
+            <span><span class="corr-dot" style="background:#fee2e2;border:1px solid #dc2626;"></span>±1σ 밴드</span>
+          </div>
+        </div>
+        <div class="corr-chart-box sm">
+          <canvas id="corrRatioKsChart" role="img" aria-label="서울 매매 대비 코스피 상대비율 그래프"></canvas>
+          <div id="corrTipRatioKs" class="corr-tip hidden"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>C. 서울 전세÷매매 &amp; 월세÷매매 (평균=100)</h2>
+          <div class="corr-legend">
+            <span><span class="corr-dot" style="background:#059669;"></span>전세÷매매</span>
+            <span><span class="corr-dot" style="background:#ea580c;"></span>월세÷매매</span>
+            <span><span class="corr-dot" style="background:#d1fae5;border:1px solid #059669;"></span>전세/매매 ±1σ</span>
+          </div>
+        </div>
+        <div class="corr-chart-box sm">
+          <canvas id="corrRatioRentChart" role="img" aria-label="전세 매매 및 월세 매매 상대비율 그래프"></canvas>
+          <div id="corrTipRatioRent" class="corr-tip hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- View 3: 36M Rolling Correlation & Z-score -->
+    <div id="corrViewRolling" class="stack hidden">
+      <div class="card">
+        <div class="card-hd">
+          <h2>A. 3년(36개월) 이동 상관계수 (YoY %)</h2>
+          <div class="corr-legend">
+            <span><span class="corr-dot" style="background:#d97706;"></span>M2</span>
+            <span><span class="corr-dot" style="background:#dc2626;"></span>코스피(+4M 선행)</span>
+            <span><span class="corr-dot" style="background:#059669;"></span>전세</span>
+            <span><span class="corr-dot" style="background:#ea580c;"></span>월세</span>
+          </div>
+        </div>
+        <div class="corr-chart-box">
+          <canvas id="corrRollChart" role="img" aria-label="3년 이동 상관계수 그래프"></canvas>
+          <div id="corrTipRoll" class="corr-tip hidden"></div>
+        </div>
+        <div style="font-size:11.5px;color:var(--bn-ink-2);margin-top:6px;">
+          +0.5 이상: 강한 동조 · 0 부근: 무상관 · -0.5 이하: 역행 (시장 운전대가 규제·유동성 중 무엇이냐에 따라 시기별로 변동)
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>B. 단일 축 표준화(Z-score) 비교 (YoY %)</h2>
+          <div class="corr-legend">
+            <span><span class="corr-dot" style="background:#1d4ed8;"></span>서울 매매</span>
+            <span><span class="corr-dot" style="background:#d97706;"></span>M2</span>
+            <span><span class="corr-dot" style="background:#dc2626;"></span>코스피</span>
+            <span><span class="corr-dot" style="background:#059669;"></span>전세</span>
+          </div>
+        </div>
+        <div class="corr-chart-box">
+          <canvas id="corrZChart" role="img" aria-label="단일 축 Z-score 비교 그래프"></canvas>
+          <div id="corrTipZ" class="corr-tip hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>💡 지표 읽는 법 (기준점 착시 피하기)</h2>
+        <span style="font-size:11.5px;color:var(--bn-ink-2);">펼쳐서 확인</span>
+      </div>
+      <div class="corr-guide">
+        <details>
+          <summary>1. 레벨 상관계수 vs 전년비(YoY%) 상관계수 차이</summary>
+          <p>장기적으로 함께 우상향하는 두 지표(예: M2·서울 집값)는 인과가 약해도 레벨 r이 +0.9 이상으로 높게 나옵니다. 실제 방향 전환의 동조 여부는 추세를 뺀 전년동월비(YoY%)와 시차별(Cross-Lag) 상관계수로 함께 봐야 착시를 줄일 수 있습니다.</p>
+        </details>
+        <details>
+          <summary>2. Z-score(표준화 점수)란 무엇인가요?</summary>
+          <p>수능 표준점수처럼 각 지표의 평균을 0, 평소 흔들리는 폭(표준편차)을 1σ로 맞춘 점수입니다. 코스피(±30~50%)와 M2(±2~3%)처럼 단위·변동폭이 다른 지표를 단일 축에서 공정하게 비교할 수 있습니다. ±1σ 안은 보통 범위, +1.5σ 이상은 과열, -1.5σ 이하는 침체 구간을 뜻합니다.</p>
+        </details>
+        <details>
+          <summary>3. 이동 상관계수가 낮아질 때는 어떻게 써야 하나요?</summary>
+          <p>단일 지표는 미래 예언 도구가 아니라 체온계·경고등입니다. 2017~2020년처럼 규제가 시장을 지배하면 거시 공식이 깨질 수 있으므로, 항상 금리·전세·코스피·현장 급매/거래량이 같은 방향을 가리키는지 교차 확인해야 합니다.</p>
+        </details>
       </div>
     </div>
   </section>
@@ -1368,10 +1647,19 @@
     $("panelRepay").classList.toggle("hidden", tab !== "repay");
     $("panelRoadmap").classList.toggle("hidden", tab !== "roadmap");
     $("panelHeatmap").classList.toggle("hidden", tab !== "heatmap");
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+    $("panelCorr").classList.toggle("hidden", tab !== "corr");
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      const on = b.dataset.tab === tab;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", String(on));
+      if (on && b.scrollIntoView) {
+        try { b.scrollIntoView({ block: "nearest", inline: "nearest" }); } catch (_) {}
+      }
+    });
     if (tab === "repay") { renderRepay(); setTimeout(() => rState.lastResult && drawChart(rState.lastResult), 30); }
     else if (tab === "roadmap") renderRoadmap();
     else if (tab === "heatmap") ensureHeatmapLoaded();
+    else if (tab === "corr") ensureCorrLoaded();
     else renderFunding(false);
   }
 
@@ -1593,6 +1881,24 @@
 
   // Wire controls
   document.querySelectorAll(".tab-btn").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+  const tabBarEl = document.querySelector(".tabs");
+  if (tabBarEl) {
+    tabBarEl.addEventListener("keydown", e => {
+      const tabs = Array.from(tabBarEl.querySelectorAll('[role="tab"]'));
+      const i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      let next = -1;
+      if (e.key === "ArrowRight") next = (i + 1) % tabs.length;
+      else if (e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = tabs.length - 1;
+      if (next >= 0) {
+        e.preventDefault();
+        tabs[next].focus();
+        switchTab(tabs[next].dataset.tab);
+      }
+    });
+  }
   $("btnGoRepay").onclick = () => { renderFunding(true); switchTab("repay"); };
   $("btnSyncFromFunding").onclick = () => { renderFunding(true); renderRepay(); toast("탭 1 대출액을 반영했어요"); };
   $("btnCloudSave").onclick = async () => {
@@ -2109,9 +2415,708 @@
     a.download = "estate_repayment_" + rState.scen + ".csv"; a.click();
   };
 
+  // ── Tab 5: Macro Indicators & Correlations (lazy-loaded public stats JSON) ──
+  let CORR = null;
+  let corrLoading = false;
+  const corrState = { ind: "m2", view: "detail", fromYr: 2006, toYr: 2026, activeRng: "all" };
+  const corrHoverBind = new WeakSet();
+
+  function corrMean(arr) {
+    let s = 0, n = 0;
+    for (let i = 0; i < arr.length; i++) {
+      const v = arr[i];
+      if (v !== null && Number.isFinite(v)) { s += v; n++; }
+    }
+    return n > 0 ? s / n : NaN;
+  }
+  function corrStd(arr, m) {
+    const mu = Number.isFinite(m) ? m : corrMean(arr);
+    if (!Number.isFinite(mu)) return NaN;
+    let s = 0, n = 0;
+    for (let i = 0; i < arr.length; i++) {
+      const v = arr[i];
+      if (v !== null && Number.isFinite(v)) { const d = v - mu; s += d * d; n++; }
+    }
+    return n > 0 ? Math.sqrt(s / n) : NaN;
+  }
+  function corrPearson(xs, ys) {
+    let sx = 0, sy = 0, n = 0;
+    const len = Math.min(xs.length, ys.length);
+    for (let i = 0; i < len; i++) {
+      const a = xs[i], b = ys[i];
+      if (a !== null && b !== null && Number.isFinite(a) && Number.isFinite(b)) { sx += a; sy += b; n++; }
+    }
+    if (n < 3) return { r: null, n };
+    const mx = sx / n, my = sy / n;
+    let num = 0, dx2 = 0, dy2 = 0;
+    for (let i = 0; i < len; i++) {
+      const a = xs[i], b = ys[i];
+      if (a !== null && b !== null && Number.isFinite(a) && Number.isFinite(b)) {
+        const da = a - mx, db = b - my;
+        num += da * db; dx2 += da * da; dy2 += db * db;
+      }
+    }
+    const den = Math.sqrt(dx2 * dy2);
+    return { r: den > 0 ? num / den : null, n };
+  }
+  function corrLagSeries(xArr, yArr, minLag = -12, maxLag = 12) {
+    const out = [];
+    for (let lag = minLag; lag <= maxLag; lag++) {
+      const xs = [], ys = [];
+      for (let t = 0; t < yArr.length; t++) {
+        const ti = t - lag;
+        if (ti >= 0 && ti < xArr.length && xArr[ti] !== null && yArr[t] !== null) {
+          xs.push(xArr[ti]); ys.push(yArr[t]);
+        }
+      }
+      const p = corrPearson(xs, ys);
+      out.push({ lag, r: p.r, n: p.n });
+    }
+    return out;
+  }
+  function corrRolling(xArr, yArr, win = 36) {
+    const out = new Array(yArr.length).fill(null);
+    for (let i = win - 1; i < yArr.length; i++) {
+      const xs = [], ys = [];
+      for (let j = i - win + 1; j <= i; j++) {
+        if (xArr[j] !== null && yArr[j] !== null) { xs.push(xArr[j]); ys.push(yArr[j]); }
+      }
+      if (xs.length === win) {
+        const p = corrPearson(xs, ys);
+        out[i] = p.r;
+      }
+    }
+    return out;
+  }
+  function corrZSeries(arr) {
+    const mu = corrMean(arr), sd = corrStd(arr, mu);
+    if (!Number.isFinite(mu) || !Number.isFinite(sd) || sd === 0) return arr.map(() => null);
+    return arr.map(v => (v !== null && Number.isFinite(v)) ? (v - mu) / sd : null);
+  }
+  function corrRatioStats(numArr, denArr) {
+    const raw = numArr.map((a, i) => (a !== null && denArr[i] !== null && denArr[i] > 0) ? a / denArr[i] : null);
+    const mu = corrMean(raw), sd = corrStd(raw, mu);
+    const valid = raw.filter(v => v !== null);
+    if (!valid.length || !Number.isFinite(mu) || !Number.isFinite(sd) || sd === 0) {
+      return { norm: raw.map(() => null), normStd: 0, curNorm: null, curZ: null, curPct: null, lastIdx: -1, raw: [], meanRaw: NaN };
+    }
+    const norm = raw.map(v => v !== null ? (v / mu) * 100 : null);
+    let lastIdx = -1;
+    for (let i = raw.length - 1; i >= 0; i--) { if (raw[i] !== null) { lastIdx = i; break; } }
+    const lastRaw = lastIdx >= 0 ? raw[lastIdx] : null;
+    const curPct = lastRaw !== null ? (valid.filter(v => v <= lastRaw).length / valid.length) * 100 : null;
+    return {
+      norm,
+      normStd: (sd / mu) * 100,
+      curNorm: lastRaw !== null ? (lastRaw / mu) * 100 : null,
+      curZ: lastRaw !== null ? (lastRaw - mu) / sd : null,
+      curPct,
+      lastIdx,
+      raw,
+      meanRaw: mu,
+    };
+  }
+  function corrShift(arr, lag) {
+    const out = new Array(arr.length).fill(null);
+    for (let t = 0; t < arr.length; t++) {
+      const ti = t - lag;
+      if (ti >= 0 && ti < arr.length) out[t] = arr[ti];
+    }
+    return out;
+  }
+  function corrRangeIndices() {
+    if (!CORR) return { s: 0, e: -1 };
+    let s = -1, e = -1;
+    for (let i = 0; i < CORR.months.length; i++) {
+      const yr = Number(CORR.months[i].slice(0, 4));
+      if (yr >= corrState.fromYr && yr <= corrState.toYr) {
+        if (s < 0) s = i;
+        e = i;
+      }
+    }
+    return s < 0 ? { s: 0, e: CORR.months.length - 1 } : { s, e };
+  }
+  function fmtR(r, d = 3) {
+    if (r === null || !Number.isFinite(r)) return "-";
+    return (r > 0 ? "+" : "") + r.toFixed(d);
+  }
+  function fmtSig(z) {
+    if (z === null || !Number.isFinite(z)) return "-";
+    return (z > 0 ? "+" : "") + z.toFixed(2) + "σ";
+  }
+  function lastValid(arr) {
+    for (let i = arr.length - 1; i >= 0; i--) {
+      if (arr[i] !== null && Number.isFinite(arr[i])) return { idx: i, val: arr[i] };
+    }
+    return { idx: -1, val: null };
+  }
+  function corrAlignZero(lVals, rVals, pad = 0.16) {
+    const lf = lVals.filter(v => v !== null && Number.isFinite(v));
+    const rf = rVals.filter(v => v !== null && Number.isFinite(v));
+    let lPos = Math.max(0, ...(lf.length ? lf : [1]));
+    let lNeg = Math.abs(Math.min(0, ...(lf.length ? lf : [0])));
+    let rPos = Math.max(0, ...(rf.length ? rf : [1]));
+    let rNeg = Math.abs(Math.min(0, ...(rf.length ? rf : [0])));
+    if (lNeg < 1e-6) lNeg = lPos * 0.12;
+    if (rNeg < 1e-6) rNeg = rPos * 0.12;
+    if (lPos < 1e-6) lPos = lNeg * 0.12;
+    if (rPos < 1e-6) rPos = rNeg * 0.12;
+    const ratio = Math.max(lNeg / lPos, rNeg / rPos);
+    lNeg = Math.max(lNeg, lPos * ratio); lPos = Math.max(lPos, lNeg / ratio);
+    rNeg = Math.max(rNeg, rPos * ratio); rPos = Math.max(rPos, rNeg / ratio);
+    const k = 1 + pad;
+    return { lMin: -lNeg * k, lMax: lPos * k, rMin: -rNeg * k, rMax: rPos * k };
+  }
+  function corrMinMax(arrs, pad = 0.12) {
+    let mn = Infinity, mx = -Infinity;
+    for (const a of arrs) {
+      for (const v of a) {
+        if (v !== null && Number.isFinite(v)) { if (v < mn) mn = v; if (v > mx) mx = v; }
+      }
+    }
+    if (!Number.isFinite(mn) || !Number.isFinite(mx)) return [0, 1];
+    const span = Math.max(1e-6, mx - mn);
+    return [mn - span * pad, mx + span * pad];
+  }
+  function setupCanvas(cv) {
+    const rect = cv.getBoundingClientRect();
+    if (rect.width < 20 || rect.height < 20) return null;
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.floor(rect.width * dpr);
+    cv.height = Math.floor(rect.height * dpr);
+    const ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, W: rect.width, H: rect.height };
+  }
+  function drawSeriesLines(ctx, xOf, yOf, arr, color, width = 2, dash = null) {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineJoin = "round";
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    let pen = false;
+    for (let i = 0; i < arr.length; i++) {
+      const v = arr[i];
+      if (v === null || !Number.isFinite(v)) { pen = false; continue; }
+      const x = xOf(i), y = yOf(v);
+      if (!pen) { ctx.moveTo(x, y); pen = true; }
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+  function bindLineHover(cv, tipEl, months, renderFn, tipHtmlFn) {
+    cv._corrData = { months, renderFn, tipHtmlFn };
+    if (corrHoverBind.has(cv)) return;
+    corrHoverBind.add(cv);
+    cv.addEventListener("pointermove", e => {
+      const d = cv._corrData;
+      if (!d || !d.months.length) return;
+      const rect = cv.getBoundingClientRect();
+      const padL = cv._padL || 48, padR = cv._padR || 48;
+      const cw = Math.max(1, rect.width - padL - padR);
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / cw));
+      const idx = Math.round(ratio * (d.months.length - 1));
+      d.renderFn(idx);
+      const html = d.tipHtmlFn(idx);
+      if (!html) { tipEl.classList.add("hidden"); return; }
+      tipEl.innerHTML = html;
+      tipEl.classList.remove("hidden");
+      const mx = e.clientX - rect.left;
+      tipEl.style.left = (mx > rect.width * 0.58 ? Math.max(8, mx - 196) : Math.min(rect.width - 196, mx + 14)) + "px";
+      tipEl.style.top = "10px";
+    });
+    cv.addEventListener("mouseleave", () => {
+      tipEl.classList.add("hidden");
+      if (cv._corrData) cv._corrData.renderFn(-1);
+    });
+  }
+  function drawYearTicks(ctx, months, xOf, H, padB) {
+    ctx.fillStyle = "#64748b"; ctx.font = "10.5px sans-serif"; ctx.textAlign = "center";
+    const spanYrs = Number(months[months.length - 1].slice(0, 4)) - Number(months[0].slice(0, 4));
+    const step = spanYrs > 12 ? 2 : 1;
+    let prevYr = "";
+    for (let i = 0; i < months.length; i++) {
+      const yr = months[i].slice(0, 4);
+      if (yr !== prevYr && (months[i].slice(5, 7) === "01" || i === 0)) {
+        if (Number(yr) % step === 0 || i === 0) {
+          ctx.fillText(yr, xOf(i), H - padB + 15);
+        }
+        prevYr = yr;
+      }
+    }
+  }
+  function drawDualOrSingleChart(cv, tipEl, months, sArr, xArr, opts, hoverIdx = -1) {
+    const sc = setupCanvas(cv);
+    if (!sc) return;
+    const { ctx, W, H } = sc;
+    const pad = { l: 48, r: opts.dual ? 54 : 18, t: 14, b: 28 };
+    cv._padL = pad.l; cv._padR = pad.r;
+    const cw = W - pad.l - pad.r, ch = H - pad.t - pad.b;
+    const n = months.length;
+    const xOf = i => n <= 1 ? pad.l + cw / 2 : pad.l + (i / (n - 1)) * cw;
+
+    let lMin, lMax, rMin, rMax;
+    if (opts.alignZero && opts.dual) {
+      ({ lMin, lMax, rMin, rMax } = corrAlignZero(sArr, xArr, 0.16));
+    } else if (opts.dual) {
+      [lMin, lMax] = corrMinMax([sArr], 0.12);
+      [rMin, rMax] = corrMinMax([xArr], 0.12);
+    } else {
+      [lMin, lMax] = corrMinMax([sArr, xArr], 0.12);
+      if (opts.alignZero) { lMin = Math.min(lMin, -2); lMax = Math.max(lMax, 2); }
+      rMin = lMin; rMax = lMax;
+    }
+    const yL = v => pad.t + (1 - (v - lMin) / Math.max(1e-6, lMax - lMin)) * ch;
+    const yR = v => pad.t + (1 - (v - rMin) / Math.max(1e-6, rMax - rMin)) * ch;
+
+    ctx.clearRect(0, 0, W, H);
+    // Horizontal grid
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+    ctx.font = "10px sans-serif";
+    for (let g = 0; g <= 4; g++) {
+      const f = g / 4, y = pad.t + f * ch;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+      const lv = lMax - f * (lMax - lMin);
+      ctx.fillStyle = "#1d4ed8"; ctx.textAlign = "right";
+      ctx.fillText(opts.lFmt(lv), pad.l - 6, y + 3.5);
+      if (opts.dual) {
+        const rv = rMax - f * (rMax - rMin);
+        ctx.fillStyle = opts.xColor; ctx.textAlign = "left";
+        ctx.fillText(opts.rFmt(rv), W - pad.r + 6, y + 3.5);
+      }
+    }
+    if (opts.alignZero) {
+      const y0 = yL(0);
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.05;
+      ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(W - pad.r, y0); ctx.stroke();
+    }
+    drawSeriesLines(ctx, xOf, yL, sArr, "#1d4ed8", 2.15);
+    drawSeriesLines(ctx, xOf, opts.dual ? yR : yL, xArr, opts.xColor, 1.95);
+    drawYearTicks(ctx, months, xOf, H, pad.b);
+
+    if (hoverIdx >= 0 && hoverIdx < n) {
+      const hx = xOf(hoverIdx);
+      ctx.strokeStyle = "rgba(15,23,42,.28)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, pad.t + ch); ctx.stroke();
+      if (sArr[hoverIdx] !== null) {
+        ctx.fillStyle = "#1d4ed8"; ctx.beginPath(); ctx.arc(hx, yL(sArr[hoverIdx]), 4, 0, Math.PI * 2); ctx.fill();
+      }
+      if (xArr[hoverIdx] !== null) {
+        ctx.fillStyle = opts.xColor; ctx.beginPath(); ctx.arc(hx, (opts.dual ? yR : yL)(xArr[hoverIdx]), 4, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    bindLineHover(cv, tipEl, months,
+      idx => drawDualOrSingleChart(cv, tipEl, months, sArr, xArr, opts, idx),
+      idx => {
+        const sv = sArr[idx], xv = xArr[idx];
+        return '<strong>' + escHtml(months[idx]) + '</strong>' +
+          '<div class="num" style="margin-top:3px;">' +
+            '<span style="color:#1d4ed8;">● 서울 매매:</span> <strong>' + (sv !== null ? escHtml(opts.tipLFmt(sv)) : "-") + '</strong><br>' +
+            '<span style="color:' + escHtml(opts.xColor) + ';">● ' + escHtml(opts.xShort) + ':</span> <strong>' + (xv !== null ? escHtml(opts.tipRFmt(xv)) : "-") + '</strong>' +
+          '</div>';
+      }
+    );
+  }
+  function drawLagBarChart(cv, tipEl, lags, xShort, xColor, hoverIdx = -1) {
+    const sc = setupCanvas(cv);
+    if (!sc) return;
+    const { ctx, W, H } = sc;
+    const pad = { l: 44, r: 16, t: 20, b: 26 };
+    const cw = W - pad.l - pad.r, ch = H - pad.t - pad.b;
+    const n = lags.length;
+    const vals = lags.map(d => d.r === null ? 0 : d.r);
+    const mn = Math.min(-0.15, ...vals) - 0.10;
+    const mx = Math.max(0.25, ...vals) + 0.14;
+    const yOf = v => pad.t + (1 - (v - mn) / Math.max(1e-6, mx - mn)) * ch;
+    const y0 = yOf(0);
+    const step = cw / n, bw = Math.max(4, step * 0.68);
+
+    let peakIdx = -1, peakR = -Infinity;
+    lags.forEach((d, i) => { if (d.r !== null && d.r > peakR) { peakR = d.r; peakIdx = i; } });
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1; ctx.font = "10px sans-serif";
+    for (let g = 0; g <= 4; g++) {
+      const f = g / 4, y = pad.t + f * ch, v = mx - f * (mx - mn);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+      ctx.fillStyle = "#64748b"; ctx.textAlign = "right";
+      ctx.fillText(v.toFixed(2), pad.l - 5, y + 3.5);
+    }
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(W - pad.r, y0); ctx.stroke();
+
+    lags.forEach((d, i) => {
+      const v = d.r === null ? 0 : d.r;
+      const x = pad.l + i * step + (step - bw) / 2;
+      const y = v >= 0 ? yOf(v) : y0;
+      const h = Math.max(1.5, Math.abs(yOf(v) - y0));
+      let col = v >= 0 ? "#93c5fd" : "#cbd5e1";
+      if (d.lag === 0) col = "#1d4ed8";
+      if (i === peakIdx) col = xColor;
+      ctx.fillStyle = col;
+      ctx.globalAlpha = hoverIdx >= 0 && hoverIdx !== i ? 0.55 : 1;
+      ctx.fillRect(x, y, bw, h);
+      ctx.globalAlpha = 1;
+      if (i === peakIdx && d.r !== null) {
+        ctx.fillStyle = xColor; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(fmtR(d.r, 2), x + bw / 2, v >= 0 ? y - 5 : y + h + 12);
+      }
+      if (d.lag % 2 === 0) {
+        ctx.fillStyle = d.lag === 0 ? "#0f172a" : "#64748b";
+        ctx.font = (d.lag === 0 ? "bold " : "") + "10px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(d.lag === 0 ? "0" : (d.lag > 0 ? "+" + d.lag : String(d.lag)), x + bw / 2, H - 8);
+      }
+    });
+
+    cv._lagMeta = { lags, xShort, xColor, pad, step };
+    if (!corrHoverBind.has(cv)) {
+      corrHoverBind.add(cv);
+      cv.addEventListener("pointermove", e => {
+        const m = cv._lagMeta;
+        if (!m) return;
+        const rect = cv.getBoundingClientRect();
+        const i = Math.floor((e.clientX - rect.left - m.pad.l) / m.step);
+        if (i < 0 || i >= m.lags.length) { tipEl.classList.add("hidden"); drawLagBarChart(cv, tipEl, m.lags, m.xShort, m.xColor, -1); return; }
+        drawLagBarChart(cv, tipEl, m.lags, m.xShort, m.xColor, i);
+        const d = m.lags[i];
+        const dir = d.lag > 0 ? m.xShort + " " + d.lag + "개월 선행" : (d.lag < 0 ? "서울 매매 " + Math.abs(d.lag) + "개월 선행" : "동행 (시차 0)");
+        tipEl.innerHTML = '<strong>시차 ' + (d.lag > 0 ? "+" : "") + d.lag + '개월</strong><div class="num" style="margin-top:3px;">상관계수 r: <strong>' + fmtR(d.r, 3) + '</strong><br>' + escHtml(dir) + '<br><span style="color:var(--bn-ink-2);">표본 ' + d.n + '개월</span></div>';
+        tipEl.classList.remove("hidden");
+        const mx = e.clientX - rect.left;
+        tipEl.style.left = (mx > rect.width * 0.58 ? Math.max(8, mx - 190) : Math.min(rect.width - 190, mx + 12)) + "px";
+        tipEl.style.top = "10px";
+      });
+      cv.addEventListener("mouseleave", () => {
+        tipEl.classList.add("hidden");
+        const m = cv._lagMeta;
+        if (m) drawLagBarChart(cv, tipEl, m.lags, m.xShort, m.xColor, -1);
+      });
+    }
+  }
+  function drawMultiLineChart(cv, tipEl, months, seriesList, opts, hoverIdx = -1) {
+    const sc = setupCanvas(cv);
+    if (!sc) return;
+    const { ctx, W, H } = sc;
+    const pad = { l: 48, r: 18, t: 14, b: 28 };
+    cv._padL = pad.l; cv._padR = pad.r;
+    const cw = W - pad.l - pad.r, ch = H - pad.t - pad.b;
+    const n = months.length;
+    const xOf = i => n <= 1 ? pad.l + cw / 2 : pad.l + (i / (n - 1)) * cw;
+
+    let mn, mx;
+    if (opts.fixedRange) { [mn, mx] = opts.fixedRange; }
+    else { [mn, mx] = corrMinMax(seriesList.map(s => s.data), 0.14); }
+    const yOf = v => pad.t + (1 - (v - mn) / Math.max(1e-6, mx - mn)) * ch;
+
+    ctx.clearRect(0, 0, W, H);
+    // Optional bands
+    if (opts.bands) {
+      opts.bands.forEach(b => {
+        const y1 = yOf(Math.min(mx, b.hi)), y2 = yOf(Math.max(mn, b.lo));
+        if (y2 > y1) { ctx.fillStyle = b.color; ctx.fillRect(pad.l, y1, cw, y2 - y1); }
+      });
+    }
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1; ctx.font = "10px sans-serif";
+    for (let g = 0; g <= 4; g++) {
+      const f = g / 4, y = pad.t + f * ch, v = mx - f * (mx - mn);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+      ctx.fillStyle = "#64748b"; ctx.textAlign = "right";
+      ctx.fillText(opts.yFmt(v), pad.l - 6, y + 3.5);
+    }
+    if (opts.refLines) {
+      opts.refLines.forEach(rl => {
+        if (rl.val >= mn && rl.val <= mx) {
+          ctx.save();
+          ctx.strokeStyle = rl.color; ctx.lineWidth = rl.width || 1.1;
+          if (rl.dash) ctx.setLineDash(rl.dash);
+          const y = yOf(rl.val);
+          ctx.beginPath(); ctx.moveTo(rl.xStartIdx ? xOf(rl.xStartIdx) : pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+          ctx.restore();
+        }
+      });
+    }
+    seriesList.forEach(s => drawSeriesLines(ctx, xOf, yOf, s.data, s.color, s.width || 2, s.dash || null));
+    drawYearTicks(ctx, months, xOf, H, pad.b);
+
+    if (hoverIdx >= 0 && hoverIdx < n) {
+      const hx = xOf(hoverIdx);
+      ctx.strokeStyle = "rgba(15,23,42,.28)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, pad.t + ch); ctx.stroke();
+      seriesList.forEach(s => {
+        const v = s.data[hoverIdx];
+        if (v !== null && Number.isFinite(v)) {
+          ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(hx, yOf(v), 3.8, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+    }
+    bindLineHover(cv, tipEl, months,
+      idx => drawMultiLineChart(cv, tipEl, months, seriesList, opts, idx),
+      idx => '<strong>' + escHtml(months[idx]) + '</strong><div class="num" style="margin-top:3px;">' +
+        seriesList.map(s => {
+          const v = s.data[idx];
+          return '<span style="color:' + escHtml(s.color) + ';">● ' + escHtml(s.label) + ':</span> <strong>' + (v !== null && Number.isFinite(v) ? escHtml(opts.tipFmt(v, s)) : "-") + '</strong>';
+        }).join("<br>") + '</div>'
+    );
+  }
+
+  const CORR_MIN_LVL_N = 12;
+  const CORR_MIN_YOY_N = 24;
+
+  function computeCorrRow(ind, s, e) {
+    const saleL = CORR.level.sale.slice(s, e + 1);
+    const xL = CORR.level[ind.id].slice(s, e + 1);
+    const saleY = CORR.yoy.sale.slice(s, e + 1);
+    const xY = CORR.yoy[ind.id].slice(s, e + 1);
+
+    const lvlRaw = corrPearson(xL, saleL);
+    const lvlP = lvlRaw.n >= CORR_MIN_LVL_N ? lvlRaw : { r: null, n: lvlRaw.n };
+    const yoyRaw = corrPearson(xY, saleY);
+    const yoyP = yoyRaw.n >= CORR_MIN_YOY_N ? yoyRaw : { r: null, n: yoyRaw.n };
+    const lags = corrLagSeries(xY, saleY, -12, 12).map(d => d.n >= CORR_MIN_YOY_N ? d : { lag: d.lag, r: null, n: d.n });
+    let bestLag = { lag: 0, r: null, n: 0 };
+    for (const d of lags) {
+      if (d.r !== null && (bestLag.r === null || d.r > bestLag.r)) bestLag = d;
+    }
+
+    // Always show latest 36M rolling r on full series (context-invariant thermometer)
+    const xFullY = ind.id === "kospi" ? corrShift(CORR.yoy.kospi, 4) : CORR.yoy[ind.id];
+    const rollFull = corrRolling(xFullY, CORR.yoy.sale, 36);
+    const rollLast = lastValid(rollFull);
+
+    // Ratio & Z-score over full history (so σ & percentile stay anchored)
+    const ratioObj = ind.ratioFormula === "sale_over_x"
+      ? corrRatioStats(CORR.level.sale, CORR.level[ind.id])
+      : corrRatioStats(CORR.level[ind.id], CORR.level.sale);
+    const zArr = corrZSeries(CORR.yoy[ind.id]);
+    const zLast = lastValid(zArr);
+    return { ind, lvlP, yoyP, lags, bestLag, rollLast, ratioObj, zLast, saleL, xL, saleY, xY };
+  }
+
+  function renderCorr() {
+    if (!CORR) return;
+    const { s, e } = corrRangeIndices();
+    const months = CORR.months.slice(s, e + 1);
+    const rangeLbl = months[0].replace("-", ".") + " ~ " + months[months.length - 1].replace("-", ".") + " (" + months.length + "개월)";
+    $("corrTblRangePill").textContent = months.length < CORR_MIN_YOY_N ? rangeLbl + " · 표본 부족 주의" : rangeLbl;
+    $("corrTblRangePill").className = "pill num " + (months.length < CORR_MIN_YOY_N ? "warn" : "info");
+
+    const rows = CORR.indicators.map(ind => computeCorrRow(ind, s, e));
+    const sel = rows.find(r => r.ind.id === corrState.ind) || rows[0];
+
+    // Summary table
+    $("corrSummaryBody").innerHTML = rows.map(row => {
+      const lag = row.bestLag;
+      const dir = lag.r === null ? "표본 부족" : (lag.lag > 0 ? row.ind.short + " +" + lag.lag + "M 선행" : (lag.lag < 0 ? "매매 " + Math.abs(lag.lag) + "M 선행" : "동행 (0M)"));
+      const rCls = row.ind.id === corrState.ind ? " class='corr-row-sel'" : "";
+      const ratTxt = row.ratioObj.curNorm !== null
+        ? row.ratioObj.curNorm.toFixed(1) + " (" + fmtSig(row.ratioObj.curZ) + " · 하위 " + Math.round(row.ratioObj.curPct) + "%)"
+        : "-";
+      return "<tr data-ind='" + escHtml(row.ind.id) + "' tabindex='0'" + rCls + ">" +
+        "<th scope='row'><span class='corr-dot' style='background:" + escHtml(row.ind.color) + ";'></span>" + escHtml(row.ind.name) + "</th>" +
+        "<td class='r'>" + (row.lvlP.r !== null ? fmtR(row.lvlP.r) : "<span style='color:var(--bn-ink-2);'>표본 부족</span>") + "</td>" +
+        "<td class='r'><strong>" + (row.yoyP.r !== null ? fmtR(row.yoyP.r) : "<span style='color:var(--bn-ink-2);'>표본 부족</span>") + "</strong></td>" +
+        "<td class='r'><strong>" + (lag.r !== null ? fmtR(lag.r) : "-") + "</strong> <span style='color:var(--bn-ink-2);font-size:11px;'>(" + escHtml(dir) + ")</span></td>" +
+        "<td class='r'>" + fmtR(row.rollLast.val, 2) + (row.ind.id === "kospi" ? " <span style='color:var(--bn-ink-2);font-size:10.5px;'>(+4M)</span>" : "") + "</td>" +
+        "<td class='r'>" + escHtml(ratTxt) + "</td>" +
+        "<td class='r'>" + fmtSig(row.zLast.val) + "</td>" +
+      "</tr>";
+    }).join("");
+    $("corrSummaryBody").querySelectorAll("tr").forEach(tr => {
+      const pick = () => { corrState.ind = tr.dataset.ind; renderCorr(); };
+      tr.onclick = pick;
+      tr.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(); } };
+    });
+
+    // Update buttons
+    document.querySelectorAll(".corr-ind-btn").forEach(b => b.classList.toggle("active", b.dataset.ind === corrState.ind));
+    document.querySelectorAll(".corr-view-btn").forEach(b => b.classList.toggle("active", b.dataset.view === corrState.view));
+    document.querySelectorAll(".corr-rng-btn").forEach(b => b.classList.toggle("active", b.dataset.rng === corrState.activeRng));
+
+    // KPI Cards
+    const lagDir = sel.bestLag.r === null ? "최소 24개월 표본 필요" : (sel.bestLag.lag > 0 ? sel.ind.short + " " + sel.bestLag.lag + "개월 선행" : (sel.bestLag.lag < 0 ? "서울 매매 " + Math.abs(sel.bestLag.lag) + "개월 선행" : "동행 (시차 0)"));
+    $("corrKpiGrid").innerHTML =
+      '<div class="kpi"><div class="lbl">' + escHtml(sel.ind.short) + ' 레벨 상관계수 (기간 내)</div><div class="val num">' + (sel.lvlP.r !== null ? fmtR(sel.lvlP.r) : '표본 부족') + '</div><div class="sub num">표본 ' + sel.lvlP.n + '개월 · 최소 12개월</div></div>' +
+      '<div class="kpi"><div class="lbl">' + escHtml(sel.ind.short) + ' 전년비(YoY%) 동시 r</div><div class="val num" style="color:' + escHtml(sel.ind.color) + ';">' + (sel.yoyP.r !== null ? fmtR(sel.yoyP.r) : '표본 부족') + '</div><div class="sub num">표본 ' + sel.yoyP.n + '개월 · 최소 24개월</div></div>' +
+      '<div class="kpi"><div class="lbl">최적 시차 상관계수 (YoY%)</div><div class="val num">' + (sel.bestLag.r !== null ? fmtR(sel.bestLag.r) : '표본 부족') + '</div><div class="sub">' + escHtml(lagDir) + '</div></div>' +
+      '<div class="kpi"><div class="lbl">상대비율 (전체 평균=100)</div><div class="val num">' + (sel.ratioObj.curNorm !== null ? sel.ratioObj.curNorm.toFixed(1) + ' (' + fmtSig(sel.ratioObj.curZ) + ')' : '-') + '</div><div class="sub num">최근 3년 이동 r ' + fmtR(sel.rollLast.val, 2) + ' · 하위 ' + (sel.ratioObj.curPct !== null ? Math.round(sel.ratioObj.curPct) + '%' : '-') + '</div></div>';
+
+    // Show active view
+    $("corrViewDetail").classList.toggle("hidden", corrState.view !== "detail");
+    $("corrViewRatio").classList.toggle("hidden", corrState.view !== "ratio");
+    $("corrViewRolling").classList.toggle("hidden", corrState.view !== "rolling");
+
+    if (corrState.view === "detail") {
+      const ind = sel.ind;
+      $("corrLvlTitle").textContent = "A. 수준(레벨) 추이 — 서울 매매 vs " + ind.name;
+      $("corrLvlLegend").innerHTML = '<span><span class="corr-dot" style="background:#1d4ed8;"></span>서울 매매 (2022.01=100)</span><span><span class="corr-dot" style="background:' + escHtml(ind.color) + ';"></span>' + escHtml(ind.short) + ' (' + escHtml(ind.unit) + ')</span>';
+      drawDualOrSingleChart($("corrLvlChart"), $("corrTipLvl"), months, sel.saleL, sel.xL, {
+        dual: ind.dualAxis, alignZero: false, xColor: ind.color, xShort: ind.short,
+        lFmt: v => v.toFixed(0), rFmt: v => ind.id === "m2" ? Math.round(v).toLocaleString("ko-KR") : Math.round(v).toLocaleString("ko-KR"),
+        tipLFmt: v => v.toFixed(2), tipRFmt: v => ind.id === "m2" ? v.toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "조" : (ind.id === "kospi" ? v.toLocaleString("ko-KR", { maximumFractionDigits: 2 }) + "pt" : v.toFixed(2))
+      });
+
+      $("corrYoyTitle").textContent = "B. 전년동월비(YoY %) 비교 — 서울 매매 vs " + ind.short + (ind.dualAxis ? " (0% 기준선 일치)" : "");
+      $("corrYoyLegend").innerHTML = '<span><span class="corr-dot" style="background:#1d4ed8;"></span>서울 매매 YoY%</span><span><span class="corr-dot" style="background:' + escHtml(ind.color) + ';"></span>' + escHtml(ind.short) + ' YoY%</span>';
+      drawDualOrSingleChart($("corrYoyChart"), $("corrTipYoy"), months, sel.saleY, sel.xY, {
+        dual: ind.dualAxis, alignZero: true, xColor: ind.color, xShort: ind.short,
+        lFmt: v => (v > 0 ? "+" : "") + v.toFixed(0) + "%", rFmt: v => (v > 0 ? "+" : "") + v.toFixed(0) + "%",
+        tipLFmt: v => (v > 0 ? "+" : "") + v.toFixed(2) + "%", tipRFmt: v => (v > 0 ? "+" : "") + v.toFixed(2) + "%"
+      });
+
+      $("corrLagTitle").textContent = "C. 시차별(Cross-Lag) 상관계수 (YoY %) — " + ind.short + " ↔ 서울 매매";
+      $("corrLagHint").textContent = ind.leadLagHint;
+      drawLagBarChart($("corrLagChart"), $("corrTipLag"), sel.lags, ind.short, ind.color);
+    } else if (corrState.view === "ratio") {
+      const mAll = CORR.months;
+      const rM2 = corrRatioStats(CORR.level.sale, CORR.level.m2);
+      const validM2Idx = [];
+      rM2.raw.forEach((v, i) => { if (v !== null) validM2Idx.push(i); });
+      const last120 = validM2Idx.slice(-120);
+      const m10 = last120.length ? (corrMean(last120.map(i => rM2.raw[i])) / rM2.meanRaw) * 100 : 100;
+      drawMultiLineChart($("corrRatioM2Chart"), $("corrTipRatioM2"), mAll, [
+        { label: "매매÷M2", color: "#d97706", data: rM2.norm, width: 2.1 }
+      ], {
+        bands: [{ lo: 100 - rM2.normStd, hi: 100 + rM2.normStd, color: "rgba(254,243,199,0.62)" }],
+        refLines: [
+          { val: 100, color: "#92400e", dash: [5, 4] },
+          { val: m10, color: "#1d4ed8", dash: [2, 3], width: 1.35, xStartIdx: last120[0] || 0 }
+        ],
+        yFmt: v => v.toFixed(0), tipFmt: v => v.toFixed(1) + " (" + fmtSig((v - 100) / rM2.normStd) + ")"
+      });
+
+      const rKs = corrRatioStats(CORR.level.sale, CORR.level.kospi);
+      drawMultiLineChart($("corrRatioKsChart"), $("corrTipRatioKs"), mAll, [
+        { label: "매매÷코스피", color: "#dc2626", data: rKs.norm, width: 2.1 }
+      ], {
+        bands: [{ lo: 100 - rKs.normStd, hi: 100 + rKs.normStd, color: "rgba(254,226,226,0.55)" }],
+        refLines: [{ val: 100, color: "#991b1b", dash: [5, 4] }],
+        yFmt: v => v.toFixed(0), tipFmt: v => v.toFixed(1) + " (" + fmtSig((v - 100) / rKs.normStd) + ")"
+      });
+
+      const rJ = corrRatioStats(CORR.level.jeonse, CORR.level.sale);
+      const rW = corrRatioStats(CORR.level.wolse, CORR.level.sale);
+      drawMultiLineChart($("corrRatioRentChart"), $("corrTipRatioRent"), mAll, [
+        { label: "전세÷매매", color: "#059669", data: rJ.norm, width: 2.15 },
+        { label: "월세÷매매", color: "#ea580c", data: rW.norm, width: 1.85, dash: [5, 3] }
+      ], {
+        bands: [{ lo: 100 - rJ.normStd, hi: 100 + rJ.normStd, color: "rgba(209,250,229,0.55)" }],
+        refLines: [{ val: 100, color: "#065f46", dash: [5, 4] }],
+        yFmt: v => v.toFixed(0), tipFmt: (v, sr) => v.toFixed(1) + " (" + fmtSig((v - 100) / (sr.label === "전세÷매매" ? rJ.normStd : rW.normStd)) + ")"
+      });
+    } else if (corrState.view === "rolling") {
+      const rM2 = corrRolling(CORR.yoy.m2, CORR.yoy.sale, 36);
+      const rKs = corrRolling(corrShift(CORR.yoy.kospi, 4), CORR.yoy.sale, 36);
+      const rJ = corrRolling(CORR.yoy.jeonse, CORR.yoy.sale, 36);
+      const rW = corrRolling(CORR.yoy.wolse, CORR.yoy.sale, 36);
+      const stIdx = Math.max(0, rJ.findIndex(v => v !== null));
+      const mRoll = CORR.months.slice(stIdx);
+      drawMultiLineChart($("corrRollChart"), $("corrTipRoll"), mRoll, [
+        { label: "M2", color: "#d97706", data: rM2.slice(stIdx), width: 1.9 },
+        { label: "코스피(+4M)", color: "#dc2626", data: rKs.slice(stIdx), width: 2.0 },
+        { label: "전세", color: "#059669", data: rJ.slice(stIdx), width: 2.15 },
+        { label: "월세", color: "#ea580c", data: rW.slice(stIdx), width: 1.85, dash: [5, 3] }
+      ], {
+        fixedRange: [-1.05, 1.05],
+        bands: [
+          { lo: 0.5, hi: 1.05, color: "rgba(236,253,245,0.75)" },
+          { lo: -1.05, hi: -0.5, color: "rgba(254,242,242,0.75)" }
+        ],
+        refLines: [
+          { val: 0.5, color: "#10b981", dash: [3, 3], width: 0.9 },
+          { val: 0, color: "#334155", width: 1.05 },
+          { val: -0.5, color: "#ef4444", dash: [3, 3], width: 0.9 }
+        ],
+        yFmt: v => (v > 0 ? "+" : "") + v.toFixed(1), tipFmt: v => fmtR(v, 3)
+      });
+
+      const zStart = Math.max(0, CORR.yoy.sale.findIndex(v => v !== null));
+      const mZ = CORR.months.slice(zStart);
+      drawMultiLineChart($("corrZChart"), $("corrTipZ"), mZ, [
+        { label: "M2", color: "#d97706", data: corrZSeries(CORR.yoy.m2).slice(zStart), width: 1.65 },
+        { label: "코스피", color: "#dc2626", data: corrZSeries(CORR.yoy.kospi).slice(zStart), width: 1.65 },
+        { label: "전세", color: "#059669", data: corrZSeries(CORR.yoy.jeonse).slice(zStart), width: 1.75 },
+        { label: "서울 매매", color: "#1d4ed8", data: corrZSeries(CORR.yoy.sale).slice(zStart), width: 2.25 }
+      ], {
+        bands: [{ lo: -1, hi: 1, color: "rgba(241,245,249,0.9)" }],
+        refLines: [{ val: 0, color: "#334155", width: 1.05 }],
+        yFmt: v => (v > 0 ? "+" : "") + v.toFixed(1) + "σ", tipFmt: v => fmtSig(v)
+      });
+    }
+  }
+
+  function syncCorrYearOptions() {
+    if (!CORR) return;
+    const minY = Number(CORR.months[0].slice(0, 4)), maxY = Number(CORR.months[CORR.months.length - 1].slice(0, 4));
+    let opts = "";
+    for (let y = minY; y <= maxY; y++) opts += '<option value="' + y + '">' + y + '년</option>';
+    $("corrFromYr").innerHTML = opts;
+    $("corrToYr").innerHTML = opts;
+    $("corrFromYr").value = String(corrState.fromYr);
+    $("corrToYr").value = String(corrState.toYr);
+  }
+
+  async function ensureCorrLoaded() {
+    if (CORR) { renderCorr(); return; }
+    if (corrLoading) return;
+    corrLoading = true;
+    $("corrSource").textContent = "데이터 불러오는 중…";
+    try {
+      const r = await fetch("./corr_data.json?v=20261227");
+      if (!r.ok) throw new Error("상관계수 데이터 로드 실패 (" + r.status + ")");
+      CORR = await r.json();
+      corrState.fromYr = Number(CORR.months[0].slice(0, 4));
+      corrState.toYr = Number(CORR.months[CORR.months.length - 1].slice(0, 4));
+      syncCorrYearOptions();
+      const kl = CORR.meta.kospiLatest;
+      $("corrSource").textContent = "출처: " + CORR.meta.source + " (" + CORR.meta.range + (kl ? ", 코스피 최신 " + kl.date.slice(5) + " " + kl.value.toLocaleString("ko-KR") + "pt" : "") + ")";
+      renderCorr();
+    } catch (e) {
+      $("corrSource").textContent = e.message || "불러오기 실패";
+      toast(e.message || "거시지표 데이터를 불러오지 못했어요");
+    } finally {
+      corrLoading = false;
+    }
+  }
+
+  document.querySelectorAll(".corr-ind-btn").forEach(b => b.onclick = () => {
+    corrState.ind = b.dataset.ind;
+    renderCorr();
+  });
+  document.querySelectorAll(".corr-view-btn").forEach(b => b.onclick = () => {
+    corrState.view = b.dataset.view;
+    renderCorr();
+  });
+  document.querySelectorAll(".corr-rng-btn").forEach(b => b.onclick = () => {
+    if (!CORR) return;
+    const k = b.dataset.rng;
+    const minY = Number(CORR.months[0].slice(0, 4));
+    const maxY = Number(CORR.months[CORR.months.length - 1].slice(0, 4));
+    corrState.activeRng = k;
+    corrState.toYr = maxY;
+    if (k === "all") corrState.fromYr = minY;
+    else if (k === "10y") corrState.fromYr = Math.max(minY, maxY - 10);
+    else if (k === "covid") corrState.fromYr = Math.max(minY, 2020);
+    else if (k === "rate") corrState.fromYr = Math.max(minY, 2022);
+    syncCorrYearOptions();
+    renderCorr();
+  });
+  $("corrFromYr").onchange = e => {
+    corrState.fromYr = Number(e.target.value);
+    if (corrState.fromYr > corrState.toYr) { corrState.toYr = corrState.fromYr; $("corrToYr").value = String(corrState.toYr); }
+    corrState.activeRng = "";
+    renderCorr();
+  };
+  $("corrToYr").onchange = e => {
+    corrState.toYr = Number(e.target.value);
+    if (corrState.toYr < corrState.fromYr) { corrState.fromYr = corrState.toYr; $("corrFromYr").value = String(corrState.fromYr); }
+    corrState.activeRng = "";
+    renderCorr();
+  };
+
   window.addEventListener("resize", () => {
     if (activeTab === "repay" && rState.lastResult) drawChart(rState.lastResult);
     if (activeTab === "heatmap" && hmState.view === "focus" && HM) drawHmBarChart(hmPeriods(), hmState.selCode, hmState.idx);
+    if (activeTab === "corr" && CORR) renderCorr();
   });
 
   // Auth Bootstrap
