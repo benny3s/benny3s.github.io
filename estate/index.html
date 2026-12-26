@@ -951,7 +951,7 @@
     <div class="card stack" style="gap:10px;padding:12px 14px;">
       <div class="corr-ctrl-row">
         <div class="corr-group" role="group" aria-label="비교 지표 선택">
-          <button type="button" class="btn corr-ind-btn active" data-ind="m2">💵 M2 광의통화</button>
+          <button type="button" class="btn corr-ind-btn active" data-ind="m2">💵 신 M2 (소급)</button>
           <button type="button" class="btn corr-ind-btn" data-ind="kospi">📈 코스피</button>
           <button type="button" class="btn corr-ind-btn" data-ind="jeonse">🔑 서울 전세</button>
           <button type="button" class="btn corr-ind-btn" data-ind="wolse">🏠 서울 월세</button>
@@ -972,6 +972,7 @@
           <select id="corrFromYr" class="hm-sel-ctrl" aria-label="시작 연도"></select>
           <span style="font-size:11.5px;color:var(--bn-ink-2);">~</span>
           <select id="corrToYr" class="hm-sel-ctrl" aria-label="끝 연도"></select>
+          <label id="corrOldM2Wrap" style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--bn-ink-2);cursor:pointer;margin-left:4px;"><input type="checkbox" id="chkOldM2" checked style="accent-color:#7c3aed;width:15px;height:15px;"><span>구 M2 참고 점선 (ETF 포함 · 25.10~)</span></label>
         </div>
         <div id="corrSource" style="font-size:11.5px;color:var(--bn-ink-2);">데이터 불러오는 중…</div>
       </div>
@@ -1046,9 +1047,10 @@
     <div id="corrViewRatio" class="stack hidden">
       <div class="card">
         <div class="card-hd">
-          <h2>A. 서울 매매 ÷ M2 광의통화 (평균=100, ±1σ 밴드)</h2>
+          <h2>A. 서울 매매 ÷ 신 M2 (평균=100, ±1σ 밴드)</h2>
           <div class="corr-legend">
-            <span><span class="corr-dot" style="background:#d97706;"></span>매매÷M2</span>
+            <span><span class="corr-dot" style="background:#d97706;"></span>매매÷신M2</span>
+            <span id="corrRatioOldM2Leg"><span style="color:#7c3aed;font-weight:700;margin-right:3px;">┄</span>매매÷구M2(참고)</span>
             <span><span class="corr-dot" style="background:#1d4ed8;"></span>최근 10년 평균</span>
             <span><span class="corr-dot" style="background:#fef3c7;border:1px solid #d97706;"></span>±1σ 밴드</span>
           </div>
@@ -1144,6 +1146,10 @@
         <details>
           <summary>3. 이동 상관계수가 낮아질 때는 어떻게 써야 하나요?</summary>
           <p>단일 지표는 미래 예언 도구가 아니라 체온계·경고등입니다. 2017~2020년처럼 규제가 시장을 지배하면 거시 공식이 깨질 수 있으므로, 항상 금리·전세·코스피·현장 급매/거래량이 같은 방향을 가리키는지 교차 확인해야 합니다.</p>
+        </details>
+        <details>
+          <summary>4. 신 M2(실선) vs 구 M2(보라색 점선) 차이</summary>
+          <p>한국은행은 IMF 매뉴얼에 맞춰 수익증권(ETF·펀드)을 제외하고 발행어음·CMA를 포함한 '신 M2'를 2003년 10월까지 전구간 소급 적용했습니다. 중간에 기준을 이어 붙이면 -400조 단차로 증가율과 상관계수가 왜곡되므로 메인 분석은 전구간 신 M2로 통일하고, 병행 공표 구간(2025.10~2026.10)의 구 M2(ETF 포함)만 얇은 보라색 점선으로 참고 표시합니다.</p>
         </details>
       </div>
     </div>
@@ -2418,7 +2424,7 @@
   // ── Tab 5: Macro Indicators & Correlations (lazy-loaded public stats JSON) ──
   let CORR = null;
   let corrLoading = false;
-  const corrState = { ind: "m2", view: "detail", fromYr: 2006, toYr: 2026, activeRng: "all" };
+  const corrState = { ind: "m2", view: "detail", fromYr: 2006, toYr: 2026, activeRng: "all", showOldM2: true };
   const corrHoverBind = new WeakSet();
 
   function corrMean(arr) {
@@ -2655,14 +2661,15 @@
     const n = months.length;
     const xOf = i => n <= 1 ? pad.l + cw / 2 : pad.l + (i / (n - 1)) * cw;
 
+    const extraR = opts.extraR && Array.isArray(opts.extraR.data) ? opts.extraR : null;
     let lMin, lMax, rMin, rMax;
     if (opts.alignZero && opts.dual) {
-      ({ lMin, lMax, rMin, rMax } = corrAlignZero(sArr, xArr, 0.16));
+      ({ lMin, lMax, rMin, rMax } = corrAlignZero(sArr, extraR ? xArr.concat(extraR.data) : xArr, 0.16));
     } else if (opts.dual) {
       [lMin, lMax] = corrMinMax([sArr], 0.12);
-      [rMin, rMax] = corrMinMax([xArr], 0.12);
+      [rMin, rMax] = corrMinMax(extraR ? [xArr, extraR.data] : [xArr], 0.12);
     } else {
-      [lMin, lMax] = corrMinMax([sArr, xArr], 0.12);
+      [lMin, lMax] = corrMinMax(extraR ? [sArr, xArr, extraR.data] : [sArr, xArr], 0.12);
       if (opts.alignZero) { lMin = Math.min(lMin, -2); lMax = Math.max(lMax, 2); }
       rMin = lMin; rMax = lMax;
     }
@@ -2692,6 +2699,9 @@
     }
     drawSeriesLines(ctx, xOf, yL, sArr, "#1d4ed8", 2.15);
     drawSeriesLines(ctx, xOf, opts.dual ? yR : yL, xArr, opts.xColor, 1.95);
+    if (extraR) {
+      drawSeriesLines(ctx, xOf, opts.dual ? yR : yL, extraR.data, extraR.color || "#7c3aed", extraR.width || 1.5, extraR.dash || [5, 4]);
+    }
     drawYearTicks(ctx, months, xOf, H, pad.b);
 
     if (hoverIdx >= 0 && hoverIdx < n) {
@@ -2704,15 +2714,29 @@
       if (xArr[hoverIdx] !== null) {
         ctx.fillStyle = opts.xColor; ctx.beginPath(); ctx.arc(hx, (opts.dual ? yR : yL)(xArr[hoverIdx]), 4, 0, Math.PI * 2); ctx.fill();
       }
+      if (extraR && extraR.data[hoverIdx] !== null && Number.isFinite(extraR.data[hoverIdx])) {
+        ctx.fillStyle = extraR.color || "#7c3aed"; ctx.beginPath(); ctx.arc(hx, (opts.dual ? yR : yL)(extraR.data[hoverIdx]), 3.5, 0, Math.PI * 2); ctx.fill();
+      }
     }
     bindLineHover(cv, tipEl, months,
       idx => drawDualOrSingleChart(cv, tipEl, months, sArr, xArr, opts, idx),
       idx => {
         const sv = sArr[idx], xv = xArr[idx];
+        let extraLine = "";
+        if (extraR && extraR.data[idx] !== null && Number.isFinite(extraR.data[idx])) {
+          const ev = extraR.data[idx];
+          let diffTxt = "";
+          if (xv !== null && Number.isFinite(xv)) {
+            const diff = ev - xv;
+            diffTxt = " (" + (diff >= 0 ? "+" : "") + diff.toFixed(1) + (extraR.diffUnit || "") + ")";
+          }
+          extraLine = '<br><span style="color:' + escHtml(extraR.color || "#7c3aed") + ';">┄ ' + escHtml(extraR.label || "구 M2 (참고)") + ':</span> <strong>' + escHtml(opts.tipRFmt(ev)) + escHtml(diffTxt) + '</strong>';
+        }
         return '<strong>' + escHtml(months[idx]) + '</strong>' +
           '<div class="num" style="margin-top:3px;">' +
             '<span style="color:#1d4ed8;">● 서울 매매:</span> <strong>' + (sv !== null ? escHtml(opts.tipLFmt(sv)) : "-") + '</strong><br>' +
             '<span style="color:' + escHtml(opts.xColor) + ';">● ' + escHtml(opts.xShort) + ':</span> <strong>' + (xv !== null ? escHtml(opts.tipRFmt(xv)) : "-") + '</strong>' +
+            extraLine +
           '</div>';
       }
     );
@@ -2947,18 +2971,22 @@
 
     if (corrState.view === "detail") {
       const ind = sel.ind;
+      const showOld = ind.id === "m2" && corrState.showOldM2 && CORR.m2OldOverlay;
+      const oldLeg = showOld ? '<span><span style="color:#7c3aed;font-weight:700;margin-right:3px;">┄</span>구 M2 (ETF 포함 · 25.10~)</span>' : "";
       $("corrLvlTitle").textContent = "A. 수준(레벨) 추이 — 서울 매매 vs " + ind.name;
-      $("corrLvlLegend").innerHTML = '<span><span class="corr-dot" style="background:#1d4ed8;"></span>서울 매매 (2022.01=100)</span><span><span class="corr-dot" style="background:' + escHtml(ind.color) + ';"></span>' + escHtml(ind.short) + ' (' + escHtml(ind.unit) + ')</span>';
+      $("corrLvlLegend").innerHTML = '<span><span class="corr-dot" style="background:#1d4ed8;"></span>서울 매매 (2022.01=100)</span><span><span class="corr-dot" style="background:' + escHtml(ind.color) + ';"></span>' + escHtml(ind.short) + ' (' + escHtml(ind.unit) + ')</span>' + oldLeg;
       drawDualOrSingleChart($("corrLvlChart"), $("corrTipLvl"), months, sel.saleL, sel.xL, {
         dual: ind.dualAxis, alignZero: false, xColor: ind.color, xShort: ind.short,
-        lFmt: v => v.toFixed(0), rFmt: v => ind.id === "m2" ? Math.round(v).toLocaleString("ko-KR") : Math.round(v).toLocaleString("ko-KR"),
+        extraR: showOld ? { data: CORR.m2OldOverlay.level.slice(s, e + 1), color: "#7c3aed", label: "구 M2 (참고)", width: 1.5, dash: [5, 4], diffUnit: "조" } : null,
+        lFmt: v => v.toFixed(0), rFmt: v => Math.round(v).toLocaleString("ko-KR"),
         tipLFmt: v => v.toFixed(2), tipRFmt: v => ind.id === "m2" ? v.toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "조" : (ind.id === "kospi" ? v.toLocaleString("ko-KR", { maximumFractionDigits: 2 }) + "pt" : v.toFixed(2))
       });
 
       $("corrYoyTitle").textContent = "B. 전년동월비(YoY %) 비교 — 서울 매매 vs " + ind.short + (ind.dualAxis ? " (0% 기준선 일치)" : "");
-      $("corrYoyLegend").innerHTML = '<span><span class="corr-dot" style="background:#1d4ed8;"></span>서울 매매 YoY%</span><span><span class="corr-dot" style="background:' + escHtml(ind.color) + ';"></span>' + escHtml(ind.short) + ' YoY%</span>';
+      $("corrYoyLegend").innerHTML = '<span><span class="corr-dot" style="background:#1d4ed8;"></span>서울 매매 YoY%</span><span><span class="corr-dot" style="background:' + escHtml(ind.color) + ';"></span>' + escHtml(ind.short) + ' YoY%</span>' + oldLeg;
       drawDualOrSingleChart($("corrYoyChart"), $("corrTipYoy"), months, sel.saleY, sel.xY, {
         dual: ind.dualAxis, alignZero: true, xColor: ind.color, xShort: ind.short,
+        extraR: showOld ? { data: CORR.m2OldOverlay.yoy.slice(s, e + 1), color: "#7c3aed", label: "구 M2 (참고)", width: 1.5, dash: [5, 4], diffUnit: "%p" } : null,
         lFmt: v => (v > 0 ? "+" : "") + v.toFixed(0) + "%", rFmt: v => (v > 0 ? "+" : "") + v.toFixed(0) + "%",
         tipLFmt: v => (v > 0 ? "+" : "") + v.toFixed(2) + "%", tipRFmt: v => (v > 0 ? "+" : "") + v.toFixed(2) + "%"
       });
@@ -2973,9 +3001,14 @@
       rM2.raw.forEach((v, i) => { if (v !== null) validM2Idx.push(i); });
       const last120 = validM2Idx.slice(-120);
       const m10 = last120.length ? (corrMean(last120.map(i => rM2.raw[i])) / rM2.meanRaw) * 100 : 100;
-      drawMultiLineChart($("corrRatioM2Chart"), $("corrTipRatioM2"), mAll, [
-        { label: "매매÷M2", color: "#d97706", data: rM2.norm, width: 2.1 }
-      ], {
+      const m2Series = [{ label: "매매÷신M2", color: "#d97706", data: rM2.norm, width: 2.1 }];
+      const showOldRat = corrState.showOldM2 && CORR.m2OldOverlay && Number.isFinite(rM2.meanRaw) && rM2.meanRaw > 0;
+      $("corrRatioOldM2Leg").classList.toggle("hidden", !showOldRat);
+      if (showOldRat) {
+        const oldNorm = CORR.m2OldOverlay.level.map((ov, i) => (ov !== null && ov > 0 && CORR.level.sale[i] !== null) ? ((CORR.level.sale[i] / ov) / rM2.meanRaw) * 100 : null);
+        m2Series.push({ label: "매매÷구M2(참고)", color: "#7c3aed", data: oldNorm, width: 1.55, dash: [5, 4] });
+      }
+      drawMultiLineChart($("corrRatioM2Chart"), $("corrTipRatioM2"), mAll, m2Series, {
         bands: [{ lo: 100 - rM2.normStd, hi: 100 + rM2.normStd, color: "rgba(254,243,199,0.62)" }],
         refLines: [
           { val: 100, color: "#92400e", dash: [5, 4] },
@@ -3061,7 +3094,7 @@
     corrLoading = true;
     $("corrSource").textContent = "데이터 불러오는 중…";
     try {
-      const r = await fetch("./corr_data.json?v=20261227");
+      const r = await fetch("./corr_data.json?v=20261227b");
       if (!r.ok) throw new Error("상관계수 데이터 로드 실패 (" + r.status + ")");
       CORR = await r.json();
       corrState.fromYr = Number(CORR.months[0].slice(0, 4));
@@ -3104,6 +3137,10 @@
     corrState.fromYr = Number(e.target.value);
     if (corrState.fromYr > corrState.toYr) { corrState.toYr = corrState.fromYr; $("corrToYr").value = String(corrState.toYr); }
     corrState.activeRng = "";
+    renderCorr();
+  };
+  $("chkOldM2").onchange = e => {
+    corrState.showOldM2 = !!e.target.checked;
     renderCorr();
   };
   $("corrToYr").onchange = e => {
