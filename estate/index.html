@@ -972,7 +972,7 @@
           <select id="corrFromYr" class="hm-sel-ctrl" aria-label="시작 연도"></select>
           <span style="font-size:11.5px;color:var(--bn-ink-2);">~</span>
           <select id="corrToYr" class="hm-sel-ctrl" aria-label="끝 연도"></select>
-          <label id="corrOldM2Wrap" style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--bn-ink-2);cursor:pointer;margin-left:4px;"><input type="checkbox" id="chkOldM2" checked style="accent-color:#7c3aed;width:15px;height:15px;"><span>구 M2 참고 점선 (ETF 포함 · 25.10~)</span></label>
+          <label id="corrOldM2Wrap" style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--bn-ink-2);cursor:pointer;margin-left:4px;"><input type="checkbox" id="chkOldM2" checked style="accent-color:#7c3aed;width:15px;height:15px;"><span>구 M2 참고 점선 (ETF 포함 · 전구간)</span></label>
         </div>
         <div id="corrSource" style="font-size:11.5px;color:var(--bn-ink-2);">데이터 불러오는 중…</div>
       </div>
@@ -1149,7 +1149,7 @@
         </details>
         <details>
           <summary>4. 신 M2(실선) vs 구 M2(보라색 점선) 차이</summary>
-          <p>한국은행은 IMF 매뉴얼에 맞춰 수익증권(ETF·펀드)을 제외하고 발행어음·CMA를 포함한 '신 M2'를 2003년 10월까지 전구간 소급 적용했습니다. 중간에 기준을 이어 붙이면 -400조 단차로 증가율과 상관계수가 왜곡되므로 메인 분석은 전구간 신 M2로 통일하고, 병행 공표 구간(2025.10~2026.10)의 구 M2(ETF 포함)만 얇은 보라색 점선으로 참고 표시합니다.</p>
+          <p>한국은행은 IMF 매뉴얼에 맞춰 수익증권(ETF·펀드)을 제외하고 발행어음·CMA를 포함한 '신 M2'를 2003년 10월까지 전구간 소급 적용했습니다. 보라색 점선(구 M2)은 2006.11~2025.04 IMF IFS 공식 시계열과 2025.05~2026.10 한국은행 공식 발표를 이은 전구간 참고선입니다. 2024년 이전엔 거의 붙어 가다가 2025~2026년 ETF·펀드 급증으로 격차가 +586.5조(+3.4%p)까지 벌어진 흐름을 한눈에 볼 수 있습니다.</p>
         </details>
       </div>
     </div>
@@ -2972,7 +2972,7 @@
     if (corrState.view === "detail") {
       const ind = sel.ind;
       const showOld = ind.id === "m2" && corrState.showOldM2 && CORR.m2OldOverlay;
-      const oldLeg = showOld ? '<span><span style="color:#7c3aed;font-weight:700;margin-right:3px;">┄</span>구 M2 (ETF 포함 · 25.10~)</span>' : "";
+      const oldLeg = showOld ? '<span><span style="color:#7c3aed;font-weight:700;margin-right:3px;">┄</span>구 M2 (ETF 포함 · 전구간)</span>' : "";
       $("corrLvlTitle").textContent = "A. 수준(레벨) 추이 — 서울 매매 vs " + ind.name;
       $("corrLvlLegend").innerHTML = '<span><span class="corr-dot" style="background:#1d4ed8;"></span>서울 매매 (2022.01=100)</span><span><span class="corr-dot" style="background:' + escHtml(ind.color) + ';"></span>' + escHtml(ind.short) + ' (' + escHtml(ind.unit) + ')</span>' + oldLeg;
       drawDualOrSingleChart($("corrLvlChart"), $("corrTipLvl"), months, sel.saleL, sel.xL, {
@@ -3094,7 +3094,7 @@
     corrLoading = true;
     $("corrSource").textContent = "데이터 불러오는 중…";
     try {
-      const r = await fetch("./corr_data.json?v=20261227b");
+      const r = await fetch("./corr_data.json?v=20261227c");
       if (!r.ok) throw new Error("상관계수 데이터 로드 실패 (" + r.status + ")");
       CORR = await r.json();
       corrState.fromYr = Number(CORR.months[0].slice(0, 4));
