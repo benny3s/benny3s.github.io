@@ -1566,7 +1566,8 @@
       { ico: "🌉", name: "Benny Bridge", sub: "원격 브릿지", url: "https://benny3s.github.io/bridge/", pub: true },
       { ico: "🎓", name: "베니 캠퍼스", sub: isDirect ? "본관 바로 열기" : "집 PC 직통 전용", url: TS_HOST + ":8810/", pub: false },
       { ico: "🇬🇧", name: "어학관", sub: isDirect ? "영어·단어·스피킹" : "집 PC 직통 전용", url: TS_HOST + ":8820/", pub: false },
-      { ico: "🖥", name: "PC 관제판", sub: isDirect ? "AI 세션·상태" : "집 PC 직통 전용", url: TS_HOST + ":8999/", pub: false },
+      { ico: "🛸", name: "Skydive", sub: isDirect ? "음성·텍스트 PC 조종" : "집 PC 직통 전용", url: TS_HOST + ":8766/skydive", pub: false },
+      { ico: "🖥", name: "PC 관제판", sub: isDirect ? "AI 세션·상태" : "집 PC 직통 전용", url: TS_HOST + ":8443/", pub: false },
       { ico: "📆", name: "약속 잡자", sub: "일정 조율", url: "https://benny3s.github.io/when/", pub: true },
     ];
 
