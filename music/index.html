@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Music Lab</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d0f'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%F0%9F%8E%B8%3C/text%3E%3C/svg%3E">
-<meta name="description" content="유튜브 링크로 음원 분리 · 코드 · 곡 구조 · 기타 타브 · 연습 플레이어">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f9d7a">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="description" content="유튜브 링크로 음원 분리 · 코드 · 곡 구조 · 기타 타브 · 합주 녹음 연습">
 <style>
 :root{
   --bg:#0b0d0f; --panel:#14171b; --panel2:#1b1f24; --line:#262b31; --text:#e9edf1; --mute:#8b949e;
@@ -13,6 +16,12 @@
   --vocals:#7aa2ff; --drums:#ff8f6b; --bass:#c08bff; --guitar:#19d3b5; --e_guitar:#19d3b5; --ac_guitar:#5ce1a0; --piano:#f2b84b; --keys:#f59e0b; --strings:#e879f9; --wind:#38bdf8; --pitched_perc:#fb7185; --sitar:#fbbf24; --sfx:#94a3b8; --other:#9aa4ad;
   --s-intro:#3b4652; --s-verse:#2f5d8a; --s-pre:#5b4a8a; --s-chorus:#1f8a74; --s-bridge:#8a5b2f; --s-solo:#a33f5c; --s-inst:#4f5b66; --s-outro:#3b4652;
 }
+html[data-theme="light"]{
+  --bg:#f5f6f8; --panel:#ffffff; --panel2:#eef1f5; --line:#d6dde4; --text:#1d2327; --mute:#5c6873;
+  --accent:#0f9d7a; --warn:#b86b00; --err:#d03636; --chip:#e9edf2;
+}
+html[data-theme="light"] header.top{background:rgba(245,246,248,.92)}
+html[data-theme="light"] .btn.pri{color:#ffffff}
 *{box-sizing:border-box} [hidden]{display:none !important}
 html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 button,input,select{font:inherit;color:inherit}
@@ -692,7 +701,8 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
 .gt-bar .dot-on{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;flex:none}
 .gt-bar select{height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:0 6px;font-size:12px;max-width:210px}
 .reh-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
-.reh-head select{height:34px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:0 8px;font-size:13px}
+.reh-head select{height:34px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:0 8px;font-size:13px;max-width:100%;min-width:0;text-overflow:ellipsis}
+#vRhythm,#vReh{max-width:100%;overflow-x:hidden}
 .reh-player{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px;margin:10px 0}
 .reh-player audio{width:100%;height:38px;margin:6px 0}
 .reh-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;font-size:12.5px}
@@ -734,17 +744,51 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
 #sendWrDlg .sw-list{max-height:220px;overflow-y:auto;display:grid;gap:5px;margin:8px 0}
 #sendWrDlg .sw-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);cursor:pointer;text-align:left;color:var(--text);font:inherit}
 #sendWrDlg .sw-item:hover{border-color:var(--accent)}
+/* ---- 2026-12-30a 통합 리뉴얼: 소스 스위처 · TabStone 바 · 합주 파형/스템/핀/자동분리 ---- */
+.src-sw{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 2px;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:12.5px}
+.src-sw .lbl{color:var(--mute);font-weight:700;margin-right:2px}
+.src-sw .btn.on{background:var(--accent);border-color:var(--accent);color:#04241f}
+html[data-theme="light"] .src-sw .btn.on{color:#fff}
+.reh-inline{border:1px solid var(--accent);border-radius:12px;background:rgba(25,211,181,.06);padding:10px 12px;margin:8px 0}
+.reh-inline audio{width:100%;height:36px;margin:6px 0}
+.vt-inline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;background:var(--panel2)}
+.vt-inline input{flex:1;min-width:190px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:0 10px;font-size:13px}
+.vt-prog{margin:8px 0;padding:9px 11px;border:1px solid rgba(25,211,181,.35);border-radius:10px;background:rgba(25,211,181,.06);font-size:12.5px}
+.vt-prog .bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+.vt-prog .bar i{display:block;height:100%;background:var(--accent);transition:width .35s}
+.vt-prog .stages{display:flex;gap:8px;margin-top:5px;font-size:11.5px;color:var(--mute)}
+.vt-prog .stages .on{color:var(--accent);font-weight:700}
+.reh-wave-wrap{position:relative;margin:8px 0 4px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);overflow:hidden;cursor:pointer;height:68px}
+.reh-wave-wrap canvas{display:block;width:100%;height:100%}
+.reh-bpm{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel2)}
+.reh-bpm b{color:var(--accent)}
+.reh-stems{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:grid;gap:6px}
+.reh-stem-row{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.reh-stem-row .nm{width:54px;font-weight:600;flex:none}
+.reh-stem-row input[type=range]{flex:1;min-width:80px}
+.reh-pins{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:grid;gap:5px}
+.reh-pin{display:flex;align-items:center;gap:7px;font-size:12.5px;padding:5px 8px;border-radius:8px;background:var(--panel2);cursor:pointer}
+.reh-pin:hover{border:1px solid var(--accent);padding:4px 7px}
+.reh-pin .ts{font-family:ui-monospace,monospace;font-weight:700;color:var(--accent);min-width:40px}
+.reh-pin .rl{font-size:11px;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--mute);flex:none}
+.reh-pin .tx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.as-tbl{display:grid;gap:6px;margin-top:8px}
+.as-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);font-size:12.5px}
+.as-row input[type=text],.as-row input[type=number],.as-row select{height:30px;border-radius:7px;border:1px solid var(--line);background:var(--panel);padding:0 6px;font-size:12px}
+.theme-btn{border:1px solid var(--line);background:var(--chip);border-radius:99px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.mainnav button{flex:1}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap" style="display:flex;align-items:center;gap:12px;width:100%">
   <div class="logo" id="home">🎸 Music <b>Lab</b></div>
   <div class="pill" id="conn"><span class="dot" id="cdot"></span><span id="ctext">PC 연결 중…</span></div>
+  <button class="theme-btn" id="themeTog" title="라이트/다크 테마 전환" aria-label="테마 전환">🌓</button>
   <button class="linkbtn" id="linkReq" hidden title="이 기기 허용 요청 — 받으면 곡 고치기·작곡·이론 책까지 돼요">🙋 기기 허용 요청</button> <button class="linkbtn" id="reqBtn" hidden title="기기 허용 요청">🔔</button> <button class="linkbtn" id="permBtn" hidden title="친구가 할 수 있는 일">권한</button> <button class="linkbtn" id="logout" title="로그아웃"><span id="who"></span><span class="lo-t"> · 로그아웃</span><span class="lo-i" aria-hidden="true"> ↪</span></button>
 </div></header>
 
 <main class="wrap">
-  <nav class="mainnav" id="mainnav"><button data-main="songs" class="on">🎸 곡</button><button data-main="rehearsals">🎙 합주</button><button data-main="rhythm">🥁 리듬</button><button data-main="book">📖 공부</button><button data-main="write">✍️ 작곡</button></nav>
+  <nav class="mainnav" id="mainnav"><button data-main="songs" class="on">🎸 연습</button><button data-main="rehearsals">🎙 합주</button><button data-main="book">📖 공부</button><button data-main="write">✍️ 작곡</button></nav>
   <div class="tswarn" id="tsWarn" hidden><span id="tsWarnTxt"></span><button class="btn xs pri" id="tsWarnBtn" hidden>복구</button><button class="btn xs" id="tsWarnLink" hidden>밴드 링크로 보기</button></div>
   <!-- ============ 합주 녹음 ============ -->
   <section id="vReh" hidden></section>
@@ -788,6 +832,8 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
       <div style="flex:1;min-width:0">
         <div class="ttl" id="sTitle"></div>
         <div class="chips" id="sChips"></div>
+        <div id="srcSwBar" hidden></div>
+        <div id="rehInlineBox" hidden></div>
         <div id="gtSongBar" hidden></div>
       </div>
     </div>
@@ -919,6 +965,8 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
         </div>
         <div id="pTab" hidden>
           <div class="tabbar" id="tabbar"></div>
+          <div id="vtProg" hidden></div>
+          <div id="vtInline" hidden></div>
           <div class="tabbar" id="trackBtns" hidden></div>
           <div class="tablyr" id="tabLyric" hidden></div>
           <div id="tabbox"><div class="mute" style="padding:20px">타브 불러오는 중…</div></div>
@@ -1018,10 +1066,25 @@ footer{padding:24px 0 60px;color:#4b535b;font-size:12px;text-align:center}
 
 <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.5.0/dist/alphaTab.min.js" defer></script>
 <script>
-const BUILD = "2026-12-27a";
+const BUILD = "2026-12-30a";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+function applyTheme(t) {
+  const v = t === "light" ? "light" : "dark";
+  document.documentElement.dataset.theme = v;
+  const b = document.getElementById("themeTog");
+  if (b) b.textContent = v === "light" ? "🌙" : "☀️";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", v === "light" ? "#f5f6f8" : "#0f9d7a");
+}
+applyTheme(LS.get("theme", "dark"));
+if (document.getElementById("themeTog")) {
+  document.getElementById("themeTog").onclick = () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    LS.set("theme", next); applyTheme(next);
+  };
+}
 const DEFAULT_SRV = "https://desktop-ijcbddr.tail4df4c9.ts.net";
 const sameOrigin = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && location.port === "8765") || location.hostname.endsWith(".ts.net");
 const srvParam = new URLSearchParams(location.search).get("srv"); // 비상용: ?srv=주소 (화면에는 주소 창 없음)
@@ -3246,22 +3309,63 @@ function buildTabBar() {
     catch (e) { toast("실패: " + e.message); }
     done();
   };
-  if ($("#vidAdd")) $("#vidAdd").onclick = async () => {
-    const url = prompt("보면서 연습하는 유튜브 타브 영상 링크를 넣어 주세요.\n(악보가 화면에 나오는 영상 · 기타1/기타2 이어지는 영상도 돼요 · 몇 분 걸려요)");
-    if (!url) return;
-    try { await api(`/api/songs/${s.id}/tabvideo`, jsonOpt("POST", { url: url.trim() })); s.videotab = Object.assign({}, s.videotab, { state: "working", detail: "시작" }); buildTabBar(); toast("영상 악보를 읽기 시작했어요 · 몇 분 뒤 타브 탭에 '영상 악보'가 생겨요"); pollVideoTab(s); }
-    catch (e) { toast("실패: " + e.message); }
+  if ($("#vidAdd")) $("#vidAdd").onclick = () => {
+    const box = $("#vtInline");
+    if (box) { box.hidden = false; box.querySelector("input")?.focus(); tabbarMenu = false; $("#upMenu").hidden = true; return; }
   };
+  renderVtBoxes(s);
   $("#scoreUp").onclick = () => $("#scoreFile").click();
   if ($("#bar1")) $("#bar1").onclick = async () => { const t = cur(); try { await api(`/api/songs/${s.id}/score`, jsonOpt("PUT", { bar1: t })); } catch (e) { return toast("실패: " + e.message); } s.score.bar1 = t; computeScoreBars(); toast("지금 위치를 1마디로 맞췄어요"); };
   if ($("#scoreDel")) $("#scoreDel").onclick = async () => { if (!confirm("올린 악보를 지울까요?")) return; try { await api(`/api/songs/${s.id}/score`, jsonOpt("PUT", { remove: true })); } catch (e) { return toast("실패: " + e.message); } delete s.score; tabMode = "auto"; loadTab(); };
 }
-async function pollVideoTab(s) { // 영상 악보 진행 상황 (10초마다, 곡을 떠나면 멈춤)
-  await new Promise(r => setTimeout(r, 10000));
+function renderVtBoxes(s) {
+  const prog = $("#vtProg"), inl = $("#vtInline");
+  const vt = s?.videotab || {};
+  if (prog) {
+    if (vt.state === "working") {
+      const st = vt.stage || 1, pct = vt.pct != null ? vt.pct : (st === 1 ? 15 : st === 2 ? 50 : 90);
+      prog.hidden = false;
+      prog.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px"><b>🎬 AI 타브 영상 읽는 중</b><span>${pct}% · ${esc(vt.detail || "")}</span></div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="stages"><span class="${st >= 1 ? "on" : ""}">1/3 영상·페이지</span><span class="${st >= 2 ? "on" : ""}">2/3 AI 타브 읽기</span><span class="${st >= 3 ? "on" : ""}">3/3 싱크·악보</span></div>`;
+    } else {
+      prog.hidden = true; prog.innerHTML = "";
+    }
+  }
+  if (inl) {
+    const canStudy = can("study") && !isLink();
+    const show = canStudy && vt.state !== "working" && !vt.found;
+    inl.hidden = !show;
+    if (canStudy && vt.state !== "working" && !inl.dataset.bound) {
+      inl.dataset.bound = "1";
+      inl.innerHTML = `<span class="small" style="font-weight:700">🎬 유튜브 TAB</span>
+        <input id="vtUrlIn" type="url" placeholder="유튜브 TAB 영상 링크 붙여넣기 (기타1/2 이어지는 영상 OK)">
+        <button class="btn xs pri" id="vtUrlGo">가져오기</button>
+        <button class="btn xs" id="vtUrlHide" title="닫기">✕</button>`;
+      inl.querySelector("#vtUrlHide").onclick = () => { inl.hidden = true; };
+      inl.querySelector("#vtUrlGo").onclick = async () => {
+        const curS = P.song; if (!curS) return;
+        const url = inl.querySelector("#vtUrlIn").value.trim();
+        if (!url) return toast("유튜브 TAB 영상 링크를 넣어 주세요");
+        const btn = inl.querySelector("#vtUrlGo"); btn.disabled = true;
+        try {
+          await api(`/api/songs/${curS.id}/tabvideo`, jsonOpt("POST", { url }));
+          curS.videotab = Object.assign({}, curS.videotab, { state: "working", stage: 1, pct: 5, detail: "시작" });
+          inl.querySelector("#vtUrlIn").value = ""; inl.hidden = true;
+          buildTabBar(); toast("영상 악보를 읽기 시작했어요 · 진행률이 위 막대에 표시돼요");
+          pollVideoTab(curS);
+        } catch (e) { toast("실패: " + e.message); }
+        finally { btn.disabled = false; }
+      };
+    }
+  }
+}
+async function pollVideoTab(s) { // 영상 악보 진행 상황 (8초마다, 곡을 떠나면 멈춤)
+  await new Promise(r => setTimeout(r, 8000));
   if (P.song !== s) return;
   try { const m = await api(`/api/songs/${s.id}`); s.videotab = m.videotab; } catch { return; }
   if (s.videotab?.state === "working") { if (VIEW === "tab") buildTabBar(); return pollVideoTab(s); }
-  if (s.videotab?.found && s.videotab.state === "done") { tabMode = "vid"; if (VIEW === "tab") loadTab(); toast("영상 악보가 준비됐어요"); }
+  if (s.videotab?.found && s.videotab.state === "done") { tabMode = origOk(s) ? "orig" : "vid"; if (VIEW === "tab") loadTab(); toast("영상 악보가 준비됐어요"); }
   else if (VIEW === "tab") buildTabBar();
 }
 $("#scoreFile").onchange = async () => {
@@ -3643,6 +3747,7 @@ function showMain(view, arg) {
   if (view !== "write") { clearTimeout(WGEN); wSaveNow(); cpStop(); }
   if (view !== "rhythm" && typeof rtStop === "function") rtStop();
   if (view !== "rehearsals" && typeof rehStop === "function") rehStop();
+  if (view !== "songs") { const ib = $("#rehInlineBox"); if (ib) { const a = ib.querySelector("audio"); if (a) a.pause(); ib.hidden = true; } }
   MAIN = view;
   $("#vHome").hidden = view !== "songs";
   $("#vReh").hidden = view !== "rehearsals";
@@ -3650,7 +3755,8 @@ function showMain(view, arg) {
   $("#vBook").hidden = view !== "book";
   $("#vWrite").hidden = view !== "write";
   $("#mainnav").hidden = false;
-  $$("#mainnav button").forEach(b => b.classList.toggle("on", b.dataset.main === view));
+  const navKey = view === "rhythm" ? "book" : view;
+  $$("#mainnav button").forEach(b => b.classList.toggle("on", b.dataset.main === navKey));
   if (isLink() && (view === "book" || view === "write")) {
     const nextH = view === "write" ? "#write" + (arg ? "/" + arg : "") : "#book" + (arg ? "/" + arg : "");
     JOIN_NEXT = nextH;
@@ -3724,48 +3830,160 @@ async function renderGtSongBar(song) {
   };
 }
 
-/* ---------------- 합주 녹음 통합 탭 (rehearsals.py, 2026-12-20e) ---------------- */
-let REH = { sessions: [], band: "", sid: "", file: "", focusOnly: false, rate: 1, loop: { a: null, b: null, on: false }, editFile: "", delArm: "", uploadOpen: false, gtOpen: false, diPairs: [] };
+/* ---------------- 합주 녹음 통합 스튜디오 + 곡 내 소스 스위처 (rehearsals.py, 2026-12-30a) ---------------- */
+const REH_STEM_LABEL = { vocals: "보컬", drums: "드럼", bass: "베이스", guitar: "기타", piano: "키보드", other: "기타악기" };
+const REH_ROLES = ["전체", "보컬", "기타1", "기타2", "베이스", "드럼", "키보드"];
+let REH = {
+  sessions: [], band: "", sid: "", file: "", focusOnly: false, rate: 1,
+  loop: { a: null, b: null, on: false }, editFile: "", delArm: "",
+  uploadOpen: false, uploadMode: "single", asPreview: null,
+  gtOpen: false, pinRole: "전체", pinFilter: "", sepPoll: null,
+  stemMix: {}, useStems: false, stemAudios: {}, masterStem: null,
+};
+let REH_INLINE_SRC = "orig";
 function rehFileUrl(sid, fn) { return `${SRV}/files/reh/${encodeURIComponent(sid)}/${encodeURIComponent(fn)}?t=${encodeURIComponent(AUTH?.ftoken || AUTH?.token || "")}`; }
-function rehStop() { const a = $("#rehAudio"); if (a) { a.pause(); a.removeAttribute("src"); try { a.load(); } catch {} } }
+function rehStemUrl(sid, slug, stem) { return `${SRV}/files/reh/${encodeURIComponent(sid)}/stems/${encodeURIComponent(slug)}/${encodeURIComponent(stem)}.mp3?t=${encodeURIComponent(AUTH?.ftoken || AUTH?.token || "")}`; }
+function rehStopStems() {
+  Object.values(REH.stemAudios || {}).forEach(a => { try { a.pause(); a.removeAttribute("src"); a.load(); } catch {} });
+  REH.stemAudios = {}; REH.masterStem = null;
+}
+function rehStop() {
+  clearTimeout(REH.sepPoll);
+  const a = $("#rehAudio"); if (a) { a.pause(); a.removeAttribute("src"); try { a.load(); } catch {} }
+  rehStopStems();
+}
 function rehLoopKey(sid, fn) { return `rehLoop:${sid}:${fn}`; }
 function rehSaveLoop() { if (REH.sid && REH.file) LS.set(rehLoopKey(REH.sid, REH.file), REH.loop); }
+function rehMixKey(sid, fn) { return `rehMix:${sid}:${fn}`; }
+function rehActiveTime() {
+  if (REH.useStems && REH.masterStem) return REH.masterStem.currentTime || 0;
+  return $("#rehAudio")?.currentTime || 0;
+}
+function rehActiveDur(curTr) {
+  if (REH.useStems && REH.masterStem && Number.isFinite(REH.masterStem.duration) && REH.masterStem.duration > 0) return REH.masterStem.duration;
+  const a = $("#rehAudio");
+  if (a && Number.isFinite(a.duration) && a.duration > 0) return a.duration;
+  return curTr?.analysis?.duration_sec || curTr?.duration_sec || 0;
+}
+function rehSeekTo(t, curTr) {
+  const d = rehActiveDur(curTr);
+  const nt = Math.max(0, d > 0 ? Math.min(d, t) : t);
+  if (REH.useStems && REH.masterStem) {
+    Object.values(REH.stemAudios).forEach(a => { try { a.currentTime = nt; } catch {} });
+  } else {
+    const a = $("#rehAudio"); if (a) a.currentTime = nt;
+  }
+  rehDrawWave(curTr);
+}
 function rehUpdateLoopUI() {
   const el = $("#rehLoopTxt"), btn = $("#rehLoopTog");
   const { a, b, on } = REH.loop;
   if (el) el.textContent = a != null || b != null ? `A ${a != null ? fmt(a) : "-"} · B ${b != null ? fmt(b) : "-"}` : "구간 없음";
   if (btn) { btn.textContent = on ? "🔁 반복 ON" : "🔁 반복 OFF"; btn.classList.toggle("pri", !!on); }
 }
-function rehSetLoopPt(which) {
-  const aEl = $("#rehAudio"); if (!aEl || !REH.file) return;
-  const t = Math.round((aEl.currentTime || 0) * 10) / 10;
+function rehSetLoopPt(which, curTr) {
+  if (!REH.file) return;
+  const t = Math.round(rehActiveTime() * 10) / 10;
   if (which === "a") { REH.loop.a = t; if (REH.loop.b != null && REH.loop.b <= t) REH.loop.b = null; }
   else { REH.loop.b = t; if (REH.loop.a == null) REH.loop.a = 0; if (REH.loop.b <= REH.loop.a) { REH.loop.a = Math.max(0, t - 5); } REH.loop.on = true; }
-  rehSaveLoop(); rehUpdateLoopUI(); toast(`${which.toUpperCase()} 지점 ${fmt(t)}`, 1100);
+  rehSaveLoop(); rehUpdateLoopUI(); rehDrawWave(curTr); toast(`${which.toUpperCase()} 지점 ${fmt(t)}`, 1100);
 }
 function rehToggleLoop() {
   if (REH.loop.a == null || REH.loop.b == null) return toast("먼저 A·B 지점을 잡아 주세요", 1600);
   REH.loop.on = !REH.loop.on; rehSaveLoop(); rehUpdateLoopUI();
   toast(REH.loop.on ? "A-B 구간 반복 켜짐" : "A-B 구간 반복 꺼짐", 1100);
 }
+function rehDrawWave(curTr) {
+  const cv = $("#rehWave"); if (!cv || !curTr) return;
+  const peaks = curTr.analysis?.peaks || [];
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = cv.clientWidth || 300, h = cv.clientHeight || 68;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  }
+  const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const cs = getComputedStyle(document.documentElement);
+  const accent = cs.getPropertyValue("--accent").trim() || "#19d3b5";
+  const mute = cs.getPropertyValue("--line").trim() || "#3a424b";
+  const warn = cs.getPropertyValue("--warn").trim() || "#f2b84b";
+  const dur = rehActiveDur(curTr) || 1;
+  const cur = rehActiveTime();
+  // A-B loop shade
+  if (REH.loop.a != null && REH.loop.b != null) {
+    const x0 = Math.max(0, (REH.loop.a / dur) * w), x1 = Math.min(w, (REH.loop.b / dur) * w);
+    ctx.fillStyle = "rgba(25,211,181,0.16)";
+    ctx.fillRect(x0, 0, Math.max(2, x1 - x0), h);
+  }
+  // bars
+  const n = peaks.length || 60;
+  const bw = w / n;
+  for (let i = 0; i < n; i++) {
+    const v = peaks.length ? (peaks[i] / 100) : (0.18 + 0.12 * Math.sin(i * 0.45));
+    const bh = Math.max(3, v * (h - 14));
+    const x = i * bw;
+    ctx.fillStyle = (x / w) <= (cur / dur) ? accent : mute;
+    ctx.fillRect(x + 1, (h - bh) / 2, Math.max(1.5, bw - 2), bh);
+  }
+  // pin markers
+  (curTr.pins || []).forEach(p => {
+    const px = Math.min(w - 2, Math.max(2, (p.t / dur) * w));
+    ctx.fillStyle = warn;
+    ctx.fillRect(px - 1, 0, 2, h);
+    ctx.beginPath(); ctx.arc(px, 7, 4, 0, Math.PI * 2); ctx.fill();
+  });
+  // playhead
+  const cx = Math.min(w - 1, Math.max(1, (cur / dur) * w));
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(cx - 1, 0, 2, h);
+}
 async function loadSongRehChips(songId) {
+  REH_INLINE_SRC = "orig";
+  const sw = $("#srcSwBar"), ib = $("#rehInlineBox");
+  if (sw) { sw.hidden = true; sw.innerHTML = ""; }
+  if (ib) { const a = ib.querySelector("audio"); if (a) a.pause(); ib.hidden = true; ib.innerHTML = ""; }
   try {
     const r = await api(`/api/songs/${encodeURIComponent(songId)}/rehearsals`);
     const items = r?.items || [];
     if (!items.length || P.song?.id !== songId) return;
-    const chips = $("#sChips"); if (!chips) return;
-    chips.querySelectorAll(".reh-chip").forEach(x => x.remove());
-    items.slice(0, 3).forEach(h => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "chip reh-chip";
-      b.textContent = `🎙 합주 ${h.date || h.session_id}`;
-      b.onclick = () => showMain("rehearsals", `${h.session_id}/${h.file}`);
-      chips.appendChild(b);
-    });
+    if (sw) {
+      sw.hidden = false;
+      sw.className = "src-sw";
+      sw.innerHTML = `<span class="lbl">🎧 소스</span>` +
+        `<button type="button" class="btn xs on" data-sw="orig">원곡 스템</button>` +
+        items.slice(0, 4).map((h, i) => `<button type="button" class="btn xs" data-sw="${i}">🎙 ${esc(h.date || h.session_id)}${h.stems?.length ? " · 6스템" : ""}</button>`).join("") +
+        `<button type="button" class="btn xs" id="swGoReh" style="margin-left:auto">합주 스튜디오 ↗</button>`;
+      sw.querySelector("#swGoReh").onclick = () => showMain("rehearsals", `${items[0].session_id}/${items[0].file}`);
+      sw.querySelectorAll("[data-sw]").forEach(btn => btn.onclick = () => {
+        const k = btn.dataset.sw;
+        sw.querySelectorAll("[data-sw]").forEach(x => x.classList.toggle("on", x === btn));
+        if (k === "orig") {
+          REH_INLINE_SRC = "orig";
+          if (ib) { const a = ib.querySelector("audio"); if (a) a.pause(); ib.hidden = true; ib.innerHTML = ""; }
+          return;
+        }
+        if (P.playing) setPlaying(false);
+        const h = items[+k]; REH_INLINE_SRC = h;
+        if (!ib) return;
+        ib.hidden = false; ib.className = "reh-inline";
+        ib.innerHTML = `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <b class="small">🎙 ${esc(h.date)} 합주 · ${esc(h.title)}</b>
+          ${h.analysis?.bpm ? `<span class="reh-bpm"><b>${h.analysis.bpm}</b> BPM · 편차 ${h.analysis.drift ?? 0}</span>` : ""}
+          <span style="flex:1"></span>
+          <button type="button" class="btn xs pri" id="ibOpenFull">${h.stems?.length ? "🎛 6스템 음소거로 열기" : "합주 스튜디오에서 열기"}</button>
+          <button type="button" class="btn xs" id="ibClose">원곡으로</button>
+        </div>
+        <audio controls preload="metadata" src="${rehFileUrl(h.session_id, h.file)}"></audio>
+        ${h.note ? `<div class="small mute">${esc(h.note)}</div>` : ""}`;
+        ib.querySelector("#ibOpenFull").onclick = () => showMain("rehearsals", `${h.session_id}/${h.file}`);
+        ib.querySelector("#ibClose").onclick = () => sw.querySelector('[data-sw="orig"]').click();
+      });
+    }
   } catch {}
 }
 async function rehMount(arg) {
   const box = $("#vReh"); if (!box) return;
+  clearTimeout(REH.sepPoll);
   await bandsReady();
   box.innerHTML = `<div class="mute" style="padding:20px">합주 녹음 불러오는 중…</div>`;
   let sess = [];
@@ -3774,7 +3992,6 @@ async function rehMount(arg) {
   REH.sessions = sess;
   let targetSid = "", targetFile = "";
   if (arg) { const parts = String(arg).split("/"); targetSid = parts[0] || ""; targetFile = parts.slice(1).join("/") || ""; }
-  const bandsIn = [...new Map(sess.map(s => [s.band, s.band_name || s.band])).entries()];
   if (targetSid) {
     const hit = sess.find(s => s.id === targetSid);
     if (hit) { REH.sid = hit.id; REH.band = hit.band; if (targetFile) REH.file = targetFile; }
@@ -3793,20 +4010,98 @@ async function rehMount(arg) {
   } else location.hash = "rehearsals";
   gtProbe().then(ok => { if (ok && MAIN === "rehearsals") rehDrawGtPanel(); });
   rehRender();
+  const curTr = curSess?.tracks.find(t => t.file === REH.file);
+  if (curTr?.sep_state === "working") rehScheduleSepPoll();
+}
+function rehScheduleSepPoll() {
+  clearTimeout(REH.sepPoll);
+  REH.sepPoll = setTimeout(async () => {
+    if (MAIN !== "rehearsals") return;
+    try {
+      const r = await api("/api/rehearsals");
+      REH.sessions = r?.sessions || [];
+      const s = REH.sessions.find(x => x.id === REH.sid);
+      const t = s?.tracks.find(x => x.file === REH.file);
+      rehRender();
+      if (t?.sep_state === "working") rehScheduleSepPoll();
+      else if (t?.sep_state === "done") toast("🎛 합주 악기별 스템 분리 완료! 이제 음소거 연습 가능해요", 3000);
+    } catch {}
+  }, 5000);
+}
+function rehApplyStemMix(curTr) {
+  const stems = curTr?.stems || [];
+  if (!stems.length) return;
+  const anySolo = stems.some(st => REH.stemMix[st]?.solo);
+  stems.forEach(st => {
+    const a = REH.stemAudios[st]; if (!a) return;
+    const m = REH.stemMix[st] || { vol: 1, mute: false, solo: false };
+    a.muted = anySolo ? !m.solo : !!m.mute;
+    a.volume = Math.max(0, Math.min(1, m.vol ?? 1));
+    a.playbackRate = REH.rate;
+  });
+  LS.set(rehMixKey(REH.sid, REH.file), REH.stemMix);
+}
+function rehSetupStemAudios(curSess, curTr) {
+  rehStopStems();
+  const stems = curTr?.stems || [];
+  if (!stems.length || !REH.useStems) return;
+  stems.forEach(st => {
+    const a = document.createElement("audio");
+    a.preload = "auto";
+    a.src = rehStemUrl(curSess.id, curTr.stems_slug, st);
+    a.playbackRate = REH.rate;
+    REH.stemAudios[st] = a;
+  });
+  REH.masterStem = REH.stemAudios[stems[0]];
+  rehApplyStemMix(curTr);
+  if (REH.masterStem) {
+    REH.masterStem.ontimeupdate = () => {
+      const mt = REH.masterStem.currentTime || 0;
+      if (REH.loop.on && REH.loop.a != null && REH.loop.b != null && mt >= REH.loop.b) {
+        rehSeekTo(REH.loop.a, curTr); return;
+      }
+      // Drift sync
+      stems.slice(1).forEach(st => {
+        const oa = REH.stemAudios[st];
+        if (oa && !oa.paused && Math.abs((oa.currentTime || 0) - mt) > 0.12) {
+          try { oa.currentTime = mt; } catch {}
+        }
+      });
+      const tm = $("#rehStemTime");
+      if (tm) tm.textContent = `${fmt(mt)} / ${fmt(rehActiveDur(curTr))}`;
+      rehDrawWave(curTr);
+    };
+    REH.masterStem.onended = () => {
+      Object.values(REH.stemAudios).forEach(a => a.pause());
+      const pb = $("#rehStemPlay"); if (pb) pb.textContent = "▶ 재생";
+    };
+  }
 }
 function rehRender() {
   const box = $("#vReh"); if (!box) return;
+  rehStopStems();
   const sess = REH.sessions || [];
   const bandsIn = [...new Map([...BANDS.map(b => [b.key, b.name]), ...sess.map(s => [s.band, s.band_name || s.band])]).entries()];
   const filtered = REH.band ? sess.filter(s => s.band === REH.band) : sess;
   const curSess = filtered.find(s => s.id === REH.sid) || null;
   const tracks = curSess ? curSess.tracks.filter(t => !REH.focusOnly || t.focus) : [];
   const curTr = curSess?.tracks.find(t => t.file === REH.file) || tracks[0] || null;
+  const hasStems = !!(curTr?.stems?.length);
+  if (!hasStems) REH.useStems = false;
+  if (hasStems) {
+    const sv = LS.get(rehMixKey(REH.sid, REH.file), null) || {};
+    REH.stemMix = {};
+    curTr.stems.forEach(st => { REH.stemMix[st] = sv[st] || { vol: 1, mute: false, solo: false }; });
+  }
   const canEd = can("edit") && !isLink(), canDel = can("manage");
   const today = new Date().toISOString().slice(0, 10);
   const bandOpts = `<option value="">전체 밴드</option>` + bandsIn.map(([k, n]) => `<option value="${esc(k)}" ${REH.band === k ? "selected" : ""}>${esc(n)}</option>`).join("");
   const sessOpts = filtered.length ? filtered.map(s => `<option value="${esc(s.id)}" ${s.id === REH.sid ? "selected" : ""}>[${esc(s.band_name || s.band)}] ${esc(s.label || s.date)} (${s.tracks.length}곡)</option>`).join("") : `<option value="">녹음 없음</option>`;
   const upBandDef = REH.band || AUTH?.band || bandsIn[0]?.[0] || "ash";
+  const pinsFiltered = (curTr?.pins || []).filter(p => !REH.pinFilter || p.role === REH.pinFilter);
+  const an = curTr?.analysis;
+  const bpmHtml = an?.bpm ? `<span class="reh-bpm"><b>${an.bpm}</b> BPM${an.drift != null ? ` · 편차 ${an.drift}` : ""}${an.jitter_pct != null ? ` · 지터 ${an.jitter_pct}%` : ""}</span>` : "";
+
   box.innerHTML = `<div class="reh-head">
       <h1 style="font-size:21px;margin:0;flex:1;min-width:140px">🎙 합주 녹음</h1>
       ${bandsIn.length > 1 || isAdmin() ? `<select id="rehBand">${bandOpts}</select>` : ""}
@@ -3816,28 +4111,59 @@ function rehRender() {
     </div>
     <div id="rehGtHost"></div>
     ${canEd && REH.uploadOpen ? `<div class="wcard" id="rehUpCard" style="margin:8px 0">
-      <b style="font-size:14px">⬆ 합주 녹음 올리기</b>
-      <div class="small mute" style="margin:2px 0 8px">애쉬만루트 · 키니피 등 어느 밴드든 날짜별로 저장돼요. 곡 제목이 분석곡과 비슷하면 자동으로 이어집니다.</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-        ${isAdmin() ? `<select id="ruBand">${bandsIn.map(([k, n]) => `<option value="${esc(k)}" ${k === upBandDef ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>` : `<span class="pchip">${esc(bandsIn.find(x => x[0] === upBandDef)?.[1] || upBandDef)}</span>`}
-        <input id="ruDate" type="date" value="${today}" style="height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:0 8px">
-        <input id="ruTitle" placeholder="곡 제목 (비우면 파일명)" style="flex:1;min-width:140px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:0 8px">
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+        <button class="btn xs ${REH.uploadMode === "single" ? "pri" : ""}" data-um="single">⬆ 단일 트랙 올리기</button>
+        <button class="btn xs ${REH.uploadMode === "auto" ? "pri" : ""}" data-um="auto">✂️ 통녹음 자동 자르기</button>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px">
-        <input id="ruNote" placeholder="합주 메모 (예: 브릿지 박자 맞춤)" style="flex:1;min-width:160px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:0 8px">
-        <label class="small" style="display:inline-flex;align-items:center;gap:4px"><input id="ruFocus" type="checkbox" style="width:auto">⭐ 핵심</label>
-        <input id="ruFile" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.webm" style="max-width:220px">
-        <button class="btn sm pri" id="ruGo">업로드</button>
-      </div>
+      ${REH.uploadMode === "single" ? `
+        <div class="small mute" style="margin:2px 0 8px">곡별 녹음을 날짜 폴더에 저장해요. 제목이 분석곡과 비슷하면 자동으로 이어집니다.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+          ${isAdmin() ? `<select id="ruBand">${bandsIn.map(([k, n]) => `<option value="${esc(k)}" ${k === upBandDef ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>` : `<span class="pchip">${esc(bandsIn.find(x => x[0] === upBandDef)?.[1] || upBandDef)}</span>`}
+          <input id="ruDate" type="date" value="${today}" style="height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);padding:0 8px">
+          <input id="ruTitle" placeholder="곡 제목 (비우면 파일명)" style="flex:1;min-width:140px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);padding:0 8px">
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px">
+          <input id="ruNote" placeholder="합주 메모 (예: 브릿지 박자 맞춤)" style="flex:1;min-width:160px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);padding:0 8px">
+          <label class="small" style="display:inline-flex;align-items:center;gap:4px"><input id="ruFocus" type="checkbox" style="width:auto">⭐ 핵심</label>
+          <input id="ruFile" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.webm" style="max-width:220px">
+          <button class="btn sm pri" id="ruGo">업로드</button>
+        </div>` : `
+        <div class="small mute" style="margin:2px 0 8px">통으로 녹음한 합주 파일(.m4a/.mp3/.wav)을 올리면 <b>무음 + 조용한 피아노 인트로 보존(sfm)</b>으로 곡 경계를 자동 찾아 드려요.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+          ${isAdmin() ? `<select id="asBand">${bandsIn.map(([k, n]) => `<option value="${esc(k)}" ${k === upBandDef ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>` : `<span class="pchip">${esc(bandsIn.find(x => x[0] === upBandDef)?.[1] || upBandDef)}</span>`}
+          <input id="asDate" type="date" value="${REH.asPreview?.date || today}" style="height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);padding:0 8px">
+          <input id="asFile" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.webm" style="max-width:240px">
+          <button class="btn sm pri" id="asPreviewBtn">구간 자동 찾기</button>
+        </div>
+        ${REH.asPreview ? `<div class="as-tbl" id="asTbl">
+          <div class="small"><b>검출된 구간 ${REH.asPreview.cuts.length}개</b> (원본 ${fmt(REH.asPreview.total_sec)} · 체크한 구간만 160k MP3로 저장)</div>
+          ${REH.asPreview.cuts.map((c, idx) => `<div class="as-row" data-asi="${idx}">
+            <input type="checkbox" data-ak="keep" ${c.keep ? "checked" : ""} style="width:auto">
+            <input type="number" step="0.5" data-ak="start" value="${c.start}" style="width:68px" title="시작(초)">
+            <span class="mute">~</span>
+            <input type="number" step="0.5" data-ak="end" value="${c.end}" style="width:68px" title="끝(초)">
+            <span class="small mute">(${esc(c.duration)})</span>
+            <input type="text" data-ak="title" value="${esc(c.suggested_title)}" style="flex:1;min-width:130px" placeholder="곡 제목">
+            <select data-ak="ml_id" style="max-width:150px"><option value="">원곡 미연결</option>${LIB.map(s => `<option value="${esc(s.id)}" ${c.ml_id === s.id ? "selected" : ""}>${esc(s.title)}</option>`).join("")}</select>
+          </div>`).join("")}
+          <div style="display:flex;gap:6px;margin-top:4px"><button class="btn sm pri" id="asCommitBtn">✅ 일괄 저장</button><button class="btn sm" id="asCancelBtn">취소</button></div>
+        </div>` : ""}`}
     </div>` : ""}
     ${curSess && curTr ? `<div class="reh-player">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <b style="font-size:15px;flex:1;min-width:150px">${curTr.focus ? "⭐ " : ""}${esc(curTr.title)}</b>
+        ${bpmHtml}
         ${curTr.rig ? `<span class="pchip">${esc(curTr.rig)}</span>` : ""}${curTr.pickup ? `<span class="pchip">${esc(curTr.pickup)}</span>` : ""}
         <span class="small mute">${esc(curTr.duration || "")}</span>
       </div>
       ${curTr.note ? `<div class="small mute" style="margin-top:3px">${esc(curTr.note)}</div>` : ""}
-      <audio id="rehAudio" controls preload="metadata" src="${rehFileUrl(curSess.id, curTr.file)}"></audio>
+      <div class="reh-wave-wrap" title="클릭해 위치 이동 (노란 점 = 피드백 핀)"><canvas id="rehWave"></canvas></div>
+      ${REH.useStems && hasStems ? `
+        <div class="reh-bar" style="margin:6px 0">
+          <button class="btn sm pri" id="rehStemPlay">▶ 재생</button>
+          <span class="small mute" id="rehStemTime" style="font-family:ui-monospace,monospace">0:00 / ${esc(curTr.duration || "")}</span>
+          <button class="btn xs" id="rehModeOrig" style="margin-left:auto">단일 음원으로</button>
+        </div>` : `<audio id="rehAudio" controls preload="metadata" src="${rehFileUrl(curSess.id, curTr.file)}"></audio>`}
       <div class="reh-bar">
         ${[0.75, 0.85, 1, 1.1].map(r => `<button class="btn xs ${Math.abs(REH.rate - r) < 0.01 ? "pri" : ""}" data-rr="${r}">${Math.round(r * 100)}%</button>`).join("")}
         <span style="flex:1"></span>
@@ -3849,13 +4175,56 @@ function rehRender() {
       </div>
       <div class="reh-bar" style="margin-top:6px">
         ${curTr.ml_id ? `<button class="btn xs pri" id="rehOpenSong">🎸 원곡 스템 열기</button>` : ""}
+        ${hasStems && !REH.useStems ? `<button class="btn xs pri" id="rehModeStems">🎛 6스템 음소거 켜기</button>` : ""}
+        ${!hasStems && canEd && curTr.sep_state !== "working" ? `<button class="btn xs" id="rehSepBtn">🎛 악기별 음소거 준비 (스템 분리)</button>` : ""}
+        ${curTr.sep_state === "working" ? `<span class="small" style="color:var(--warn)">⏳ 스템 분리 중… ${esc(curTr.sep_detail || "")}</span>` : ""}
+        ${curTr.sep_state === "error" ? `<span class="small" style="color:var(--err)">분리 실패: ${esc(curTr.sep_detail || "")}</span>` : ""}
+        ${canEd ? `<button class="btn xs" id="rehAnBtn">📊 ${an ? "박자 재분석" : "파형·박자 분석"}</button>` : ""}
         <button class="btn xs" id="rehOpenRhy">🥁 리듬 트레이너</button>
-        <span class="small mute" style="margin-left:auto">Space 재생 · ←/→ ±5초 · A/B/L 구간반복</span>
       </div>
-    </div>` : `<div class="empty" style="margin-top:14px">${REH.focusOnly ? "핵심 표시된 트랙이 없어요." : "이 밴드의 합주 녹음이 아직 없어요. 위 ⬆ 올리기에서 첫 녹음을 추가해 보세요."}</div>`}
+      ${hasStems && REH.useStems ? `<div class="reh-stems">
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+          <span class="small mute">프리셋:</span>
+          <button class="btn xs" data-rsp="noGtr">🎸 내 기타 끄기</button>
+          <button class="btn xs" data-rsp="noVox">🎤 보컬 끄기</button>
+          <button class="btn xs" data-rsp="drumsOnly">🥁 드럼만</button>
+          <button class="btn xs" data-rsp="all">↺ 전체</button>
+        </div>
+        ${curTr.stems.map(st => {
+          const m = REH.stemMix[st] || { vol: 1, mute: false, solo: false };
+          return `<div class="reh-stem-row" data-rs="${st}">
+            <span class="nm">${REH_STEM_LABEL[st] || st}</span>
+            <button class="btn xs ${m.mute ? "on" : ""}" data-rsm="${st}">M</button>
+            <button class="btn xs ${m.solo ? "pri" : ""}" data-rss="${st}">S</button>
+            <input type="range" min="0" max="1" step="0.02" value="${m.vol}" data-rsv="${st}">
+          </div>`;
+        }).join("")}
+      </div>` : ""}
+      <div class="reh-pins">
+        <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+          <b class="small">📍 구간 피드백 (${(curTr.pins || []).length})</b>
+          <button class="btn xs ${!REH.pinFilter ? "pri" : ""}" data-pf="">전체</button>
+          ${REH_ROLES.slice(1).filter(r => (curTr.pins || []).some(p => p.role === r)).map(r => `<button class="btn xs ${REH.pinFilter === r ? "pri" : ""}" data-pf="${esc(r)}">${esc(r)}</button>`).join("")}
+        </div>
+        ${canEd ? `<div style="display:flex;gap:5px;flex-wrap:wrap">
+          <select id="pinRole" style="height:30px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);font-size:12px">${REH_ROLES.map(r => `<option ${REH.pinRole === r ? "selected" : ""}>${r}</option>`).join("")}</select>
+          <input id="pinText" placeholder="현재 시점에 한 줄 피드백 추가 (Enter)" style="flex:1;min-width:160px;height:30px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);padding:0 8px;font-size:12.5px">
+          <button class="btn xs pri" id="pinAddBtn">📍 찍기</button>
+        </div>` : ""}
+        ${pinsFiltered.map(p => `<div class="reh-pin" data-pt="${p.t}">
+          <span class="ts">${fmt(p.t)}</span><span class="rl">${esc(p.role)}</span>
+          <span class="tx">${esc(p.text)}</span>${p.who ? `<span class="small mute">${esc(p.who)}</span>` : ""}
+          ${canEd ? `<button class="btn xs" data-pdel="${esc(p.id)}" title="핀 삭제">✕</button>` : ""}
+        </div>`).join("")}
+      </div>
+    </div>` : `<div class="empty" style="margin-top:14px">${REH.focusOnly ? "핵심 표시된 트랙이 없어요." : "이 밴드의 합주 녹음이 아직 없어요. 위 ⬆ 올리기에서 추가해 보세요."}</div>`}
     <div class="reh-list">${tracks.map(t => `<div class="reh-item ${curTr?.file === t.file ? "on" : ""}" data-rf="${esc(t.file)}">
       <div class="top"><span class="nm">${t.num}. ${t.focus ? "⭐ " : ""}${esc(t.title)}</span>
-        ${t.rig ? `<span class="pchip">${esc(t.rig)}</span>` : ""}${t.ml_id ? `<span class="pchip" style="border-color:var(--accent);color:var(--accent)">스템 연결</span>` : ""}
+        ${t.stems?.length ? `<span class="pchip" style="border-color:var(--accent);color:var(--accent)">6스템</span>` : ""}
+        ${t.analysis?.bpm ? `<span class="pchip">${t.analysis.bpm} BPM</span>` : ""}
+        ${t.pins?.length ? `<span class="pchip">📍${t.pins.length}</span>` : ""}
+        ${t.rig ? `<span class="pchip">${esc(t.rig)}</span>` : ""}
+        ${t.ml_id ? `<span class="pchip" style="border-color:var(--accent);color:var(--accent)">원곡 연결</span>` : ""}
         <span class="small mute">${esc(t.duration || (t.size_mb ? t.size_mb + "MB" : ""))}</span></div>
       ${t.note ? `<div class="meta">${esc(t.note)}</div>` : ""}
       <div class="acts">
@@ -3876,13 +4245,15 @@ function rehRender() {
       </div>` : ""}
     </div>`).join("")}</div>`;
   rehBind(curSess, curTr);
+  rehDrawWave(curTr);
   rehDrawGtPanel();
 }
 function rehBind(curSess, curTr) {
   if ($("#rehBand")) $("#rehBand").onchange = e => { REH.band = e.target.value; REH.sid = ""; REH.file = ""; REH.editFile = ""; rehMount(); };
-  if ($("#rehSess")) $("#rehSess").onchange = e => { REH.sid = e.target.value; REH.file = ""; REH.editFile = ""; REH.delArm = ""; const s = REH.sessions.find(x => x.id === REH.sid); if (s?.tracks[0]) REH.file = s.tracks[0].file; REH.loop = Object.assign({ a: null, b: null, on: false }, REH.sid && REH.file ? LS.get(rehLoopKey(REH.sid, REH.file), null) || {} : {}); rehRender(); };
+  if ($("#rehSess")) $("#rehSess").onchange = e => { REH.sid = e.target.value; REH.file = ""; REH.editFile = ""; REH.delArm = ""; REH.useStems = false; const s = REH.sessions.find(x => x.id === REH.sid); if (s?.tracks[0]) REH.file = s.tracks[0].file; REH.loop = Object.assign({ a: null, b: null, on: false }, REH.sid && REH.file ? LS.get(rehLoopKey(REH.sid, REH.file), null) || {} : {}); rehRender(); };
   if ($("#rehFocus")) $("#rehFocus").onclick = () => { REH.focusOnly = !REH.focusOnly; rehRender(); };
   if ($("#rehUpTog")) $("#rehUpTog").onclick = () => { REH.uploadOpen = !REH.uploadOpen; rehRender(); };
+  $$("#vReh [data-um]").forEach(b => b.onclick = () => { REH.uploadMode = b.dataset.um; rehRender(); });
   if ($("#ruGo")) $("#ruGo").onclick = async () => {
     const f = $("#ruFile")?.files?.[0]; if (!f) return toast("오디오 파일을 골라 주세요");
     const date = $("#ruDate")?.value || new Date().toISOString().slice(0, 10);
@@ -3900,26 +4271,160 @@ function rehBind(curSess, curTr) {
     } catch (e) { toast("업로드 실패: " + e.message, 4000); }
     finally { done(); }
   };
-  const aEl = $("#rehAudio");
-  if (aEl) {
-    aEl.playbackRate = REH.rate;
-    aEl.ontimeupdate = () => {
-      if (REH.loop.on && REH.loop.a != null && REH.loop.b != null && aEl.currentTime >= REH.loop.b) {
-        aEl.currentTime = REH.loop.a;
+  if ($("#asPreviewBtn")) $("#asPreviewBtn").onclick = async () => {
+    const f = $("#asFile")?.files?.[0]; if (!f) return toast("통녹음 파일을 골라 주세요");
+    const date = $("#asDate")?.value || new Date().toISOString().slice(0, 10);
+    const band = $("#asBand")?.value || REH.band || AUTH?.band || "ash";
+    const fd = new FormData(); fd.append("band", band); fd.append("date", date); fd.append("file", f);
+    const done = busy("무음 · 조용한 인트로(sfm) 기준으로 곡 경계 분석 중…");
+    try {
+      const r = await api("/api/rehearsals/auto-split", { method: "POST", body: fd });
+      REH.asPreview = r;
+      if (!LIB.length) api("/api/songs").then(l => { LIB = l; rehRender(); }).catch(() => {});
+      else rehRender();
+      toast(`구간 ${r.cuts?.length || 0}개를 찾았어요! 확인 후 일괄 저장을 눌러 주세요`);
+    } catch (e) { toast("자동 분리 분석 실패: " + e.message, 4500); }
+    finally { done(); }
+  };
+  if ($("#asCancelBtn")) $("#asCancelBtn").onclick = () => { REH.asPreview = null; rehRender(); };
+  if ($("#asCommitBtn") && REH.asPreview) $("#asCommitBtn").onclick = async () => {
+    const rows = $$("#asTbl .as-row");
+    const cuts = rows.map(row => ({
+      keep: row.querySelector('[data-ak="keep"]').checked,
+      start: parseFloat(row.querySelector('[data-ak="start"]').value) || 0,
+      end: parseFloat(row.querySelector('[data-ak="end"]').value) || 0,
+      title: row.querySelector('[data-ak="title"]').value.trim(),
+      ml_id: row.querySelector('[data-ak="ml_id"]').value,
+    }));
+    const done = busy("160k MP3로 일괄 자르는 중… (수 초~수십 초)");
+    try {
+      const r = await api("/api/rehearsals/auto-split", jsonOpt("POST", {
+        mode: "commit", token: REH.asPreview.token, band: REH.asPreview.band,
+        date: $("#asDate")?.value || REH.asPreview.date, cuts,
+      }));
+      toast(`✅ ${r.created?.length || 0}곡 분리 저장 완료!`);
+      REH.asPreview = null; REH.uploadOpen = false;
+      rehMount(r.session_id);
+    } catch (e) { toast("일괄 저장 실패: " + e.message, 4500); }
+    finally { done(); }
+  };
+
+  if ($("#rehWave") && curTr) {
+    $("#rehWave").onclick = e => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+      const d = rehActiveDur(curTr);
+      if (d > 0) rehSeekTo(ratio * d, curTr);
+    };
+  }
+  if (REH.useStems && curTr?.stems?.length) {
+    rehSetupStemAudios(curSess, curTr);
+    const pb = $("#rehStemPlay");
+    if (pb) pb.onclick = () => {
+      const m = REH.masterStem; if (!m) return;
+      if (m.paused) {
+        const mt = m.currentTime || 0;
+        Object.values(REH.stemAudios).forEach(a => { try { if (Math.abs((a.currentTime || 0) - mt) > 0.08) a.currentTime = mt; a.play().catch(() => {}); } catch {} });
+        pb.textContent = "⏸ 일시정지";
+      } else {
+        Object.values(REH.stemAudios).forEach(a => a.pause());
+        pb.textContent = "▶ 재생";
       }
     };
-    rehUpdateLoopUI();
-    $$("#vReh [data-rr]").forEach(b => b.onclick = () => { REH.rate = +b.dataset.rr; aEl.playbackRate = REH.rate; $$("#vReh [data-rr]").forEach(x => x.classList.toggle("pri", +x.dataset.rr === REH.rate)); });
-    $("#rehSetA").onclick = () => rehSetLoopPt("a");
-    $("#rehSetB").onclick = () => rehSetLoopPt("b");
-    $("#rehLoopTog").onclick = rehToggleLoop;
-    $("#rehLoopClr").onclick = () => { REH.loop = { a: null, b: null, on: false }; rehSaveLoop(); rehUpdateLoopUI(); toast("구간 반복을 지웠어요", 1100); };
+    if ($("#rehModeOrig")) $("#rehModeOrig").onclick = () => { REH.useStems = false; rehRender(); };
+    $$("#vReh [data-rsm]").forEach(b => b.onclick = () => {
+      const st = b.dataset.rsm; REH.stemMix[st].mute = !REH.stemMix[st].mute;
+      b.classList.toggle("on", REH.stemMix[st].mute); rehApplyStemMix(curTr);
+    });
+    $$("#vReh [data-rss]").forEach(b => b.onclick = () => {
+      const st = b.dataset.rss; REH.stemMix[st].solo = !REH.stemMix[st].solo;
+      b.classList.toggle("pri", REH.stemMix[st].solo); rehApplyStemMix(curTr);
+    });
+    $$("#vReh [data-rsv]").forEach(inp => inp.oninput = () => {
+      REH.stemMix[inp.dataset.rsv].vol = +inp.value; rehApplyStemMix(curTr);
+    });
+    $$("#vReh [data-rsp]").forEach(b => b.onclick = () => {
+      const p = b.dataset.rsp;
+      curTr.stems.forEach(st => {
+        REH.stemMix[st] = p === "noGtr" ? { vol: 1, mute: st === "guitar", solo: false }
+          : p === "noVox" ? { vol: 1, mute: st === "vocals", solo: false }
+          : p === "drumsOnly" ? { vol: 1, mute: st !== "drums", solo: st === "drums" }
+          : { vol: 1, mute: false, solo: false };
+      });
+      rehApplyStemMix(curTr); rehRender();
+    });
+  } else {
+    const aEl = $("#rehAudio");
+    if (aEl) {
+      aEl.playbackRate = REH.rate;
+      aEl.ontimeupdate = () => {
+        if (REH.loop.on && REH.loop.a != null && REH.loop.b != null && aEl.currentTime >= REH.loop.b) {
+          aEl.currentTime = REH.loop.a;
+        }
+        rehDrawWave(curTr);
+      };
+      aEl.onloadedmetadata = () => rehDrawWave(curTr);
+    }
   }
+  rehUpdateLoopUI();
+  $$("#vReh [data-rr]").forEach(b => b.onclick = () => {
+    REH.rate = +b.dataset.rr;
+    if (REH.useStems) rehApplyStemMix(curTr);
+    else if ($("#rehAudio")) $("#rehAudio").playbackRate = REH.rate;
+    $$("#vReh [data-rr]").forEach(x => x.classList.toggle("pri", +x.dataset.rr === REH.rate));
+  });
+  if ($("#rehSetA")) $("#rehSetA").onclick = () => rehSetLoopPt("a", curTr);
+  if ($("#rehSetB")) $("#rehSetB").onclick = () => rehSetLoopPt("b", curTr);
+  if ($("#rehLoopTog")) $("#rehLoopTog").onclick = rehToggleLoop;
+  if ($("#rehLoopClr")) $("#rehLoopClr").onclick = () => { REH.loop = { a: null, b: null, on: false }; rehSaveLoop(); rehUpdateLoopUI(); rehDrawWave(curTr); toast("구간 반복을 지웠어요", 1100); };
+  if ($("#rehModeStems")) $("#rehModeStems").onclick = () => { REH.useStems = true; rehRender(); };
+  if ($("#rehSepBtn") && curSess && curTr) $("#rehSepBtn").onclick = async () => {
+    try {
+      await api(`/api/rehearsals/${encodeURIComponent(curSess.id)}/separate`, jsonOpt("POST", { file: curTr.file }));
+      curTr.sep_state = "working"; curTr.sep_detail = "악기별로 나누는 중…";
+      rehRender(); rehScheduleSepPoll();
+      toast("GPU로 합주 6스템 분리를 시작했어요 (약 1~2분)", 3000);
+    } catch (e) { toast("분리 시작 실패: " + e.message, 4000); }
+  };
+  if ($("#rehAnBtn") && curSess && curTr) $("#rehAnBtn").onclick = async () => {
+    const done = busy("파형 · 구간별 BPM 분석 중…");
+    try {
+      const r = await api(`/api/rehearsals/${encodeURIComponent(curSess.id)}/analyze`, jsonOpt("POST", { file: curTr.file }));
+      curTr.analysis = r.analysis; rehRender();
+      toast(`분석 완료: ${r.analysis.bpm} BPM (편차 ${r.analysis.drift ?? 0})`);
+    } catch (e) { toast("분석 실패: " + e.message, 4000); }
+    finally { done(); }
+  };
+  $$("#vReh [data-pf]").forEach(b => b.onclick = () => { REH.pinFilter = b.dataset.pf; rehRender(); });
+  if ($("#pinRole")) $("#pinRole").onchange = e => { REH.pinRole = e.target.value; };
+  const addPinGo = async () => {
+    if (!curSess || !curTr) return;
+    const tx = ($("#pinText")?.value || "").trim(); if (!tx) return toast("피드백 내용을 적어 주세요");
+    try {
+      const r = await api(`/api/rehearsals/${encodeURIComponent(curSess.id)}/pin`, jsonOpt("POST", {
+        file: curTr.file, t: rehActiveTime(), role: $("#pinRole")?.value || "전체", text: tx,
+      }));
+      curTr.pins = r.pins; rehRender(); toast("구간 피드백을 찍었어요");
+    } catch (e) { toast("저장 실패: " + e.message, 3500); }
+  };
+  if ($("#pinAddBtn")) $("#pinAddBtn").onclick = addPinGo;
+  if ($("#pinText")) $("#pinText").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addPinGo(); } };
+  $$("#vReh .reh-pin").forEach(el => el.onclick = e => {
+    if (e.target.closest("[data-pdel]")) return;
+    rehSeekTo(parseFloat(el.dataset.pt) || 0, curTr);
+  });
+  $$("#vReh [data-pdel]").forEach(b => b.onclick = async e => {
+    e.stopPropagation();
+    try {
+      const r = await api(`/api/rehearsals/${encodeURIComponent(curSess.id)}/pin?file=${encodeURIComponent(curTr.file)}&pin_id=${encodeURIComponent(b.dataset.pdel)}`, { method: "DELETE" });
+      curTr.pins = r.pins; rehRender();
+    } catch (err) { toast("삭제 실패: " + err.message, 3500); }
+  });
   if ($("#rehOpenSong") && curTr?.ml_id) $("#rehOpenSong").onclick = () => { RETURN_TO = { view: "rehearsals", arg: `${curSess.id}/${curTr.file}` }; openSong(curTr.ml_id); };
   if ($("#rehOpenRhy")) $("#rehOpenRhy").onclick = () => showMain("rhythm");
   $$("#vReh .reh-item").forEach(el => el.onclick = e => {
     if (e.target.closest("button") || e.target.closest(".reh-edit") || e.target.closest("input") || e.target.closest("select")) return;
-    REH.file = el.dataset.rf; REH.delArm = "";
+    REH.file = el.dataset.rf; REH.delArm = ""; REH.useStems = false; REH.pinFilter = "";
     REH.loop = Object.assign({ a: null, b: null, on: false }, LS.get(rehLoopKey(REH.sid, REH.file), null) || {});
     location.hash = `rehearsals/${encodeURIComponent(REH.sid)}/${encodeURIComponent(REH.file)}`;
     rehRender();
@@ -4274,7 +4779,7 @@ function bkLabRender(host) {
 }
 function bookTocDraw() {
   const ed = can("study"), done = bkDone(), order = bkOrder(), nDone = order.filter(id => done[id]).length, next = order.find(id => !done[id]) || order[0];
-  const bands = BK_SONGS?.bands || [], tab = BK_TAB === "songs" ? "songs" : BK_TAB === "lab" ? "lab" : "learn";
+  const bands = BK_SONGS?.bands || [], tab = BK_TAB === "songs" ? "songs" : BK_TAB === "lab" ? "lab" : BK_TAB === "rhythm" ? "rhythm" : "learn";
   const learn = () => (order.length ? `<div class="bkgo"><button class="btn pri" data-p="${next}">▶ ${nDone ? "이어서" : "처음부터"}: ${esc(BOOK.pages[next].title)}</button><span class="small mute">${nDone} / ${order.length} 쪽 읽음</span></div>` : "") +
     BOOK.chapters.map(ch => { const ids = ch.pages.filter(id => BOOK.pages[id] && (BOOK.pages[id].has || ed)); if (!ids.length && !ed) return "";
       return `<div class="ch">${esc(ch.title)}</div>` + (ids.length ? ids.map(id => { const p = BOOK.pages[id];
@@ -4297,14 +4802,15 @@ function bookTocDraw() {
       <button class="drill-btn" id="drillEar"><b>👂 귀 훈련 5문제</b><span>${esc(eAcc)}${est.misses?.length ? ` · 오답 ${est.misses.length}` : ""}</span></button>
       ${drillSong ? `<button class="drill-btn" data-ds="${drillSong.id}"><b>🎸 최근 곡 이론</b><span>${esc(drillSong.title)}</span></button>` : `<button class="drill-btn" data-dtab="songs"><b>🎸 합주곡 풀이</b><span>곡 목록 보기</span></button>`}
     </div></div>` : "";
-  $("#bookToc").innerHTML = `<h1>📖 음악 공부</h1>${drillHtml}<div class="bktabs"><button data-tab="learn" class="${tab === "learn" ? "on" : ""}">📖 차근차근</button><button data-tab="songs" class="${tab === "songs" ? "on" : ""}">🎸 합주곡 풀이</button><button data-tab="lab" class="${tab === "lab" ? "on" : ""}">🔍 코드 탐험</button></div>` +
-    (tab === "learn" ? (BOOK ? `<div class="lead">소리를 들으며 처음부터 차근차근. 한 쪽에 3분이면 돼요.</div>` + learn() : `<div class="mute" style="padding:20px">불러오는 중…</div>`) : tab === "songs" ? songs() : `<div id="bkLabHost"></div>`);
+  $("#bookToc").innerHTML = `<h1>📖 음악 공부</h1>${drillHtml}<div class="bktabs"><button data-tab="learn" class="${tab === "learn" ? "on" : ""}">📖 차근차근</button><button data-tab="songs" class="${tab === "songs" ? "on" : ""}">🎸 합주곡 풀이</button><button data-tab="lab" class="${tab === "lab" ? "on" : ""}">🔍 코드 탐험</button><button data-tab="rhythm" class="${tab === "rhythm" ? "on" : ""}">🥁 리듬 트레이너</button></div>` +
+    (tab === "learn" ? (BOOK ? `<div class="lead">소리를 들으며 처음부터 차근차근. 한 쪽에 3분이면 돼요.</div>` + learn() : `<div class="mute" style="padding:20px">불러오는 중…</div>`) : tab === "songs" ? songs() : tab === "rhythm" ? `<div id="bkRhyHost"></div>` : `<div id="bkLabHost"></div>`);
   labBindCards($("#bookToc"));
-  $$("#bookToc [data-tab]").forEach(b => b.onclick = () => { BK_TAB = b.dataset.tab; LS.set("bkTab", BK_TAB); bookTocDraw(); });
+  $$("#bookToc [data-tab]").forEach(b => b.onclick = () => { if (BK_TAB === "rhythm" && b.dataset.tab !== "rhythm") rtStop(); BK_TAB = b.dataset.tab; LS.set("bkTab", BK_TAB); bookTocDraw(); });
   $$("#bookToc [data-dtab]").forEach(b => b.onclick = () => { BK_TAB = b.dataset.dtab; LS.set("bkTab", BK_TAB); bookTocDraw(); });
   $$("#bookToc [data-dp]").forEach(b => b.onclick = () => bookOpen(b.dataset.dp));
   $$("#bookToc [data-ds]").forEach(b => b.onclick = () => bookSong(b.dataset.ds));
   if ($("#drillEar")) $("#drillEar").onclick = () => { BK_TAB = "lab"; LAB_TAB = "ear"; LAB_EAR.retryMode = false; LS.set("bkTab", "lab"); LS.set("labTab", "ear"); bookTocDraw(); };
+  if (tab === "rhythm") return rtMount($("#bkRhyHost"), null);
   if (tab === "lab") return bkLabRender($("#bkLabHost"));
   $$("#bookToc [data-p]").forEach(el => el.onclick = () => bookOpen(el.dataset.p));
   $$("#bookToc [data-s]").forEach(el => el.onclick = () => bookSong(el.dataset.s));
