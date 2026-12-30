@@ -1074,23 +1074,24 @@ footer{padding:24px 0 60px;color:var(--faint);font-size:12px;text-align:center}
 </dialog>
 <dialog id="reqDlg">
   <h3 style="margin:0 0 4px">🔔 기기 허용</h3>
-  <div class="small mute" style="margin-bottom:6px">친구가 이름을 적고 요청하면 여기 와요 (폰 알림도). 허용하면 그 기기만 · 고른 기간만큼 돼요. 회수하면 그 기기는 바로 막혀요.</div>
+  <div class="small mute" style="margin-bottom:6px"><b>베니 비서앱 승인함</b>에서 아케이드 · 포털 · 뮤직랩을 한곳에서 관리해요. 여기는 웹 예비 화면이며, 회수 · 일시정지 시 해당 기기가 바로 막혀요.</div>
   <div id="reqList"></div>
   <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn sm" id="reqClose">닫기</button></div>
 </dialog>
 <dialog id="permDlg">
-  <h3 style="margin:0 0 4px">🔐 권한 한눈에 보기</h3>
+  <h3 style="margin:0 0 4px">🔐 권한 한눈에 보기 (4단계)</h3>
   <table class="perm-tbl">
-    <thead><tr><th>기능</th><th>링크</th><th>허용 기기</th><th>관리자</th></tr></thead>
+    <thead><tr><th>기능</th><th>방문자</th><th>밴드 링크</th><th>허용 기기<br><small>(애쉬·키니피)</small></th><th>관리자</th></tr></thead>
     <tbody>
-      <tr><td>곡 듣기 · 코드 · 가사 · 타브</td><td class="ok">○</td><td class="ok">○</td><td class="ok">○</td></tr>
-      <tr><td>합주 녹음 듣기 · 리듬 트레이너</td><td class="ok">○</td><td class="ok">○</td><td class="ok">○</td></tr>
-      <tr><td>공부(이론 책 · 귀 훈련) · 작곡</td><td class="no">—</td><td class="ok">요청/허용</td><td class="ok">○</td></tr>
-      <tr><td>곡 추가 · 코드/녹음 메모 수정</td><td class="no">—</td><td class="ok">토글</td><td class="ok">○</td></tr>
-      <tr><td>멀티 밴드 전환 · 삭제 · 권한 관리</td><td class="no">—</td><td class="no">밴드 지정</td><td class="ok">○</td></tr>
+      <tr><td>곡 듣기 · 코드 · 가사 · 타브</td><td class="no">—</td><td class="ok">자기 밴드</td><td class="ok">지정 밴드</td><td class="ok">전체</td></tr>
+      <tr><td>합주 녹음 · 6스템 · 리듬</td><td class="no">—</td><td class="ok">자기 밴드</td><td class="ok">지정 밴드</td><td class="ok">전체</td></tr>
+      <tr><td>유튜브 곡 분석 추가</td><td class="no">—</td><td class="ok">자기 밴드</td><td class="ok">토글</td><td class="ok">○</td></tr>
+      <tr><td>공부(이론) · 작곡 · 메모</td><td class="no">—</td><td class="no">—</td><td class="ok">토글</td><td class="ok">○</td></tr>
+      <tr><td>악보 업로드 · AI 해설 · 삭제</td><td class="no">—</td><td class="no">—</td><td class="no">토글</td><td class="ok">○</td></tr>
+      <tr><td>밴드 전환 · 일시정지 · 권한</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="ok">○</td></tr>
     </tbody>
   </table>
-  <div class="small mute" style="margin-bottom:8px">아래 스위치는 <b>허용 기기(멤버)</b> 전체 기본값입니다. 기기별 밴드 지정은 🔔 기기 허용에서 바꿉니다.</div>
+  <div class="small mute" style="margin-bottom:8px">아래 스위치는 <b>허용 기기(멤버)</b> 전체 기본값입니다. 기기별 소속 밴드·일시정지·회수는 <b>베니 비서앱 승인함</b>(또는 🔔 기기 허용)에서 바꿉니다.</div>
   <div id="permList"></div>
   <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn sm" id="permClose">닫기</button></div>
 </dialog>
@@ -1132,7 +1133,7 @@ footer{padding:24px 0 60px;color:var(--faint);font-size:12px;text-align:center}
 
 <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.5.0/dist/alphaTab.min.js" defer></script>
 <script>
-const BUILD = "2026-12-30c";
+const BUILD = "2026-12-30d";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -1237,7 +1238,7 @@ const can = k => isAdmin() || !!PERMS?.perms?.[k] || !!PERMS?.mine?.[k]; // mine
 function applyPerms() {
   for (const k of ["add", "edit", "study", "manage"]) document.body.classList.toggle("no-" + k, !!AUTH && !can(k));
   $("#permBtn").hidden = $("#reqBtn").hidden = !isAdmin();
-  document.body.classList.toggle("link-only", isLink()); $("#linkReq").hidden = !isLink();
+  document.body.classList.toggle("link-only", isLink()); if ($("#linkReq")) $("#linkReq").hidden = true;
   const bkBtn = $('#mainnav [data-main="book"]'), wrBtn = $('#mainnav [data-main="write"]');
   if (bkBtn) bkBtn.textContent = isLink() ? "공부·리듬 🔒" : "공부·리듬";
   if (wrBtn) wrBtn.textContent = isLink() ? "작곡 🔒" : "작곡";
@@ -1295,26 +1296,33 @@ function joinDraw(r) {
   const box = $("#joinBox");
   if (r.status === "pending") {
     box.innerHTML = `<div>⏳ <b>${esc(r.name || LS.get("myName", ""))}</b> 님 요청을 보냈어요.</div>
-      <div class="small mute" style="margin:4px 0 8px">Benny 가 허용하면 이 화면이 저절로 열려요. 닫았다가 나중에 다시 와도 돼요.</div>
+      <div class="small mute" style="margin:4px 0 8px"><b>베니 비서앱 승인함</b>으로 요청을 보냈어요. Benny 가 허용하면 이 화면이 자동으로 열립니다.</div>
       <button type="button" class="btn xs" id="joinRe">이름 고쳐 다시 요청</button>`;
     $("#joinRe").onclick = () => { clearTimeout(JOINT); joinDraw(Object.assign({}, r, { status: "none" })); };
     return;
   }
   const bands = r.bands || [], my = LS.get("myBand", AUTH?.band || bands[0]?.key || "");
   const autoHint = !!LAST_BM;
+  const rawWant = LS.get("myWant", "always");
+  const wantDef = ["today", "week", "month", "always"].includes(rawWant) ? rawWant : "always";
   box.innerHTML = `<p class="small mute" style="margin-top:0">${autoHint
       ? `밴드 링크로 확인됐어요 — 이름만 적으면 <b>승인 대기 없이 바로</b> 들어옵니다.`
-      : `밴드매니저 합주곡의 <b>🎧 연습</b> 버튼으로 오면 그 밴드 곡 보기·분석은 바로 돼요. 전부 쓰려면 이름을 적고 요청해 주세요 — Benny 가 허용하면 이 기기에서 계속 쓸 수 있어요.`}</p>
+      : `방문자 요청은 <b>베니 비서앱 승인함</b>에서 확인 후 허용돼요 (아케이드와 같은 흐름). 밴드매니저 🎧 링크로 오면 바로 들어와요.`}</p>
     ${r.status === "denied" ? `<div class="small" style="color:var(--warn);margin-bottom:6px">지난 요청은 허용되지 않았어요. 다시 요청할 수 있어요.</div>` : ""}
     <input id="joinName" placeholder="이름 또는 닉네임" maxlength="20" value="${esc(r.name || LS.get("myName", ""))}" autocomplete="nickname">
     <div class="bandpick">${bands.map(b => `<label><input type="radio" name="jb" value="${esc(b.key)}" ${b.key === my ? "checked" : ""}>${esc(b.name)}</label>`).join("")}</div>
-    <button type="button" class="btn pri" id="joinGo" style="width:100%">${autoHint ? "✅ 바로 들어가기" : "🙋 들어가기 요청"}</button>`;
+    ${autoHint ? "" : `<div class="bandpick" id="joinWant">${[["today", "오늘만"], ["week", "1주"], ["month", "1달"], ["always", "계속"]].map(([k, l]) => `<label><input type="radio" name="jw" value="${k}" ${k === wantDef ? "checked" : ""}>${l}</label>`).join("")}</div>
+    <input id="joinNote" placeholder="한 줄 메모 (선택 · 예: 기타2 홍길동)" maxlength="80" style="margin-bottom:8px">`}
+    <button type="button" class="btn pri" id="joinGo" style="width:100%">${autoHint ? "바로 들어가기" : "들어가기 요청 보내기"}</button>`;
   $("#joinGo").onclick = async () => {
     const name = $("#joinName").value.trim(), band = $$("#joinBox [name=jb]").find(x => x.checked)?.value;
     if (!name) return toast("이름을 적어 주세요"); if (!band) return toast("밴드를 골라 주세요");
-    LS.set("myName", name); LS.set("myBand", band); $("#joinGo").disabled = true; $("#loginErr").textContent = "";
+    const want = $$("#joinBox [name=jw]").find(x => x.checked)?.value || "always";
+    const note = ($("#joinNote")?.value || "").trim();
+    LS.set("myName", name); LS.set("myBand", band); if (!autoHint) LS.set("myWant", want);
+    $("#joinGo").disabled = true; $("#loginErr").textContent = "";
     try {
-      const payload = LAST_BM ? { name, band, bm: LAST_BM } : { name, band };
+      const payload = LAST_BM ? { name, band, bm: LAST_BM } : { name, band, want, note };
       const res = await api("/api/join", jsonOpt("POST", payload));
       if (res?.status === "ok" && res?.token) return joinIn(res);
       joinDraw({ status: "pending", name }); JOINT = setTimeout(joinCheck, 5000);
@@ -5882,15 +5890,22 @@ function accessDraw() {
         <div class="small mute">${[esc(bn(g.band)), ago(g.at), `${esc(g.engine)} 약 ${g.min}분`].filter(Boolean).join(" · ")}</div>
         <div class="small ${g.error ? "" : "mute"}" ${g.error ? 'style="color:var(--warn)"' : ""}>${g.error ? "지난번 실패: " + esc(g.error) : W_WHEN[g.when || ""]}</div>${g.note ? `<div class="small">${esc(g.note)}</div>` : ""}</div>${genAct(g)}</div>`).join("")
       + (G.length > 1 ? `<div class="rq"><span class="small mute t">한꺼번에</span><button class="btn xs" data-genall="now">모두 지금</button><button class="btn xs" data-genall="night">모두 오늘 밤</button></div>` : "") + `<div class="small" style="margin:10px 0 2px"><b>기기 허용</b></div>` : "")
-    + (R.length ? R.map(r => `<div class="rq"><div class="t"><b>${esc(r.name)}</b> <span class="pchip">${PERM_LABEL[r.perm] || r.perm}</span>
-        <div class="small mute">${[esc(bn(r.band)), ago(r.at)].filter(Boolean).join(" · ")}${r.perm === "compose" ? (r.want === "today" ? " · 오늘만 원함" : " · 계속 원함") : ""}</div>${r.net ? `<div class="small mute">${esc(r.net)}</div>` : ""}${r.note ? `<div class="small">${esc(r.note)}</div>` : ""}</div>
-      ${SPAN_LABEL.map(([k, l]) => `<button class="btn xs ${(r.want === "today" ? "today" : "always") === k ? "pri" : ""}" data-ac="${k}" data-h="${r.id}">${l}</button>`).join("")}<button class="btn xs" data-ac="deny" data-h="${r.id}">거절</button></div>`).join("")
+    + (R.length ? R.map(r => {
+        const wKey = SPAN_LABEL.some(x => x[0] === r.want) ? r.want : "always";
+        const wLab = (SPAN_LABEL.find(x => x[0] === wKey) || ["", "계속"])[1];
+        return `<div class="rq"><div class="t"><b>${esc(r.name)}</b> <span class="pchip">${PERM_LABEL[r.perm] || r.perm}</span>
+        <div class="small mute">${[esc(bn(r.band)), ago(r.at), `${wLab} 원함`].filter(Boolean).join(" · ")}</div>${r.net ? `<div class="small mute">${esc(r.net)}</div>` : ""}${r.note ? `<div class="small">${esc(r.note)}</div>` : ""}</div>
+      ${SPAN_LABEL.map(([k, l]) => `<button class="btn xs ${wKey === k ? "pri" : ""}" data-ac="${k}" data-h="${r.id}">${l}</button>`).join("")}<button class="btn xs" data-ac="deny" data-h="${r.id}">거절</button></div>`;
+      }).join("")
       : `<div class="small mute" style="padding:8px 0">기다리는 요청이 없어요.</div>`)
     + (D.length ? `<details class="devs" ${R.length ? "" : "open"}><summary class="small mute">허용한 기기 ${D.length}</summary>` + D.map(d => {
         const dbands = new Set(Array.isArray(d.bands) && d.bands.length ? d.bands : (d.band ? [d.band] : []));
-        return `<div class="rq"><div class="t small"><b>${esc(d.name)}</b> <span class="mute">${esc([...dbands].map(bn).filter(Boolean).join(", "))}</span>`
+        return `<div class="rq"><div class="t small"><b>${esc(d.name)}</b> ${d.paused ? `<span class="pchip" style="border-color:var(--warn-bd);color:var(--warn)">일시정지됨</span>` : ""} <span class="mute">${esc([...dbands].map(bn).filter(Boolean).join(", "))}</span>`
           + (BANDS.length > 1 ? `<div class="band-chips-edit" data-h="${d.id}">${BANDS.map(b => `<label><input type="checkbox" value="${esc(b.key)}" ${dbands.has(b.key) ? "checked" : ""}>${esc(b.name)}</label>`).join("")}</div>` : "")
-          + `<div>` + Object.entries(d.perms).map(([p, x]) => `<span class="pchip ${x.expired ? "x" : ""}">${PERM_LABEL[p] || p} · ${left(x.until)} <button class="linkbtn small" data-ac="revoke" data-p="${p}" data-h="${d.id}">회수</button></span>`).join("") + `</div></div></div>`;
+          + `<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px">`
+          + Object.entries(d.perms).map(([p, x]) => `<span class="pchip ${x.expired || d.paused ? "x" : ""}">${PERM_LABEL[p] || p} · ${d.paused ? "일시정지" : left(x.until)} <button class="linkbtn small" data-ac="revoke" data-p="${p}" data-h="${d.id}">회수</button></span>`).join("")
+          + `<button class="btn xs" data-ac="${d.paused ? "resume" : "pause"}" data-h="${d.id}">${d.paused ? "다시 켜기" : "일시정지"}</button>`
+          + `</div></div></div>`;
       }).join("") + `</details>` : "");
   $$("#reqList .band-chips-edit").forEach(grp => grp.querySelectorAll("input").forEach(inp => inp.onchange = async () => {
     const bands = [...grp.querySelectorAll("input:checked")].map(x => x.value);
@@ -5902,7 +5917,7 @@ function accessDraw() {
   $$("#reqList [data-ac]").forEach(b => b.onclick = async () => {
     const ac = b.dataset.ac;
     if (ac === "revoke" && !confirm(`이 기기의 '${PERM_LABEL[b.dataset.p]}' 허용을 회수할까요?`)) return;
-    try { await api(`/api/access/${b.dataset.h}`, jsonOpt("POST", { action: ac, perm: b.dataset.p || undefined })); toast(ac === "deny" ? "거절했어요" : ac === "revoke" ? "회수했어요" : `${SPAN_LABEL.find(x => x[0] === ac)[1]} 허용했어요`); }
+    try { await api(`/api/access/${b.dataset.h}`, jsonOpt("POST", { action: ac, perm: b.dataset.p || undefined })); toast(ac === "deny" ? "거절했어요" : ac === "revoke" ? "회수했어요" : ac === "pause" ? "일시정지했어요" : ac === "resume" ? "다시 켰어요" : `${SPAN_LABEL.find(x => x[0] === ac)[1]} 허용했어요`); }
     catch (e) { toast("실패: " + e.message); }
     accessLoad();
   });
