@@ -306,7 +306,9 @@ body.chfull #chMini{display:flex;flex-direction:column;margin:0 calc(max(16px,en
 .row.met .msub{display:flex;gap:4px;margin-top:3px} .row.met .msub button{font-size:11px;padding:1px 6px;border-radius:6px;border:1px solid var(--line);background:var(--panel2);color:var(--mute)}
 .row.met .msub button.on{border-color:var(--accent);color:var(--accent)} .row.met .nm{white-space:nowrap;font-size:14px} .row.met .metr{display:flex;align-items:center;gap:6px} .row.met .metr input{flex:1;min-width:0}
 .mset{height:30px;width:30px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--mute);font-size:15px;flex:none} .row.met .msub button{min-width:30px}
-body.link-only #mainnav,body.link-only .alt.admin{display:none!important}
+body.link-only .alt.admin{display:none!important}
+.link-banner{background:var(--accent-soft);border:1px solid var(--accent-bd);border-radius:var(--rad-md);padding:10px 14px;margin:8px 0 4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;line-height:1.45}
+.link-banner .lb-tx{flex:1;min-width:180px}
 body.no-add [data-perm=add],body.no-edit [data-perm=edit],body.no-study [data-perm=study],body.no-manage [data-perm=manage]{display:none!important}
 #permList .pr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)} #permList .pr .t{flex:1} #permList .pr .t div{font-size:12px;color:var(--mute)}
 .mvrow{display:flex;align-items:center;gap:10px;padding:4px 0 8px;border-bottom:1px solid var(--line)} .mvrow input{flex:1} .mvrow b{min-width:40px;text-align:right}
@@ -850,7 +852,7 @@ footer{padding:24px 0 60px;color:var(--faint);font-size:12px;text-align:center}
 </div></header>
 
 <main class="wrap">
-  <nav class="mainnav" id="mainnav"><button data-main="songs" class="on">연습</button><button data-main="rehearsals">합주</button><button data-main="book">공부</button><button data-main="write">작곡</button></nav>
+  <nav class="mainnav" id="mainnav"><button data-main="songs" class="on">곡 연습</button><button data-main="rehearsals">합주</button><button data-main="book">공부·리듬</button><button data-main="write">작곡</button></nav>
   <div class="tswarn" id="tsWarn" hidden><span id="tsWarnTxt"></span><button class="btn xs pri" id="tsWarnBtn" hidden>복구</button><button class="btn xs" id="tsWarnLink" hidden>밴드 링크로 보기</button></div>
   <!-- ============ 합주 녹음 ============ -->
   <section id="vReh" hidden></section>
@@ -864,8 +866,9 @@ footer{padding:24px 0 60px;color:var(--faint);font-size:12px;text-align:center}
   <section id="vHome">
     <div class="home-top">
       <div class="bandbar" id="bandBar" hidden></div>
-      <button type="button" class="btn sm pri admin" id="addTogBtn" data-perm="add" aria-expanded="false">+ 새 곡 추가</button>
+      <button type="button" class="btn sm pri admin" id="addTogBtn" data-perm="add" aria-expanded="false" title="유튜브·음원 악기 분리(Moises)·코드·타브 분석">+ 곡 분석</button>
     </div>
+    <div class="link-banner" id="linkBanner" hidden></div>
     <div class="add-drawer admin" id="addDrawer" data-perm="add" hidden>
       <form class="addrow" id="addForm">
         <input id="url" type="url" placeholder="유튜브 링크 붙여넣기 (악기 분리 · 코드 · 타브 자동 분석)" autocomplete="off">
@@ -1129,7 +1132,7 @@ footer{padding:24px 0 60px;color:var(--faint);font-size:12px;text-align:center}
 
 <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.5.0/dist/alphaTab.min.js" defer></script>
 <script>
-const BUILD = "2026-12-30b";
+const BUILD = "2026-12-30c";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -1235,6 +1238,18 @@ function applyPerms() {
   for (const k of ["add", "edit", "study", "manage"]) document.body.classList.toggle("no-" + k, !!AUTH && !can(k));
   $("#permBtn").hidden = $("#reqBtn").hidden = !isAdmin();
   document.body.classList.toggle("link-only", isLink()); $("#linkReq").hidden = !isLink();
+  const bkBtn = $('#mainnav [data-main="book"]'), wrBtn = $('#mainnav [data-main="write"]');
+  if (bkBtn) bkBtn.textContent = isLink() ? "공부·리듬 🔒" : "공부·리듬";
+  if (wrBtn) wrBtn.textContent = isLink() ? "작곡 🔒" : "작곡";
+  renderLinkBanner();
+}
+function renderLinkBanner() {
+  const el = $("#linkBanner"); if (!el) return;
+  if (!AUTH || !isLink()) { el.hidden = true; el.innerHTML = ""; return; }
+  const bName = BANDS.find(b => b.key === AUTH?.band)?.name || AUTH?.band || "밴드";
+  el.hidden = false;
+  el.innerHTML = `<span class="lb-tx">현재 <b>${esc(bName)}</b> 링크 모드예요 · 곡 연습·합주 녹음은 바로 되고, 전체 밴드(애쉬만루트·키니피)·공부·작곡은 로그인 후 열려요.</span><button type="button" class="btn xs pri" id="linkLoginBtn">Benny 로그인 / 기기 허용</button>`;
+  $("#linkLoginBtn").onclick = () => showLogin();
 }
 async function loadPerms() {
   if (!AUTH) return;
@@ -1260,7 +1275,7 @@ $("#permClose").onclick = () => $("#permDlg").close();
 let JOINT = null;
 $("#linkReq").onclick = () => showLogin();
 $("#loginClose").onclick = () => { clearTimeout(JOINT); $("#loginDlg").close(); };
-function showLogin() { $("#loginErr").textContent = ""; $("#pw").value = ""; $("#loginClose").hidden = !AUTH; if (!$("#loginDlg").open) $("#loginDlg").showModal(); joinCheck(true); }
+function showLogin() { $("#loginErr").textContent = ""; $("#pw").value = ""; $("#loginClose").hidden = !AUTH; const pb = $("#pwBox"); if (pb && (SRV === "http://127.0.0.1:8765" || sameOrigin)) pb.open = true; if (!$("#loginDlg").open) $("#loginDlg").showModal(); joinCheck(true); }
 function joinIn(r) { // 허용됨 → 토큰 받아 들어감
   clearTimeout(JOINT); AUTH = { role: r.role, token: r.token, ftoken: r.ftoken, band: r.band, name: r.name, renewed: Date.now() };
   LS.set("auth", AUTH); if (r.name) LS.set("myName", r.name); LS.set("libCache", null);
@@ -1436,8 +1451,16 @@ async function loadSetlist() {
 function renderBandBar() {
   const bar = $("#bandBar");
   const canMulti = isAdmin() ? BANDS.length > 0 : (AUTH?.role === "member" && BANDS.length > 1);
-  bar.hidden = !canMulti;
-  if (bar.hidden) return;
+  if (!canMulti) {
+    if (AUTH?.band) {
+      const bName = BANDS.find(b => b.key === AUTH.band)?.name || AUTH.band;
+      bar.hidden = false;
+      bar.innerHTML = `<button type="button" class="on" disabled>${esc(bName)}</button>` + (isLink() ? `<button type="button" id="bandModeSw">링크 모드 · 전환</button>` : "");
+      if ($("#bandModeSw")) $("#bandModeSw").onclick = () => showLogin();
+    } else { bar.hidden = true; }
+    return;
+  }
+  bar.hidden = false;
   const active = isAdmin() ? FOLDER : (AUTH?.band || "");
   const items = isAdmin() ? [["", "전체"], ...BANDS.map(b => [b.key, b.name])] : BANDS.map(b => [b.key, b.name]);
   bar.innerHTML = items.map(([k, n]) => `<button data-k="${esc(k)}" class="${k === active ? "on" : ""}">${esc(n)}</button>`).join("");
@@ -3909,7 +3932,7 @@ let RETURN_TO = null, MAIN = "songs";
 let JOIN_NEXT = ""; // 밴드매니저 '작업실' 링크로 왔는데 아직 허용 전이면, 허용된 뒤 그 프로젝트로
 function joinCardHtml(title, desc, nextHash) {
   return `<div class="join-card"><h2>${esc(title)}</h2><p class="small mute" style="margin:6px 0 14px;line-height:1.55">${esc(desc)}</p>` +
-    `<button class="btn pri" data-join-next="${esc(nextHash || "")}">🙋 기기 허용 요청하기</button></div>`;
+    `<button class="btn pri" data-join-next="${esc(nextHash || "")}">Benny 로그인 / 기기 허용 요청</button></div>`;
 }
 function showMain(view, arg) {
   if (view !== "write") { clearTimeout(WGEN); wSaveNow(); cpStop(); }
