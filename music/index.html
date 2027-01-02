@@ -1234,7 +1234,7 @@ const SEC_COLOR = { "인트로": "--s-intro", "벌스": "--s-verse", "프리코�
 const secColor = l => `var(${SEC_COLOR[l] || "--s-inst"})`;
 let online = false;
 
-function toast(msg, ms = 2800) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), ms); }
+function toast(msg, ms = 2800) { $$(".toast").forEach(x => x.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), ms); }
 function busy(msg) { const b = document.createElement("div"); b.className = "busy"; b.textContent = msg; document.body.append(b); return () => b.remove(); }
 function fmt(t) { t = Math.max(0, t || 0); const m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ":" + String(s).padStart(2, "0"); }
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
@@ -1490,7 +1490,7 @@ async function loadHomeRehStrip() {
     const r = await api("/api/rehearsals");
     const sess = r?.sessions || [];
     const b = curBand();
-    const pick = (b ? sess.find(s => s.band === b) : null) || sess[0];
+    const pick = b ? sess.find(s => s.band === b) : sess[0];
     if (!pick || !pick.tracks?.length) { el.hidden = true; return; }
     const nStems = pick.tracks.filter(t => t.stems?.length).length;
     el.hidden = false;
@@ -2761,8 +2761,8 @@ function buildMixer() {
       <input type="range" min="0" max="1" step="0.01" value="${P.mixer[n].vol}"></div>`;
   }).join("");
   // 메트로놈도 믹서 한 줄 (Moises 스마트 메트로놈처럼): M = 끄기/켜기, S = 메트로놈만, 볼륨, 0.5x·1x·2x (2026-10-19 Benny)
-  $("#mixer").insertAdjacentHTML("beforeend", `<div class="row met" data-metro="1"><span class="sw" style="background:#a3e635"></span>
-      <span class="nm">${reh ? "합주 메트로놈" : "메트로놈"}<span class="msub">${[["half", "0.5x"], ["1", "1x"], ["2", "2x"]].map(([v, l]) => `<button data-sub="${v}">${l}</button>`).join("")}</span></span>
+  $("#mixer").insertAdjacentHTML("beforeend", `<div class="row met" data-metro="1" title="${reh ? "합주 녹음 박자 추적 메트로놈" : "원곡 박자 추적 메트로놈"}"><span class="sw" style="background:#a3e635"></span>
+      <span class="nm">메트로놈<span class="msub">${[["half", "0.5x"], ["1", "1x"], ["2", "2x"]].map(([v, l]) => `<button data-sub="${v}">${l}</button>`).join("")}</span></span>
       <button class="ms m">M</button><button class="ms s">S</button><span class="metr"><input type="range" min="0" max="1" step="0.05"><button class="mset" title="메트로놈 설정">⚙</button></span></div>`);
   const mr = $("#mixer .row.met");
   mr.querySelector(".m").onclick = () => { MET.on = !MET.on; if (!MET.on) P.metroSolo = false; syncMetroUI(); applyMix(); };
