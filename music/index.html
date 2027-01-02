@@ -832,13 +832,27 @@ footer{padding:24px 0 60px;color:var(--faint);font-size:12px;text-align:center}
 .chvp .r .btn.xs.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .btn.sm.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .src-badge-live{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--accent)}
-.mixer.reh-mode .row.met{display:none}
+.mixer.reh-mode.no-reh-met .row.met{display:none}
 .card.offline b{color:var(--err)}
 .gt-compact{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .gt-compact .gt-bar{margin:0}
 .chvp .src-seg{display:flex;flex-wrap:wrap;gap:4px}
 .chvp .src-seg .btn.xs.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
 .reh-gt-wrap{margin-top:8px}
+.tuner-box{display:grid;gap:10px;text-align:center;padding:4px 0}
+.tuner-note{font-size:52px;font-weight:800;line-height:1.05;letter-spacing:-1px;font-variant-numeric:tabular-nums;color:var(--text)}
+.tuner-note.ok{color:var(--accent)}
+.tuner-hz{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tuner-meter{position:relative;height:28px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.tuner-meter .t-mid{position:absolute;left:50%;top:0;bottom:0;width:14%;transform:translateX(-50%);background:var(--accent-soft);border-left:1px dashed var(--accent);border-right:1px dashed var(--accent)}
+.tuner-meter .t-needle{position:absolute;top:3px;bottom:3px;width:4px;border-radius:2px;background:var(--warn);left:50%;transform:translateX(-50%);transition:left .08s linear,background .12s}
+.tuner-meter .t-needle.ok{background:var(--accent)}
+.tuner-strings{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tuner-strings .btn.xs.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.exp-grid{display:grid;gap:8px;margin:10px 0}
+.exp-sum{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px;border-radius:var(--rad-sm);background:var(--panel2);border:1px solid var(--line);font-size:12.5px}
+.exp-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.dev-stat{font-size:11.5px;color:var(--mute);margin-top:2px}
 @media(max-width:860px){.reh-loop-grp{margin-left:0;width:100%}}
 
 </style>
@@ -847,6 +861,7 @@ footer{padding:24px 0 60px;color:var(--faint);font-size:12px;text-align:center}
 <header class="top"><div class="wrap" style="display:flex;align-items:center;gap:12px;width:100%">
   <div class="logo" id="home">🎸 Music <b>Lab</b></div>
   <div class="pill" id="conn"><span class="dot" id="cdot"></span><span id="ctext">PC 연결 중…</span></div>
+  <button class="theme-btn" id="tunerBtn" title="기타·베이스 튜너" aria-label="튜너 열기">🎚</button>
   <button class="theme-btn" id="themeTog" title="라이트/다크 테마 전환" aria-label="테마 전환">🌓</button>
   <button class="linkbtn" id="linkReq" hidden title="이 기기 허용 요청 — 받으면 곡 고치기·작곡·이론 책까지 돼요">🙋 기기 허용 요청</button> <button class="linkbtn" id="reqBtn" hidden title="기기 허용 요청">🔔</button> <button class="linkbtn" id="permBtn" hidden title="친구가 할 수 있는 일">권한</button> <button class="linkbtn" id="logout" title="로그아웃"><span id="who"></span><span class="lo-t"> · 로그아웃</span><span class="lo-i" aria-hidden="true"> ↪</span></button>
 </div></header>
@@ -915,15 +930,16 @@ footer{padding:24px 0 60px;color:var(--faint);font-size:12px;text-align:center}
         <button class="btn sm" id="fwd" title="5초 앞으로">+5s</button></span>
         <span class="rightc"><span class="mvol" title="전체 볼륨"><span class="tbtn"><button class="volb" data-pop="popVol" title="전체 볼륨">🔊</button>
             <div class="pop" id="popVol" hidden><h4>🔊 전체 볼륨 <span class="mute small" style="font-weight:400">음악만 · 메트로놈은 따로</span></h4>
-              <div class="r"><input type="range" id="mVolAll2" min="0" max="1" step="0.01"><b id="mVolAllT" style="min-width:44px;text-align:right"></b></div></div></span>
+              <div class="r"><input type="range" id="mVolAll2" min="0" max="1" step="0.01"><b id="mVolAllT" style="min-width:44px;text-align:right"></b></div>
+              <div class="r" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line);justify-content:space-between"><span class="small mute" id="cacheStatTxt">오디오 캐시 확인 중</span><button type="button" class="btn xs" id="clearCacheBtn">캐시 비우기</button></div></div></span>
             <input type="range" id="mVolAll" min="0" max="1" step="0.01"></span>
           <span class="beats" id="beatDots" hidden><i></i><i></i><i></i><i></i></span></span>
       </div>
       <div class="ctrls tools">
         <span class="tbtn"><button class="btn sm" data-pop="popSpeed">속도 <span class="v" id="speedV">100%</span></button>
           <div class="pop" id="popSpeed" hidden>
-            <h4>⏱ 속도 <span class="mute small" style="font-weight:400">음정은 그대로</span></h4>
-            <div class="r"><input type="range" id="speedR" min="50" max="125" step="5" value="100"><b id="speedT" style="min-width:44px;text-align:right">100%</b></div>
+            <h4 style="justify-content:space-between"><span>⏱ 속도 <span class="mute small" style="font-weight:400">음정은 그대로</span></span><span class="small" id="speedBpm" style="color:var(--accent);font-variant-numeric:tabular-nums"></span></h4>
+            <div class="r"><button type="button" class="btn xs" id="speedDn1" title="1% 느리게">−1%</button><input type="range" id="speedR" min="50" max="125" step="1" value="100"><button type="button" class="btn xs" id="speedUp1" title="1% 빠르게">+1%</button><b id="speedT" style="min-width:42px;text-align:right">100%</b></div>
             <div class="r" id="speedPre"></div>
           </div></span>
         <span class="tbtn"><button class="btn sm" data-pop="popKey">키 <span class="v" id="keyV">-</span></button>
@@ -961,6 +977,7 @@ footer{padding:24px 0 60px;color:var(--faint);font-size:12px;text-align:center}
             <div class="r"><span class="lbl grow">재생 전 1마디 카운트</span><span class="sw2 sm" id="mCount"><span class="st">꺼짐</span><span class="tr"></span></span></div>
             <div class="hint">곡에서 찾은 박을 따라가요(트랙 목록 맨 아래 메트로놈 줄에서도 켜고 끄기·볼륨·0.5x/1x/2x). 클릭이 드럼과 어긋나 들리면 <b>타이밍</b>으로 맞추세요(이 기기에만 저장).</div>
           </div></span>
+        <button type="button" class="btn sm" id="exportBtn" title="현재 믹서·속도·키·메트로놈 설정으로 MP3/WAV 저장">⬇ MR 저장</button>
       </div>
     </div>
 
@@ -1130,10 +1147,40 @@ footer{padding:24px 0 60px;color:var(--faint);font-size:12px;text-align:center}
     <button class="btn sm" id="secClose">닫기</button>
   </div>
 </dialog>
+<dialog id="exportDlg">
+  <h3 style="margin:0 0 4px">⬇ 커스텀 MR / 믹스 저장</h3>
+  <div class="small mute">지금 믹서(뮤트·솔로·볼륨)·속도·키·메트로놈 설정 그대로 오디오 파일로 내보내요.</div>
+  <div class="exp-grid">
+    <div class="exp-sum" id="expSummary"></div>
+    <div class="exp-row"><span>범위</span><span style="display:flex;gap:6px"><label class="small"><input type="radio" name="expScope" value="full" checked> 곡 전체</label><label class="small" id="expLoopLbl"><input type="radio" name="expScope" value="loop"> 현재 반복 구간</label></span></div>
+    <div class="exp-row"><span>형식</span><span style="display:flex;gap:6px"><label class="small"><input type="radio" name="expFmt" value="mp3" checked> MP3 (추천 · 작음)</label><label class="small"><input type="radio" name="expFmt" value="wav"> WAV (무손실)</label></span></div>
+  </div>
+  <div class="small mute" id="expStatus" style="min-height:18px"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+    <button type="button" class="btn sm" id="expClose">닫기</button>
+    <button type="button" class="btn sm pri" id="expGo">⬇ 파일 만들기</button>
+  </div>
+</dialog>
+<dialog id="tunerDlg">
+  <h3 style="margin:0 0 4px">🎸 기타 · 베이스 크로매틱 튜너</h3>
+  <div class="small mute" style="margin-bottom:8px">마이크로 음을 실시간 감지하거나, 아래 줄 버튼을 눌러 기준음을 들을 수 있어요.</div>
+  <div class="tuner-box">
+    <div class="tuner-strings" id="tunerPresets"></div>
+    <div class="tuner-note" id="tunerNote">—</div>
+    <div class="tuner-hz" id="tunerHz">마이크 대기 중</div>
+    <div class="tuner-meter"><div class="t-mid"></div><div class="t-needle" id="tunerNeedle"></div></div>
+    <div class="small mute" id="tunerCents">기준음 버튼을 누르거나 마이크를 켜세요</div>
+    <div class="tuner-strings" id="tunerStrings"></div>
+  </div>
+  <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:12px">
+    <button type="button" class="btn sm pri" id="tunerMicBtn">🎙 마이크 켜기</button>
+    <button type="button" class="btn sm" id="tunerClose">닫기</button>
+  </div>
+</dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@coderline/alphatab@1.5.0/dist/alphaTab.min.js" defer></script>
 <script>
-const BUILD = "2026-12-30d";
+const BUILD = "2027-01-02a";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -1278,7 +1325,7 @@ $("#linkReq").onclick = () => showLogin();
 $("#loginClose").onclick = () => { clearTimeout(JOINT); $("#loginDlg").close(); };
 function showLogin() { $("#loginErr").textContent = ""; $("#pw").value = ""; $("#loginClose").hidden = !AUTH; const pb = $("#pwBox"); if (pb && (SRV === "http://127.0.0.1:8765" || sameOrigin)) pb.open = true; if (!$("#loginDlg").open) $("#loginDlg").showModal(); joinCheck(true); }
 function joinIn(r) { // 허용됨 → 토큰 받아 들어감
-  clearTimeout(JOINT); AUTH = { role: r.role, token: r.token, ftoken: r.ftoken, band: r.band, name: r.name, renewed: Date.now() };
+  clearTimeout(JOINT); AUTH = { role: r.role, token: r.token, ftoken: r.ftoken, band: r.band, bands: Array.isArray(r.bands) ? r.bands : (r.band ? [r.band] : []), name: r.name, renewed: Date.now(), ftv: 2 };
   LS.set("auth", AUTH); if (r.name) LS.set("myName", r.name); LS.set("libCache", null);
   if ($("#loginDlg").open) $("#loginDlg").close(); applyRole(); loadPerms();
   if (JOIN_NEXT) { location.hash = JOIN_NEXT; JOIN_NEXT = ""; }
@@ -1993,7 +2040,11 @@ function diagram(ch, w = 92) {
 
 /* ---------------- player state ---------------- */
 const P = { song: null, srcReh: null, origFiles: null, origMixFile: null, origSemi: 0, audios: {}, master: null, playing: false, rate: 1, semi: 0, loop: null, loopPick: null, mixer: {}, ac: null,
-            clicks: [], clickIdx: 0, counting: false, secEdit: false, bars: [] };
+            clicks: [], clickIdx: 0, counting: false, countGen: 0, countNodes: [], countTimers: [], secEdit: false, bars: [] };
+const hasRehBeats = () => !!(P.srcReh?.analysis?.beats?.length >= 8);
+const activeBeats = () => hasRehBeats() ? P.srcReh.analysis.beats : (P.song?.beats || []);
+const activeDownbeats = () => hasRehBeats() ? (P.srcReh.analysis.downbeats || []) : (P.song?.downbeats || []);
+const activeTempo = () => (P.srcReh ? (P.srcReh.analysis?.bpm || P.song?.tempo || 100) : (P.song?.tempo || 100));
 const activeStems = () => P.srcReh ? (P.srcReh.stems || []) : (P.song?.stems || []);
 const activeDur = () => P.srcReh ? (WA.dur || P.srcReh.analysis?.duration_sec || P.srcReh.duration_sec || P.song?.duration || 1) : (P.song?.duration || 1);
 const resolveSrcUrl = name => /^(https?:|\/)/.test(name) ? name : fileUrl(P.song.id, name);
@@ -2023,6 +2074,7 @@ function unlockPool() {
 }
 ["click", "touchend", "keydown"].forEach(ev => document.addEventListener(ev, unlockPool, true));
 function stopAll() {
+  if (typeof cancelCountIn === "function") cancelCountIn();
   if (typeof rtStop === "function") rtStop();
   if (WAE) { WA.gen++; if (WA.srcs.length) waStopSrcs(); WA.playing = false; WA.bufs = {}; WA.stems = false; WA.off = 0; }
   P.abort?.abort(); P.ready = false; P.stems = false; P.pos = 0; P.pending = null;
@@ -2149,9 +2201,10 @@ async function waParams() { // 속도·키 → SoundTouch 두 줄 + 지연 맞�
 }
 function waVol() {
   if (!P.ac || !WA.lines || !P.song) return;
-  const reh = !!P.srcReh;
+  const reh = !!P.srcReh, rehMet = hasRehBeats();
+  const canMet = !reh || rehMet;
   const altMute = !reh && LTR.alt && P.loop && (LTR.n % 2 === 1), keepDrums = altMute && LTR.altMode === "drums";
-  const anySolo = Object.values(P.mixer).some(m => m.solo) || (!reh && P.metroSolo), now = P.ac.currentTime, set = (n, v) => WA.g[n]?.gain.setTargetAtTime(v, now, 0.012);
+  const anySolo = Object.values(P.mixer).some(m => m.solo) || (canMet && P.metroSolo), now = P.ac.currentTime, set = (n, v) => WA.g[n]?.gain.setTargetAtTime(v, now, 0.012);
   const allNames = Object.keys(WA.g).filter(k => k !== "mix" && k !== "metro");
   const act = new Set(activeStems());
   for (const n of allNames) {
@@ -2160,8 +2213,8 @@ function waVol() {
     const allow = !altMute || (keepDrums && (n === "drums" || ex?.part === "드럼"));
     set(n, allow && WA.stems && m && (anySolo ? m.solo : !m.mute) ? m.vol * P.mv : 0);
   }
-  set("mix", (WA.stems || altMute || (!reh && P.metroSolo)) ? 0 : VOL0 * P.mv);
-  set("metro", reh || (altMute && LTR.altMode === "mute") ? 0 : (MET.on && (!anySolo || P.metroSolo || altMute) ? MET.vol : 0));
+  set("mix", (WA.stems || altMute || (canMet && P.metroSolo)) ? 0 : VOL0 * P.mv);
+  set("metro", !canMet || (altMute && LTR.altMode === "mute") ? 0 : (MET.on && (!anySolo || P.metroSolo || altMute) ? MET.vol : 0));
 }
 function waPos() { // 들리는 소리 기준 위치(처리 지연 빼고), 구간 반복이면 되감긴 위치
   if (!WA.playing) return WA.off;
@@ -2170,8 +2223,8 @@ function waPos() { // 들리는 소리 기준 위치(처리 지연 빼고), 구�
   return p;
 }
 function waStopSrcs(when) { for (const s of WA.srcs) { try { s.stop(when || 0); } catch {} if (!when) s.disconnect(); } WA.srcs = []; }
-function waStart(at, smooth) { // smooth: 지금 소리는 when 에 멈추고 새 소리는 when 에 시작(끊김 없이 바꿔 끼움)
-  const ac = P.ac, when = ac.currentTime + 0.06, lr = P.srcReh ? null : loopRange();
+function waStart(at, smooth, forceWhen) { // smooth: 지금 소리는 when 에 멈추고 새 소리는 when 에 시작(끊김 없이 바꿔 끼움). forceWhen: 카운트인 끝 시각과 샘플 단위 동기화
+  const ac = P.ac, when = forceWhen != null ? Math.max(ac.currentTime + 0.01, forceWhen - WA.lat) : (ac.currentTime + 0.06), lr = P.srcReh ? null : loopRange();
   if (smooth) at += 0.06 * P.rate;
   waStopSrcs(smooth ? when : 0);
   WA.loopR = lr;
@@ -2179,17 +2232,104 @@ function waStart(at, smooth) { // smooth: 지금 소리는 when 에 멈추고 �
     if (lr) { s.loop = true; s.loopStart = lr.a; s.loopEnd = Math.min(lr.b, buf.duration); }
     s.connect(WA.g[name]); s.start(when, Math.max(0, Math.min(at, buf.duration - 0.02))); WA.srcs.push(s); };
   if (WA.stems) activeStems().forEach(n => play(n, WA.bufs[n])); else play("mix", WA.bufs.mix);
-  if (!P.srcReh) play("metro", WA.bufs.metro);
+  if (!P.srcReh || hasRehBeats()) play("metro", WA.bufs.metro);
   WA.t0 = when; WA.off = at; WA.playing = true;
 }
 function waStop() { WA.off = waPos(); waStopSrcs(); WA.playing = false; }
-async function fetchAB(url, onp, signal) { // 받은 만큼 진행률 표시하며 ArrayBuffer 로
+
+/* ---------------- 오디오 로컬 캐시 (Cache API · 토큰 제외 키 · 250MB LRU) ---------------- */
+const AUDIO_CACHE = "musiclab-audio-v1";
+const AUDIO_CACHE_MAX_MB = 250;
+function audioCacheKey(url) {
+  try {
+    const u = new URL(url, location.href);
+    u.searchParams.delete("t"); // 회전하는 파일 토큰(ftoken)을 빼고 캐시 키 생성
+    return u.origin + u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : "");
+  } catch { return null; }
+}
+async function audioCacheTrim() {
+  if (typeof caches === "undefined") return;
+  try {
+    const c = await caches.open(AUDIO_CACHE);
+    const keys = await c.keys();
+    const meta = LS.get("acMeta", {});
+    let total = 0;
+    const rows = [];
+    for (const req of keys) {
+      const k = req.url, m = meta[k] || { at: 0, sz: 2500000 };
+      total += m.sz; rows.push({ req, k, at: m.at, sz: m.sz });
+    }
+    const lim = AUDIO_CACHE_MAX_MB * 1048576;
+    if (total > lim || rows.length > 140) {
+      rows.sort((a, b) => a.at - b.at);
+      while ((total > lim * 0.85 || rows.length > 120) && rows.length) {
+        const drop = rows.shift();
+        await c.delete(drop.req);
+        delete meta[drop.k];
+        total -= drop.sz;
+      }
+      LS.set("acMeta", meta);
+    }
+  } catch {}
+}
+async function updateCacheStat() {
+  const el = $("#cacheStatTxt"); if (!el) return;
+  if (typeof caches === "undefined") { el.textContent = "브라우저 캐시 미지원"; return; }
+  try {
+    const c = await caches.open(AUDIO_CACHE);
+    const keys = await c.keys(), meta = LS.get("acMeta", {});
+    const bytes = keys.reduce((s, r) => s + (meta[r.url]?.sz || 0), 0);
+    el.textContent = keys.length ? `캐시 ${keys.length}개 · 약 ${(bytes / 1048576).toFixed(0)}MB` : "저장된 오디오 캐시 없음";
+  } catch { el.textContent = "캐시 확인 불가"; }
+}
+async function clearAudioCache() {
+  if (typeof caches !== "undefined") { try { await caches.delete(AUDIO_CACHE); } catch {} }
+  LS.set("acMeta", {});
+  updateCacheStat();
+  toast("오디오 캐시를 비웠어요");
+}
+if ($("#clearCacheBtn")) $("#clearCacheBtn").onclick = clearAudioCache;
+
+async function fetchAB(url, onp, signal) { // 캐시 우선 → 없으면 스트리밍 다운로드 후 백그라운드 저장
+  const ck = audioCacheKey(url);
+  if (ck && typeof caches !== "undefined") {
+    try {
+      const c = await caches.open(AUDIO_CACHE);
+      const hit = await c.match(ck);
+      if (hit) {
+        const ab = await hit.arrayBuffer();
+        if (ab.byteLength > 1024) {
+          onp?.(ab.byteLength, ab.byteLength);
+          WA._cacheHits = (WA._cacheHits || 0) + 1;
+          const meta = LS.get("acMeta", {});
+          meta[ck] = { at: Date.now(), sz: ab.byteLength };
+          LS.set("acMeta", meta);
+          return ab;
+        }
+      }
+    } catch {}
+  }
   const r = await fetch(url, { signal }); if (!r.ok) throw new Error("파일 " + r.status);
   const total = +r.headers.get("content-length") || 0;
-  if (!r.body) return await r.arrayBuffer();
-  const rd = r.body.getReader(), parts = []; let got = 0;
-  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onp?.(got, total); }
-  const out = new Uint8Array(got); let o = 0; for (const x of parts) { out.set(x, o); o += x.length; } return out.buffer;
+  const ct = r.headers.get("content-type") || "audio/mpeg";
+  let ab;
+  if (!r.body) { ab = await r.arrayBuffer(); onp?.(ab.byteLength, ab.byteLength); }
+  else {
+    const rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onp?.(got, total); }
+    const out = new Uint8Array(got); let o = 0; for (const x of parts) { out.set(x, o); o += x.length; }
+    ab = out.buffer;
+  }
+  if (ck && typeof caches !== "undefined" && ab.byteLength > 1024) {
+    const copy = ab.slice(0);
+    caches.open(AUDIO_CACHE).then(c => c.put(ck, new Response(copy, { headers: { "Content-Type": ct } }))).then(() => {
+      const meta = LS.get("acMeta", {});
+      meta[ck] = { at: Date.now(), sz: copy.byteLength };
+      LS.set("acMeta", meta);
+      audioCacheTrim();
+    }).catch(() => {});
+  }
+  return ab;
 }
 async function loadAB(files, msg, each) { // files: {이름: 파일} → {이름: ArrayBuffer} (each 가 있으면 받는 대로 each(이름, 데이터) 결과)
   const ctl = P.abort = new AbortController(), got = {}, tot = {}, names = Object.keys(files);
@@ -2212,16 +2352,19 @@ async function waDecode(ab, file) { // Opus 를 못 푸는 기기면 이 기기�
 }
 async function waLoad(s) { // 곡 열기: mix 먼저 → 재생 가능, 트랙 6개 → 바꿔 끼움 (P.srcReh 합주 음원도 동일 엔진)
   const gen = ++WA.gen, reh = P.srcReh;
-  WA.bufs = {}; WA.stems = false; P.stems = false; WA.dur = 0; WA.off = P.pos || 0; WA.baseSemi = P.semi;
+  WA.bufs = {}; WA.stems = false; P.stems = false; WA.dur = 0; WA.off = P.pos || 0; WA.baseSemi = P.semi; WA._cacheHits = 0;
   try {
-    await waGraph(); if (!reh) waExtraGains(); await waParams(); if (!reh) renderClickTrack();
+    await waGraph(); if (!reh) waExtraGains(); await waParams(); if (!reh || hasRehBeats()) { buildClicks(); }
     const hasStems = Object.keys(P.files || {}).length > 0;
     waNote(reh ? "합주 음원 받는 중…" : "곡 받는 중… 곧 재생할 수 있어요", 0);
     const m = await loadAB({ mix: P.mixFile }, reh ? "합주 음원 받는 중" : "곡 받는 중"); if (gen !== WA.gen) return;
     WA.bufs.mix = await waDecode(m.mix, P.mixFile); if (gen !== WA.gen) return;
     WA.dur = WA.bufs.mix.duration || 0;
+    if (reh && hasRehBeats()) renderClickTrack();
     P.master = WA; P.ready = true; $("#play").disabled = false; waVol();
     if (!hasStems) { applyMix(); render(true); if (reh) toast(`합주 음원 준비 끝 (${reh.date})`); return; }
+    const stemCount = Object.keys(P.files).length;
+    const prevHits = WA._cacheHits;
     const bufs = await loadAB(P.files, reh ? "합주 스템 받는 중" : "트랙 준비 중", (n, ab) => gen === WA.gen ? waDecode(ab, P.files[n]) : null);
     if (gen !== WA.gen) return;
     Object.assign(WA.bufs, bufs);
@@ -2231,7 +2374,9 @@ async function waLoad(s) { // 곡 열기: mix 먼저 → 재생 가능, 트랙 6
     if (WA.playing) waStart(waPos(), true);
     WA.bufs.mix = null;
     waVol(); applyMix(); render(true);
-    toast(reh ? `합주 ${Object.keys(bufs).length}스템 준비 끝 · 원곡 악보 보며 연습하세요` : "악기별 트랙 준비 끝 · M/S 로 골라 들을 수 있어요");
+    const fromCache = (WA._cacheHits - prevHits) >= stemCount;
+    toast(reh ? `합주 ${Object.keys(bufs).length}스템 준비 끝${fromCache ? " (⚡캐시)" : ""} · 원곡 악보 보며 연습하세요`
+      : (fromCache ? "⚡ 캐시에서 트랙을 바로 열었어요 · M/S 로 골라 들으세요" : "악기별 트랙 준비 끝 · M/S 로 골라 들을 수 있어요"));
   } catch (e) { if (gen === WA.gen && e.name !== "AbortError") { if (!WA.bufs.mix) P.ready = false; toast(P.ready ? "악기별 트랙을 다 받지 못했어요 — 전체 소리로 계속 재생해요" : "음원을 받지 못했어요: " + e.message, 5000); } }
 }
 function cur() { if (WAE) return P.master ? waPos() : P.pos || 0; return P.master ? P.master.currentTime : P.pos || 0; }
@@ -2247,7 +2392,7 @@ function viewT() { // 화면 하이라이트 전용 시각: 출력 지연(블루
   return Math.max(0, t - outLat() + VIS_ADJ);
 }
 function allEls() { return Object.values(P.audios).concat(P.metroEl ? [P.metroEl] : [], P.mixEl ? [P.mixEl] : []); }
-function seek(t) { t = Math.max(0, Math.min(t, activeDur() - 0.05)); P.pos = t; _vt = { at: 0, t: -1 };
+function seek(t) { if (P.counting) cancelCountIn(); t = Math.max(0, Math.min(t, activeDur() - 0.05)); P.pos = t; _vt = { at: 0, t: -1 };
   if (WAE) { if (WA.playing) waStart(t); else WA.off = t; render(true); return; }
   allEls().forEach(a => { try { a.currentTime = t; } catch {} }); render(true); }
 let LAST_GO = 0; // 사용자가 옮긴 시각 — 멈춰 있어도 가사 화면이 그 줄로 따라감
@@ -2258,15 +2403,17 @@ function goTo(t, silent) { // 사용자가 직접 이동: 반복 중이면 구�
   seek(t);
 }
 function setPlaying(on) {
+  if (!on && P.counting) { cancelCountIn(); return; }
   if (on && !P.ready) return toast("곡을 불러오는 중이에요");
   if (on && !P.playing && MET.count && !P.counting) return countIn();
   P.playing = on; $("#play").textContent = on ? "❚❚" : "▶";
   if (on) { CH_SCROLL_HOLD = 0; wakeOn(); scrollGridToCur(true, false); } else if (!document.body.classList.contains("lyfull") && !document.body.classList.contains("chfull")) { try { WAKE?.release(); } catch {} } // 재생 중엔 화면 안 꺼짐 (보면대 위 폰)
   // 곡 끝에서 멈춘 뒤 ▶ = 처음부터 (구간 반복 중이면 구간 처음) — 전엔 끝 위치에서 바로 다시 멈춰 ▶ 가 고장 난 것처럼 보였음 (10-29 점검)
   if (WAE && on && WA.off >= activeDur() - 0.1) { const lr = P.srcReh ? null : loopRange(); WA.off = lr ? lr.a : 0; }
-  if (WAE) { if (on) { P.ac.resume(); waStart(WA.off); } else if (WA.playing) waStop(); return; }
+  if (WAE) { if (on) { P.ac.resume(); waStart(WA.off); } else if (WA.playing) waStop(); syncMediaSession(); return; }
   if (on) { const t = cur(); allEls().forEach(a => { if (Math.abs(a.currentTime - t) > 0.01) try { a.currentTime = t; } catch {} }); }
   allEls().forEach(a => on ? a.play().catch(() => {}) : a.pause());
+  syncMediaSession();
 }
 function applyMix() {
   const anySolo = Object.values(P.mixer).some(m => m.solo);
@@ -2301,13 +2448,14 @@ function applyMix() {
   const waitMix = !P.stems && activeStems().length > 0;
   $(".mixer").classList.toggle("wait", waitMix);
   $(".mixer").classList.toggle("reh-mode", !!P.srcReh);
-  $("#mixReset").hidden = !( (!P.srcReh && P.metroSolo) || Object.values(P.mixer).some(m => m.mute || m.solo || Math.abs(m.vol - VOL0) > 0.01) );
+  $(".mixer").classList.toggle("no-reh-met", !!P.srcReh && !hasRehBeats());
+  $("#mixReset").hidden = !( ((!P.srcReh || hasRehBeats()) && P.metroSolo) || Object.values(P.mixer).some(m => m.mute || m.solo || Math.abs(m.vol - VOL0) > 0.01) );
   if (P.song) LS.set(P.srcReh ? rehMixKey(P.srcReh.session_id, P.srcReh.file) : "mix:" + P.song.id, P.mixer);
 }
 
 /* ---------------- metronome ---------------- */
 function ensureAC() { if (WAE) waCtx(); else if (!P.ac) P.ac = new (window.AudioContext || window.webkitAudioContext)(); if (P.ac.state === "suspended") P.ac.resume(); }
-function clickAt(when, level) { // level 2=bar, 1=beat, 0=subdivision
+function clickAt(when, level, trackNodes) { // level 2=bar, 1=beat, 0=subdivision
   ensureAC(); const ac = P.ac;
   if (!P.mbus) { const comp = ac.createDynamicsCompressor(); comp.threshold.value = -6; comp.ratio.value = 8; comp.connect(ac.destination); P.mbus = comp; }
   const strong = level === 2 && MET.acc;
@@ -2319,15 +2467,18 @@ function clickAt(when, level) { // level 2=bar, 1=beat, 0=subdivision
     const buf = ac.createBuffer(1, ac.sampleRate * .05, ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const src = ac.createBufferSource(); src.buffer = buf; const hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = strong ? 4000 : 7000;
     src.connect(hp).connect(g); src.start(when); src.stop(when + .05);
+    if (trackNodes) trackNodes.push(src);
   } else {
     const o = ac.createOscillator(); o.type = MET.snd === "wood" ? "square" : "sine";
     const base = MET.snd === "wood" ? 900 : 1100; o.frequency.value = strong ? base * 1.5 : level === 0 ? base * .8 : base;
     if (MET.snd === "wood") { const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = o.frequency.value; bp.Q.value = 3; o.connect(bp).connect(g); } else o.connect(g);
     o.start(when); o.stop(when + dur + .01);
+    if (trackNodes) trackNodes.push(o);
   }
 }
 function buildClicks() {
-  const s = P.song; if (!s) return; const bt = s.beats, db = s.downbeats; const out = [];
+  const s = P.song; if (!s) return; const bt = activeBeats(), db = activeDownbeats(); const out = [];
+  if (!bt.length) { P.clicks = []; return; }
   const isDown = t => db.some(x => Math.abs(x - t) < 0.03);
   let phase = 0; const first = bt.findIndex(t => isDown(t)); if (first >= 0) phase = first % 4;
   for (let i = 0; i < bt.length; i++) {
@@ -2360,11 +2511,12 @@ function clickSample(level, sr) {
 }
 function renderClickTrack() {
   const s = P.song; if (!s) return;
+  const dur = Math.max(activeDur(), s.duration || 1);
   if (WAE) { // 엔진: 클릭을 AudioBuffer(모노) 한 줄로 → 다른 트랙과 같은 시계
-    if (!P.ac) return; const sr = P.ac.sampleRate, N = Math.ceil((s.duration + 1) * sr), b = P.ac.createBuffer(1, N, sr), d = b.getChannelData(0), cache = {};
+    if (!P.ac) return; const sr = P.ac.sampleRate, N = Math.ceil((dur + 1) * sr), b = P.ac.createBuffer(1, N, sr), d = b.getChannelData(0), cache = {};
     for (const c of P.clicks) { const smp = cache[c.l] || (cache[c.l] = clickSample(c.l, sr)); const i0 = Math.round(c.t * sr); for (let i = 0; i < smp.length && i0 + i < N; i++) if (i0 + i >= 0) d[i0 + i] += smp[i]; }
     WA.bufs.metro = b; if (WA.playing) waStart(waPos(), true); return;
-  } const sr = 44100, N = Math.ceil((s.duration + 1) * sr), pcm = new Int16Array(N);
+  } const sr = 44100, N = Math.ceil((dur + 1) * sr), pcm = new Int16Array(N);
   const cache = {};
   for (const c of P.clicks) {
     const smp = cache[c.l] || (cache[c.l] = clickSample(c.l, sr)); const i0 = Math.round(c.t * sr);
@@ -2382,11 +2534,67 @@ function renderClickTrack() {
 }
 function metroVol() { if (WAE) return waVol(); if (P.metroEl) P.metroEl.volume = MET.on ? MET.vol : 0; }
 function resetClicks() {}
+function localSpbAt(t) { // 현재 재생 위치 근처의 실제 원곡 박 간격(초) ÷ 배속 → 템포가 변하는 곡도 카운트인이 칼박
+  const bt = activeBeats();
+  let spb = 60 / (activeTempo() || 100);
+  if (bt.length >= 4) {
+    let idx = 0; while (idx < bt.length - 1 && bt[idx] < t) idx++;
+    const lo = Math.max(0, idx - 2), hi = Math.min(bt.length - 1, lo + 4);
+    const diffs = [];
+    for (let i = lo; i < hi; i++) { const d = bt[i + 1] - bt[i]; if (d > 0.2 && d < 2.0) diffs.push(d); }
+    if (diffs.length) { diffs.sort((a, b) => a - b); spb = diffs[Math.floor(diffs.length / 2)]; }
+  }
+  return spb / (P.rate || 1);
+}
+function liveBpmAt(t) {
+  const spb = localSpbAt(t) * (P.rate || 1);
+  const orig = spb > 0 ? 60 / spb : (activeTempo() || 100);
+  return { orig, eff: orig * (P.rate || 1) };
+}
+function cancelCountIn() {
+  P.countGen = (P.countGen || 0) + 1;
+  (P.countTimers || []).forEach(id => clearTimeout(id));
+  P.countTimers = [];
+  (P.countNodes || []).forEach(n => { try { n.stop(); n.disconnect(); } catch {} });
+  P.countNodes = [];
+  if (P.counting) {
+    P.counting = false;
+    if (WAE && WA.playing) waStop();
+    P.playing = false;
+    $("#play").textContent = "▶";
+  }
+}
 function countIn() {
-  ensureAC(); P.counting = true; const spb = 60 / (P.song.tempo || 100) / P.rate; const t0 = P.ac.currentTime + 0.05;
-  for (let i = 0; i < 4; i++) clickAt(t0 + i * spb, i === 0 ? 2 : 1);
-  $("#play").textContent = "4…";
-  setTimeout(() => { P.counting = false; if (P.song) { P.playing = false; setPlaying(true); } }, (0.05 + 4 * spb) * 1000);
+  cancelCountIn();
+  ensureAC();
+  const gen = ++P.countGen;
+  P.counting = true;
+  if (WAE && WA.off >= activeDur() - 0.1) { const lr = P.srcReh ? null : loopRange(); WA.off = lr ? lr.a : 0; }
+  const startAt = WAE ? WA.off : cur();
+  const spb = localSpbAt(startAt);
+  const t0 = P.ac.currentTime + Math.max(0.08, (WAE ? WA.lat : 0) + 0.04);
+  const audioWhen = t0 + 4 * spb;
+  P.countNodes = [];
+  for (let i = 0; i < 4; i++) clickAt(t0 + i * spb, i === 0 ? 2 : 1, P.countNodes);
+  // Web Audio 엔진은 클릭 4박 직후 exact AudioContext 시계에 음악을 미리 예약 → 0ms 칼박 전환
+  if (WAE) { P.ac.resume(); waStart(startAt, false, audioWhen); }
+  P.countTimers = [];
+  for (let i = 0; i < 4; i++) {
+    const ms = Math.max(0, (t0 + i * spb - P.ac.currentTime) * 1000);
+    P.countTimers.push(setTimeout(() => { if (gen === P.countGen) $("#play").textContent = `${4 - i}…`; }, ms));
+  }
+  const endMs = Math.max(0, (audioWhen - P.ac.currentTime) * 1000);
+  P.countTimers.push(setTimeout(() => {
+    if (gen !== P.countGen) return;
+    P.counting = false; P.countNodes = []; P.countTimers = [];
+    if (!P.song) return;
+    if (WAE) {
+      P.playing = true; $("#play").textContent = "❚❚";
+      CH_SCROLL_HOLD = 0; wakeOn(); scrollGridToCur(true, false); syncMediaSession();
+    } else {
+      P.playing = false; setPlaying(true);
+    }
+  }, endMs));
 }
 function setSw(el, on) { el.classList.toggle("on", on); el.querySelector(".st").textContent = on ? "켜짐" : "꺼짐"; }
 function syncMetroUI() {
@@ -2414,21 +2622,37 @@ $$("[data-pop]").forEach(b => b.onclick = e => {
   e.stopPropagation(); const p = $("#" + b.dataset.pop); const open = p.hidden; closePops(); p.hidden = !open;
   if (open && b.dataset.pop === "popLoop") openLoopPop();
   if (open && b.dataset.pop === "popKey") buildKey(true);
+  if (open && b.dataset.pop === "popVol") updateCacheStat();
 });
 $$(".pop").forEach(p => p.addEventListener("click", e => e.stopPropagation()));
 document.addEventListener("click", e => { if (e.target.closest("#cgrid, #seek") && !$("#popLoop").hidden) return; closePops(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closePops(); if (!$("#chMixPop").hidden) return chMixOpen(false); lyFull(false); chFull(false); } });
 
-/* speed */
+/* speed + live BPM */
+function syncSpeedBpm(t) {
+  if (!P.song) return;
+  const b = liveBpmAt(t != null ? t : cur());
+  const pct = Math.round(P.rate * 100);
+  const eff = Math.round(b.eff), orig = Math.round(b.orig);
+  $("#speedV").textContent = pct === 100 ? "100%" : `${pct}% · ${eff}BPM`;
+  $("#speedT").textContent = pct + "%";
+  if ($("#speedBpm")) $("#speedBpm").textContent = pct === 100 ? `${orig} BPM` : `${orig} → ${eff} BPM`;
+  const chip = $("#liveBpmVal");
+  if (chip) chip.textContent = pct === 100 ? String(orig) : `${eff} (${orig})`;
+}
 function setRate(r) {
+  r = Math.max(0.5, Math.min(1.25, Math.round(r * 100) / 100));
   if (WAE && P.ac && r !== P.rate) { if (WA.playing) waStop(); P.rate = r; const tok = ++WA.tok; waParams().then(() => { if (tok === WA.tok && P.playing) waStart(WA.off); }); } // 슬라이더를 빨리 움직여도 마지막 값만
   P.rate = r; allEls().forEach(a => { a.playbackRate = r; a.preservesPitch = true; });
-  $("#speedV").textContent = $("#speedT").textContent = Math.round(r * 100) + "%"; $("#speedR").value = Math.round(r * 100);
+  $("#speedR").value = Math.round(r * 100);
+  syncSpeedBpm();
   $$("#speedPre button").forEach(b => b.classList.toggle("on", +b.dataset.r === Math.round(r * 100)));
 }
 $("#speedPre").innerHTML = [50, 60, 70, 75, 80, 90, 100].map(r => `<button class="btn xs" data-r="${r}">${r}%</button>`).join("");
 $$("#speedPre button").forEach(b => b.onclick = () => setRate(+b.dataset.r / 100));
 $("#speedR").oninput = e => setRate(+e.target.value / 100);
+if ($("#speedDn1")) $("#speedDn1").onclick = () => setRate(P.rate - 0.01);
+if ($("#speedUp1")) $("#speedUp1").onclick = () => setRate(P.rate + 0.01);
 
 /* ---------------- song ---------------- */
 async function openSong(id) {
@@ -2450,8 +2674,10 @@ async function openSong(id) {
   $("#vHome").hidden = true; $("#vReh").hidden = true; $("#vBook").hidden = true; $("#vRhythm").hidden = true; $("#vWrite").hidden = true; $("#mainnav").hidden = true; $("#vSong").hidden = false; window.scrollTo(0, 0);
   if (typeof rehStop === "function") rehStop();
   $("#sTitle").textContent = s.title;
-  $("#sChips").innerHTML = `<span class="chip">키 <b>${esc((s.keys || []).length > 1 ? s.keys.map(x => x.key.replace(/^([A-G])b/, "$1♭")).join(" → ") : s.key)}</b></span><span class="chip"><b>${Math.round(s.tempo)}</b> BPM</span><span class="chip">4/4</span><span class="chip">${fmt(s.duration)}</span>` +
+  $("#sChips").innerHTML = `<span class="chip">키 <b>${esc((s.keys || []).length > 1 ? s.keys.map(x => x.key.replace(/^([A-G])b/, "$1♭")).join(" → ") : s.key)}</b></span><span class="chip" title="현재 구간 실시간 BPM (배속 반영)"><b id="liveBpmVal">${Math.round(s.tempo)}</b> BPM</span><span class="chip">4/4</span><span class="chip">${fmt(s.duration)}</span>` +
     (s.source && s.source.startsWith("http") ? `<a class="chip" href="${esc(s.source)}" target="_blank" style="text-decoration:none">원본 ↗</a>` : "");
+  if ($("#exportBtn")) $("#exportBtn").disabled = false;
+  syncMediaSession();
   loadSongRehChips(id);
   renderGtSongBar(s);
   buildMixer();
@@ -2530,7 +2756,7 @@ function buildMixer() {
   }).join("");
   // 메트로놈도 믹서 한 줄 (Moises 스마트 메트로놈처럼): M = 끄기/켜기, S = 메트로놈만, 볼륨, 0.5x·1x·2x (2026-10-19 Benny)
   $("#mixer").insertAdjacentHTML("beforeend", `<div class="row met" data-metro="1"><span class="sw" style="background:#a3e635"></span>
-      <span class="nm">메트로놈<span class="msub">${[["half", "0.5x"], ["1", "1x"], ["2", "2x"]].map(([v, l]) => `<button data-sub="${v}">${l}</button>`).join("")}</span></span>
+      <span class="nm">${reh ? "합주 메트로놈" : "메트로놈"}<span class="msub">${[["half", "0.5x"], ["1", "1x"], ["2", "2x"]].map(([v, l]) => `<button data-sub="${v}">${l}</button>`).join("")}</span></span>
       <button class="ms m">M</button><button class="ms s">S</button><span class="metr"><input type="range" min="0" max="1" step="0.05"><button class="mset" title="메트로놈 설정">⚙</button></span></div>`);
   const mr = $("#mixer .row.met");
   mr.querySelector(".m").onclick = () => { MET.on = !MET.on; if (!MET.on) P.metroSolo = false; syncMetroUI(); applyMix(); };
@@ -3695,18 +3921,27 @@ function highlightTabBar(t) {
 }
 
 /* ---------------- render loop ---------------- */
-let lastIdx = -2, lastBar = -2, lastBeat = -2, lastSec = -2, lastLeft = -1, lastSoonEl = null, lastUpList = [];
+let lastIdx = -2, lastBar = -2, lastBeat = -2, lastSec = -2, lastLeft = -1, lastSoonEl = null, lastUpList = [], lastBpmTick = 0, lastMsPos = 0;
 function render(force) {
   const s = P.song; if (!s) return;
   const t = viewT(), d = activeDur();
   $("#time").textContent = fmt(t) + " / " + fmt(d);
   $("#fill").style.width = Math.min(100, (t / d * 100)) + "%"; $("#phead").style.left = Math.min(100, (t / d * 100)) + "%";
+  const nowMs = performance.now();
+  if (force || nowMs - lastBpmTick > 450) { lastBpmTick = nowMs; syncSpeedBpm(t); }
+  if (force || nowMs - lastMsPos > 1000) { lastMsPos = nowMs; syncMediaPos(t, d); }
   if (P.srcReh) {
     $("#lpz").hidden = true;
     const bpm = P.srcReh.analysis?.bpm ? ` · ${P.srcReh.analysis.bpm} BPM` : "";
     const durTxt = WA.dur ? `${fmt(t)} / ${fmt(d)}` : "불러오는 중…";
     $("#time").textContent = durTxt;
-    $("#secNow").innerHTML = `<span class="src-badge-live">🎙 ${esc(P.srcReh.date)} 합주 재생 중</span>${bpm} · 원곡 악보 참고`;
+    $("#secNow").innerHTML = `<span class="src-badge-live">🎙 ${esc(P.srcReh.date)} 합주 재생 중</span>${bpm}${hasRehBeats() ? " · 박자 추적" : ""} · 원곡 악보 참고`;
+    if (MET.on && hasRehBeats()) {
+      const bt = activeBeats(), db = activeDownbeats(); let bi = -1; for (let i = 0; i < bt.length && bt[i] <= t; i++) bi = i;
+      let pos = -1; if (bi >= 0) { let dj = -1; for (let j = 0; j < db.length && db[j] <= bt[bi] + .02; j++) dj = j; if (dj >= 0) pos = bt.findIndex(x => Math.abs(x - db[dj]) < .03); }
+      const inBar = bi >= 0 && pos >= 0 ? (bi - pos) % 4 : -1;
+      $$("#beatDots i").forEach((el, i) => { el.classList.toggle("on", i === inBar); el.classList.toggle("d", i === 0); });
+    }
     if (document.body.classList.contains("chfull")) { $("#chTime").textContent = durTxt; $("#chFill").style.width = Math.min(100, (t / d * 100)) + "%"; const pl = $("#play").textContent; if ($("#chPlay").textContent !== pl) $("#chPlay").textContent = pl; $("#chPlay").disabled = $("#play").disabled; }
     return;
   }
@@ -3837,7 +4072,7 @@ function tick() { if (P.song && P.master) render(false); requestAnimationFrame(t
 requestAnimationFrame(tick);
 
 /* ---------------- transport ---------------- */
-$("#play").onclick = () => { if (P.counting) return; setPlaying(!P.playing); };
+$("#play").onclick = () => { if (P.counting) { cancelCountIn(); return; } setPlaying(!P.playing); };
 $("#rew").onclick = () => goTo(cur() - 5); $("#fwd").onclick = () => goTo(cur() + 5);
 (() => { // timeline: 누르기 = 그 위치로, 드래그 = 구간 팝업이 열려 있을 때만 구간 잡기 / 닫혀 있으면 위치 옮기기 (2026-10-19 Benny "맨 앞으로 가려는데 자꾸 구간반복 켜짐")
   const el = $("#seek"); let x0 = null, t0 = 0, dragging = false, loopMode = false;
@@ -4039,8 +4274,8 @@ let REH = {
   stemMix: {}, useStems: false, stemAudios: {}, masterStem: null,
 };
 let REH_INLINE_SRC = "orig";
-function rehFileUrl(sid, fn) { return `${SRV}/files/reh/${encodeURIComponent(sid)}/${encodeURIComponent(fn)}?t=${encodeURIComponent(AUTH?.ftoken || AUTH?.token || "")}`; }
-function rehStemUrl(sid, slug, stem) { return `${SRV}/files/reh/${encodeURIComponent(sid)}/stems/${encodeURIComponent(slug)}/${encodeURIComponent(stem)}.mp3?t=${encodeURIComponent(AUTH?.ftoken || AUTH?.token || "")}`; }
+function rehFileUrl(sid, fn) { const fm = isMobile && OPUS_OK && !NO_OPUS && /\.(mp3|m4a|wav)$/i.test(fn) ? "&fmt=opus" : ""; return `${SRV}/files/reh/${encodeURIComponent(sid)}/${encodeURIComponent(fn)}?t=${encodeURIComponent(AUTH?.ftoken || AUTH?.token || "")}${fm}`; }
+function rehStemUrl(sid, slug, stem) { const fm = isMobile && OPUS_OK && !NO_OPUS ? "&fmt=opus" : ""; return `${SRV}/files/reh/${encodeURIComponent(sid)}/stems/${encodeURIComponent(slug)}/${encodeURIComponent(stem)}.mp3?t=${encodeURIComponent(AUTH?.ftoken || AUTH?.token || "")}${fm}`; }
 function rehStopStems() {
   Object.values(REH.stemAudios || {}).forEach(a => { try { a.pause(); a.removeAttribute("src"); a.load(); } catch {} });
   REH.stemAudios = {}; REH.masterStem = null;
@@ -4145,9 +4380,10 @@ function switchSongSource(rehOrNull) {
   stopAll();
   P.srcReh = rehOrNull || null;
   P.ready = false; WA.dur = 0; P.pos = 0;
-  const keyBtn = $('[data-pop="popKey"]'), loopBtn = $("#loopBtn");
+  const keyBtn = $('[data-pop="popKey"]'), loopBtn = $("#loopBtn"), expBtn = $("#exportBtn");
   if (keyBtn) { keyBtn.disabled = !!rehOrNull; keyBtn.title = rehOrNull ? "원곡 스템에서 키 변경 가능" : ""; }
   if (loopBtn) { loopBtn.disabled = !!rehOrNull; loopBtn.title = rehOrNull ? "원곡 스템에서 마디 반복 가능" : ""; }
+  if (expBtn) { expBtn.disabled = !!rehOrNull; expBtn.title = rehOrNull ? "원곡 스템에서 MR 저장 가능" : "현재 믹서·속도·키·메트로놈 설정으로 MP3/WAV 저장"; }
   if (rehOrNull) {
     closePops(); P.semi = 0; P.loop = null; P.loopPick = null;
     P.mixFile = rehFileUrl(rehOrNull.session_id, rehOrNull.file);
@@ -4158,7 +4394,7 @@ function switchSongSource(rehOrNull) {
     P.semi = P.origSemi || 0;
     P.loop = P.origLoop || null;
   }
-  buildMixer(); buildKey(); loopUI(); applyMix();
+  buildMixer(); buildKey(); buildClicks(); loopUI(); applyMix(); syncMediaSession();
   $("#play").disabled = true;
   if (WAE) waLoad(s); else startMix(s);
   render(true);
@@ -5900,7 +6136,12 @@ function accessDraw() {
       : `<div class="small mute" style="padding:8px 0">기다리는 요청이 없어요.</div>`)
     + (D.length ? `<details class="devs" ${R.length ? "" : "open"}><summary class="small mute">허용한 기기 ${D.length}</summary>` + D.map(d => {
         const dbands = new Set(Array.isArray(d.bands) && d.bands.length ? d.bands : (d.band ? [d.band] : []));
+        const statParts = [];
+        if (d.last_seen) statParts.push(`최근 접속 ${ago(d.last_seen)}`);
+        if (d.hits) statParts.push(`${d.hits}회`);
+        if (d.last_title) statParts.push(`최근 곡: ${d.last_title}`);
         return `<div class="rq"><div class="t small"><b>${esc(d.name)}</b> ${d.paused ? `<span class="pchip" style="border-color:var(--warn-bd);color:var(--warn)">일시정지됨</span>` : ""} <span class="mute">${esc([...dbands].map(bn).filter(Boolean).join(", "))}</span>`
+          + (statParts.length ? `<div class="dev-stat">${esc(statParts.join(" · "))}</div>` : "")
           + (BANDS.length > 1 ? `<div class="band-chips-edit" data-h="${d.id}">${BANDS.map(b => `<label><input type="checkbox" value="${esc(b.key)}" ${dbands.has(b.key) ? "checked" : ""}>${esc(b.name)}</label>`).join("")}</div>` : "")
           + `<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px">`
           + Object.entries(d.perms).map(([p, x]) => `<span class="pchip ${x.expired || d.paused ? "x" : ""}">${PERM_LABEL[p] || p} · ${d.paused ? "일시정지" : left(x.until)} <button class="linkbtn small" data-ac="revoke" data-p="${p}" data-h="${d.id}">회수</button></span>`).join("")
@@ -6909,6 +7150,215 @@ function rtMount(box, song) {
     if (!P.playing && P.ready) setPlaying(true);
   };
 }
+/* ---------------- MediaSession (잠금화면 · 블루투스 이어폰 제어) ---------------- */
+function syncMediaSession() {
+  if (!("mediaSession" in navigator)) return;
+  try {
+    if (P.song && !$("#vSong").hidden) {
+      const bName = BANDS.find(b => b.key === P.song.band)?.name || "Music Lab";
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: P.srcReh ? `${P.song.title} (${P.srcReh.date} 합주)` : P.song.title,
+        artist: `${bName} · ${Math.round(activeTempo() * P.rate)} BPM`,
+        album: "Benny Music Lab",
+      });
+      navigator.mediaSession.playbackState = P.playing ? "playing" : "paused";
+    } else if (!$("#vReh").hidden && REH.file) {
+      const sess = REH.sessions.find(s => s.id === REH.sid);
+      const tr = sess?.tracks?.find(t => t.file === REH.file);
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: tr?.title || REH.file,
+        artist: `${sess?.band_name || "합주"} · ${sess?.date || ""}`,
+        album: "Benny Music Lab 합주 스튜디오",
+      });
+    } else {
+      navigator.mediaSession.playbackState = "none";
+    }
+  } catch {}
+}
+function syncMediaPos(t, d) {
+  if (!("mediaSession" in navigator) || !navigator.mediaSession.setPositionState) return;
+  if (!P.song || !Number.isFinite(d) || d <= 0) return;
+  try {
+    navigator.mediaSession.setPositionState({ duration: d, playbackRate: P.rate || 1, position: Math.max(0, Math.min(d, t || 0)) });
+  } catch {}
+}
+if ("mediaSession" in navigator) {
+  const bindMS = (act, fn) => { try { navigator.mediaSession.setActionHandler(act, fn); } catch {} };
+  bindMS("play", () => { if (!$("#vSong").hidden && P.song) setPlaying(true); else if (!$("#vReh").hidden && typeof rehTogglePlay === "function") rehTogglePlay(); });
+  bindMS("pause", () => { if (!$("#vSong").hidden && P.song) setPlaying(false); else if (!$("#vReh").hidden && typeof rehTogglePlay === "function") rehTogglePlay(); });
+  bindMS("seekbackward", d => { const dt = d?.seekOffset || 5; if (!$("#vSong").hidden && P.song) goTo(cur() - dt); else if (!$("#vReh").hidden) rehSeekTo(rehActiveTime() - dt); });
+  bindMS("seekforward", d => { const dt = d?.seekOffset || 5; if (!$("#vSong").hidden && P.song) goTo(cur() + dt); else if (!$("#vReh").hidden) rehSeekTo(rehActiveTime() + dt); });
+  bindMS("seekto", d => { if (d?.seekTime == null) return; if (!$("#vSong").hidden && P.song) goTo(d.seekTime); else if (!$("#vReh").hidden) rehSeekTo(d.seekTime); });
+}
+
+/* ---------------- 커스텀 MR / 믹스다운 내보내기 ---------------- */
+function openExportDlg() {
+  if (!P.song || P.srcReh) return toast("원곡 스템 화면에서 MR 저장을 쓸 수 있어요");
+  const stems = activeStems();
+  const anySolo = P.metroSolo || Object.values(P.mixer).some(m => m.solo);
+  const onNames = [], offNames = [];
+  for (const n of stems) {
+    const m = P.mixer[n] || { vol: 1, mute: false, solo: false };
+    const aud = (anySolo ? m.solo : !m.mute) && m.vol > 0.001;
+    (aud ? onNames : offNames).push(STEM_LABEL[n] || n);
+  }
+  const chips = [];
+  if (onNames.length) chips.push(`<span class="chip">🔊 ${esc(onNames.join("·"))}</span>`);
+  if (offNames.length) chips.push(`<span class="chip" style="opacity:.7">🔇 ${esc(offNames.join("·"))}</span>`);
+  chips.push(`<span class="chip">속도 <b>${Math.round(P.rate * 100)}%</b></span>`);
+  chips.push(`<span class="chip">키 <b>${esc(tKey())}</b>${P.semi ? ` (${P.semi > 0 ? "+" : ""}${P.semi})` : ""}</span>`);
+  chips.push(`<span class="chip">메트로놈 <b>${MET.on ? "포함" : "끔"}</b></span>`);
+  $("#expSummary").innerHTML = chips.join("");
+  const lr = loopRange();
+  const ll = $("#expLoopLbl");
+  if (ll) {
+    ll.style.opacity = lr ? "1" : ".45";
+    ll.querySelector("input").disabled = !lr;
+    if (!lr) $$('[name="expScope"]').forEach(r => { r.checked = r.value === "full"; });
+  }
+  $("#expStatus").textContent = "";
+  $("#expGo").disabled = false; $("#expGo").textContent = "⬇ 파일 만들기";
+  $("#exportDlg").showModal();
+}
+if ($("#exportBtn")) $("#exportBtn").onclick = openExportDlg;
+if ($("#expClose")) $("#expClose").onclick = () => $("#exportDlg").close();
+if ($("#expGo")) $("#expGo").onclick = async () => {
+  if (!P.song || P.srcReh) return;
+  const scope = $$('[name="expScope"]').find(x => x.checked)?.value || "full";
+  const format = $$('[name="expFmt"]').find(x => x.checked)?.value || "mp3";
+  const lr = scope === "loop" ? loopRange() : null;
+  const stemsPayload = {};
+  for (const n of activeStems()) {
+    const m = P.mixer[n] || { vol: 1, mute: false, solo: false };
+    stemsPayload[n] = { vol: m.vol * (P.mv || 1), mute: !!m.mute, solo: !!m.solo };
+  }
+  const body = {
+    stems: stemsPayload,
+    rate: P.rate,
+    semi: P.semi,
+    metro: { on: !!MET.on, solo: !!P.metroSolo, vol: MET.vol, sub: MET.sub, acc: !!MET.acc, adj: MET.adj || 0, snd: MET.snd },
+    format,
+    ...(lr ? { loop_a: lr.a, loop_b: lr.b } : {}),
+  };
+  $("#expGo").disabled = true; $("#expGo").textContent = "만드는 중…";
+  $("#expStatus").textContent = "PC 서버에서 고음질 믹스다운을 만들고 있어요 (보통 2~6초)…";
+  try {
+    const r = await fetch(`${SRV}/api/songs/${encodeURIComponent(P.song.id)}/export`, {
+      method: "POST",
+      headers: Object.assign({ "Content-Type": "application/json", "X-Dev": DEV }, AUTH ? { Authorization: "Bearer " + AUTH.token } : {}),
+      body: JSON.stringify(body),
+    });
+    if (!r.ok) {
+      let msg = "오류 " + r.status;
+      try { const j = await r.json(); msg = j.detail || msg; } catch {}
+      throw new Error(msg);
+    }
+    const blob = await r.blob();
+    const cd = r.headers.get("content-disposition") || "";
+    const mUtf = cd.match(/filename\*=UTF-8''([^;]+)/i);
+    const mAsc = cd.match(/filename="([^"]+)"/i);
+    const fn = mUtf ? decodeURIComponent(mUtf[1]) : (mAsc ? mAsc[1] : `${P.song.title || "mix"}.${format}`);
+    const u = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = u; a.download = fn; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 10000);
+    $("#expStatus").textContent = `✅ 저장 완료 (${(blob.size / 1048576).toFixed(2)} MB · ${fn})`;
+    toast("커스텀 MR 파일이 저장됐어요!");
+  } catch (e) {
+    $("#expStatus").textContent = "실패: " + e.message;
+  } finally {
+    $("#expGo").disabled = false; $("#expGo").textContent = "⬇ 파일 만들기";
+  }
+};
+
+/* ---------------- 기타 · 베이스 크로매틱 튜너 ---------------- */
+const TUNER_PRESETS = [
+  { id: "std", name: "표준 E", notes: [["E2", 82.41], ["A2", 110.0], ["D3", 146.83], ["G3", 196.0], ["B3", 246.94], ["E4", 329.63]] },
+  { id: "eb", name: "반음 내림 Eb", notes: [["Eb2", 77.78], ["Ab2", 103.83], ["Db3", 138.59], ["Gb3", 185.0], ["Bb3", 233.08], ["Eb4", 311.13]] },
+  { id: "dropd", name: "드롭 D", notes: [["D2", 73.42], ["A2", 110.0], ["D3", 146.83], ["G3", 196.0], ["B3", 246.94], ["E4", 329.63]] },
+  { id: "bass", name: "베이스 4현", notes: [["E1", 41.20], ["A1", 55.0], ["D2", 73.42], ["G2", 98.0]] },
+];
+const TUNER_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const TUNER = { preset: "std", stream: null, ac: null, an: null, raf: 0, buf: null };
+function tunerDrawPresets() {
+  const pre = TUNER_PRESETS.find(x => x.id === TUNER.preset) || TUNER_PRESETS[0];
+  $("#tunerPresets").innerHTML = TUNER_PRESETS.map(p => `<button type="button" class="btn xs ${p.id === pre.id ? "on" : ""}" data-tp="${p.id}">${p.name}</button>`).join("");
+  $("#tunerStrings").innerHTML = pre.notes.map(([nm, hz]) => `<button type="button" class="btn xs" data-thz="${hz}" title="기준음 듣기">${nm} <span class="mute">${Math.round(hz)}Hz</span></button>`).join("");
+  $$("#tunerPresets [data-tp]").forEach(b => b.onclick = () => { TUNER.preset = b.dataset.tp; tunerDrawPresets(); });
+  $$("#tunerStrings [data-thz]").forEach(b => b.onclick = () => tunerPlayRef(+b.dataset.thz, b.textContent.split(" ")[0]));
+}
+function tunerPlayRef(hz, label) {
+  ensureAC(); const ac = P.ac, now = ac.currentTime;
+  const o1 = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain();
+  o1.type = "triangle"; o1.frequency.value = hz;
+  o2.type = "sine"; o2.frequency.value = hz * 2;
+  g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.22, now + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+  o1.connect(g); o2.connect(g); g.connect(ac.destination);
+  o1.start(now); o2.start(now); o1.stop(now + 1.45); o2.stop(now + 1.45);
+  $("#tunerCents").textContent = `기준음 ${label} (${hz.toFixed(1)} Hz) 재생 중`;
+}
+function tunerAutoCorr(buf, sr) {
+  let rms = 0; for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / buf.length);
+  if (rms < 0.012) return -1;
+  const minLag = Math.floor(sr / 1100), maxLag = Math.min(buf.length >> 1, Math.floor(sr / 36));
+  let bestLag = -1, bestCorr = 0;
+  for (let lag = minLag; lag <= maxLag; lag++) {
+    let diff = 0, norm = 0;
+    for (let i = 0; i < maxLag; i++) { const d = buf[i] - buf[i + lag]; diff += d * d; norm += buf[i] * buf[i] + buf[i + lag] * buf[i + lag]; }
+    const corr = norm > 0 ? 1 - diff / norm : 0;
+    if (corr > bestCorr) { bestCorr = corr; bestLag = lag; }
+  }
+  if (bestCorr < 0.78 || bestLag < 0) return -1;
+  return sr / bestLag;
+}
+function tunerStop() {
+  cancelAnimationFrame(TUNER.raf); TUNER.raf = 0;
+  if (TUNER.stream) { TUNER.stream.getTracks().forEach(t => t.stop()); TUNER.stream = null; }
+  if (TUNER.ac) { try { TUNER.ac.close(); } catch {} TUNER.ac = null; }
+  TUNER.an = null;
+  if ($("#tunerMicBtn")) $("#tunerMicBtn").textContent = "🎙 마이크 켜기";
+}
+async function tunerToggleMic() {
+  if (TUNER.stream) { tunerStop(); $("#tunerHz").textContent = "마이크 꺼짐"; return; }
+  if (!navigator.mediaDevices?.getUserMedia) { $("#tunerHz").textContent = "이 브라우저에서는 마이크를 쓸 수 없어요"; return; }
+  try {
+    TUNER.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    TUNER.ac = new (window.AudioContext || window.webkitAudioContext)();
+    const src = TUNER.ac.createMediaStreamSource(TUNER.stream);
+    TUNER.an = TUNER.ac.createAnalyser(); TUNER.an.fftSize = 4096;
+    TUNER.buf = new Float32Array(TUNER.an.fftSize);
+    src.connect(TUNER.an);
+    $("#tunerMicBtn").textContent = "⏹ 마이크 끄기";
+    $("#tunerHz").textContent = "줄을 한 개씩 튕겨 주세요…";
+    const loop = () => {
+      if (!TUNER.an) return;
+      TUNER.an.getFloatTimeDomainData(TUNER.buf);
+      const hz = tunerAutoCorr(TUNER.buf, TUNER.ac.sampleRate);
+      if (hz > 0) {
+        const midi = 69 + 12 * Math.log2(hz / 440);
+        const rMidi = Math.round(midi), cents = Math.round((midi - rMidi) * 100);
+        const nm = TUNER_NAMES[((rMidi % 12) + 12) % 12] + (Math.floor(rMidi / 12) - 1);
+        const ok = Math.abs(cents) <= 5;
+        $("#tunerNote").textContent = nm; $("#tunerNote").classList.toggle("ok", ok);
+        $("#tunerHz").textContent = `${hz.toFixed(1)} Hz`;
+        $("#tunerCents").textContent = ok ? "✨ 딱 맞아요!" : (cents < 0 ? `${cents}¢ (조금 낮음 · 감아주세요 ↑)` : `+${cents}¢ (조금 높음 · 풀어주세요 ↓)`);
+        const pct = Math.max(4, Math.min(96, 50 + cents * 0.9));
+        $("#tunerNeedle").style.left = pct + "%"; $("#tunerNeedle").classList.toggle("ok", ok);
+      }
+      TUNER.raf = requestAnimationFrame(loop);
+    };
+    TUNER.raf = requestAnimationFrame(loop);
+  } catch (e) {
+    tunerStop();
+    $("#tunerHz").textContent = "마이크 권한이 없거나 장치를 찾을 수 없어요";
+  }
+}
+if ($("#tunerBtn")) $("#tunerBtn").onclick = () => { tunerDrawPresets(); $("#tunerDlg").showModal(); };
+if ($("#tunerMicBtn")) $("#tunerMicBtn").onclick = tunerToggleMic;
+if ($("#tunerClose")) $("#tunerClose").onclick = () => { tunerStop(); $("#tunerDlg").close(); };
+if ($("#tunerDlg")) $("#tunerDlg").addEventListener("close", tunerStop);
+document.addEventListener("visibilitychange", () => { if (document.hidden && TUNER.stream) tunerStop(); });
+
 $("#back").onclick = goHome; $("#home").onclick = goHome;
 async function boot() {
   $("#foot").textContent = "Music Lab · BUILD " + BUILD;
