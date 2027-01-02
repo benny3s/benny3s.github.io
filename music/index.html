@@ -71,8 +71,8 @@ h2{font-size:15px;margin:0 0 10px;color:var(--mute);font-weight:600}
 .addrow input{flex:1;min-width:0;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);padding:0 14px;outline:none}
 .addrow input:focus{border-color:var(--accent)}
 .alt{margin-top:10px;font-size:13px;color:var(--mute)} .alt label{color:var(--accent);cursor:pointer;text-decoration:underline}
-.jobs{display:grid;gap:8px;margin-top:14px}
-.job{display:flex;align-items:center;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.jobs{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:14px}
+.job{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0;overflow:hidden}
 .job .t{flex:1;min-width:0} .job .t div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .steps{display:flex;gap:4px;margin-top:6px}
 .steps i{flex:1;height:4px;border-radius:2px;background:var(--line)} .steps i.on{background:var(--accent)} .steps i.cur{background:var(--accent);animation:pulse 1s infinite alternate}
@@ -409,9 +409,11 @@ body.lyfull [data-chv="full"]{display:none}
   .mixer .row{grid-template-columns:12px 72px 42px 42px minmax(0,1fr)}
   .mixer .row input[type=range]{min-width:0;width:100%} .mixer .metr{min-width:0}
   .tabs button{min-height:42px;padding:0 11px}
-  .logo{font-size:16px;white-space:nowrap;gap:5px}
-  .pill{padding:4px 8px;font-size:12px;white-space:nowrap}
-  #logout{white-space:nowrap} #permBtn,#linkReq{white-space:nowrap} header.top .wrap{gap:7px!important;padding:0 10px} .lo-t{display:none} .lo-i{display:inline}
+  .logo{font-size:15px;white-space:nowrap;gap:4px}
+  .pill{padding:3px 7px;font-size:11px;white-space:nowrap}
+  .theme-btn{width:28px;height:28px;font-size:14px}
+  #logout,#permBtn,#linkReq{white-space:nowrap;font-size:12px}
+  header.top .wrap{gap:5px!important;padding:0 8px} .lo-t{display:none} .lo-i{display:inline}
 }
 .lo-i{display:none}
 
@@ -849,9 +851,12 @@ footer{padding:24px 0 60px;color:var(--faint);font-size:12px;text-align:center}
 .tuner-meter .t-needle.ok{background:var(--accent)}
 .tuner-strings{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .tuner-strings .btn.xs.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
-.exp-grid{display:grid;gap:8px;margin:10px 0}
+.exp-grid{display:grid;gap:10px;margin:10px 0}
 .exp-sum{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px;border-radius:var(--rad-sm);background:var(--panel2);border:1px solid var(--line);font-size:12.5px}
-.exp-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}
+.exp-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;flex-wrap:wrap}
+.exp-opts{display:flex;gap:6px;flex-wrap:wrap}
+.exp-opt{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font-size:12.5px;cursor:pointer;white-space:nowrap}
+.exp-opt input[type=radio]{width:15px!important;height:15px!important;margin:0;padding:0;accent-color:var(--accent);flex:none}
 .dev-stat{font-size:11.5px;color:var(--mute);margin-top:2px}
 @media(max-width:860px){.reh-loop-grp{margin-left:0;width:100%}}
 
@@ -1152,8 +1157,8 @@ footer{padding:24px 0 60px;color:var(--faint);font-size:12px;text-align:center}
   <div class="small mute">지금 믹서(뮤트·솔로·볼륨)·속도·키·메트로놈 설정 그대로 오디오 파일로 내보내요.</div>
   <div class="exp-grid">
     <div class="exp-sum" id="expSummary"></div>
-    <div class="exp-row"><span>범위</span><span style="display:flex;gap:6px"><label class="small"><input type="radio" name="expScope" value="full" checked> 곡 전체</label><label class="small" id="expLoopLbl"><input type="radio" name="expScope" value="loop"> 현재 반복 구간</label></span></div>
-    <div class="exp-row"><span>형식</span><span style="display:flex;gap:6px"><label class="small"><input type="radio" name="expFmt" value="mp3" checked> MP3 (추천 · 작음)</label><label class="small"><input type="radio" name="expFmt" value="wav"> WAV (무손실)</label></span></div>
+    <div class="exp-row"><span>범위</span><span class="exp-opts"><label class="exp-opt"><input type="radio" name="expScope" value="full" checked> 곡 전체</label><label class="exp-opt" id="expLoopLbl"><input type="radio" name="expScope" value="loop"> 현재 반복 구간</label></span></div>
+    <div class="exp-row"><span>형식</span><span class="exp-opts"><label class="exp-opt"><input type="radio" name="expFmt" value="mp3" checked> MP3 (추천)</label><label class="exp-opt"><input type="radio" name="expFmt" value="wav"> WAV (무손실)</label></span></div>
   </div>
   <div class="small mute" id="expStatus" style="min-height:18px"></div>
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
@@ -2569,6 +2574,7 @@ function countIn() {
   ensureAC();
   const gen = ++P.countGen;
   P.counting = true;
+  $("#play").textContent = "4…";
   if (WAE && WA.off >= activeDur() - 0.1) { const lr = P.srcReh ? null : loopRange(); WA.off = lr ? lr.a : 0; }
   const startAt = WAE ? WA.off : cur();
   const spb = localSpbAt(startAt);
