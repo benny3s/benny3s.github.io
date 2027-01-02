@@ -4280,8 +4280,8 @@ let REH = {
   stemMix: {}, useStems: false, stemAudios: {}, masterStem: null,
 };
 let REH_INLINE_SRC = "orig";
-function rehFileUrl(sid, fn) { const fm = isMobile && OPUS_OK && !NO_OPUS && /\.(mp3|m4a|wav)$/i.test(fn) ? "&fmt=opus" : ""; return `${SRV}/files/reh/${encodeURIComponent(sid)}/${encodeURIComponent(fn)}?t=${encodeURIComponent(AUTH?.ftoken || AUTH?.token || "")}${fm}`; }
-function rehStemUrl(sid, slug, stem) { const fm = isMobile && OPUS_OK && !NO_OPUS ? "&fmt=opus" : ""; return `${SRV}/files/reh/${encodeURIComponent(sid)}/stems/${encodeURIComponent(slug)}/${encodeURIComponent(stem)}.mp3?t=${encodeURIComponent(AUTH?.ftoken || AUTH?.token || "")}${fm}`; }
+function rehFileUrl(sid, fn, ver) { const fm = isMobile && OPUS_OK && !NO_OPUS && /\.(mp3|m4a|wav)$/i.test(fn) ? "&fmt=opus" : ""; const rv = ver ? `&rv=${encodeURIComponent(ver)}` : ""; return `${SRV}/files/reh/${encodeURIComponent(sid)}/${encodeURIComponent(fn)}?t=${encodeURIComponent(AUTH?.ftoken || AUTH?.token || "")}${fm}${rv}`; }
+function rehStemUrl(sid, slug, stem, ver) { const fm = isMobile && OPUS_OK && !NO_OPUS ? "&fmt=opus" : ""; const rv = ver ? `&rv=${encodeURIComponent(ver)}` : ""; return `${SRV}/files/reh/${encodeURIComponent(sid)}/stems/${encodeURIComponent(slug)}/${encodeURIComponent(stem)}.mp3?t=${encodeURIComponent(AUTH?.ftoken || AUTH?.token || "")}${fm}${rv}`; }
 function rehStopStems() {
   Object.values(REH.stemAudios || {}).forEach(a => { try { a.pause(); a.removeAttribute("src"); a.load(); } catch {} });
   REH.stemAudios = {}; REH.masterStem = null;
@@ -4392,8 +4392,9 @@ function switchSongSource(rehOrNull) {
   if (expBtn) { expBtn.disabled = !!rehOrNull; expBtn.title = rehOrNull ? "원곡 스템에서 MR 저장 가능" : "현재 믹서·속도·키·메트로놈 설정으로 MP3/WAV 저장"; }
   if (rehOrNull) {
     closePops(); P.semi = 0; P.loop = null; P.loopPick = null;
-    P.mixFile = rehFileUrl(rehOrNull.session_id, rehOrNull.file);
-    P.files = rehOrNull.stems?.length ? Object.fromEntries(rehOrNull.stems.map(st => [st, rehStemUrl(rehOrNull.session_id, rehOrNull.stems_slug, st)])) : {};
+    const rv = rehOrNull.analysis?.at || rehOrNull.size_mb || 1;
+    P.mixFile = rehFileUrl(rehOrNull.session_id, rehOrNull.file, rv);
+    P.files = rehOrNull.stems?.length ? Object.fromEntries(rehOrNull.stems.map(st => [st, rehStemUrl(rehOrNull.session_id, rehOrNull.stems_slug, st, rv)])) : {};
   } else {
     P.mixFile = P.origMixFile || "mix.mp3";
     P.files = P.origFiles && Object.keys(P.origFiles).length ? Object.assign({}, P.origFiles) : Object.fromEntries(s.stems.map(n => [n, n + ".mp3"]));
